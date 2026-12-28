@@ -1,0 +1,42 @@
+/* Pranchas 1536 × 1024: seis poses de 512 × 512; movimento separado da pose. */
+.reacao-colocacao.reacao-guache { position:absolute; inset:auto 10% -16%; width:80%; height:auto; aspect-ratio:1; z-index:6; pointer-events:none; border-radius:0; }
+.reacao-colocacao.reacao-guache::before { display:none; }
+.reacao-guache-trajetoria { position:absolute; inset:0; transform-origin:50% 82%; animation:guache-aparecer 3s ease-in-out var(--espera-encaixe,0ms) both; }
+.reacao-guache-quadro { display:block; width:100%; height:100%; background-repeat:no-repeat; background-size:300% 200%; animation:guache-seis-poses 1s steps(1,end) var(--espera-encaixe,0ms) 3 both; }
+@keyframes guache-seis-poses {
+    0% { background-position:0% 0%; }
+    16.6667% { background-position:50% 0%; }
+    33.3333% { background-position:100% 0%; }
+    50% { background-position:0% 100%; }
+    66.6667% { background-position:50% 100%; }
+    83.3333%,100% { background-position:100% 100%; }
+}
+@keyframes guache-aparecer {
+    0% { opacity:0; transform:translateY(6%) scale(.8); }
+    12%,75% { opacity:1; }
+    40%,75% { transform:translateY(0) scale(1); }
+    100% { opacity:0; transform:translateY(3%) scale(.97); }
+}
+.reacao-guache-agua .reacao-guache-trajetoria { transform-origin:50% 60%; animation-name:guache-agua; }
+@keyframes guache-agua {
+    0% { opacity:0; transform:scale(.65); }
+    12%,65% { opacity:1; }
+    100% { opacity:0; transform:scale(1.12); }
+}
+.reacao-colocacao.reacao-guache-capim,
+.reacao-colocacao.reacao-guache-arbustos { inset:auto 12% -8%; width:76%; }
+.reacao-colocacao.reacao-guache-folhas { inset:0; width:100%; height:100%; aspect-ratio:auto; overflow:hidden; border-radius:14px; }
+.reacao-guache-folhas .reacao-guache-trajetoria { inset:auto; left:8%; top:-15%; width:18%; aspect-ratio:1; height:auto; animation:guache-folha-caindo 3s ease-in-out calc(var(--espera-encaixe,0ms) + var(--atraso-folha,0ms)) both; }
+.reacao-guache-folhas .reacao-guache-quadro { animation-duration:.6s; animation-iteration-count:6; }
+.reacao-guache-folhas .reacao-guache-trajetoria:nth-child(2) { left:37%; --atraso-folha:100ms; }
+.reacao-guache-folhas .reacao-guache-trajetoria:nth-child(3) { left:66%; --atraso-folha:200ms; }
+.reacao-guache-folhas .reacao-guache-trajetoria:nth-child(4) { left:22%; width:14%; --atraso-folha:300ms; }
+.reacao-guache-folhas .reacao-guache-trajetoria:nth-child(5) { left:53%; width:16%; --atraso-folha:350ms; }
+@keyframes guache-folha-caindo {
+    0% { top:-15%; opacity:0; transform:rotate(-25deg); }
+    15% { opacity:1; }
+    40% { transform:translateX(9%) rotate(25deg); }
+    70% { opacity:.95; transform:translateX(-14%) rotate(-20deg); }
+    100% { top:95%; opacity:0; transform:translateX(12%) rotate(55deg); }
+}
+@media (prefers-reduced-motion:reduce) { .reacao-colocacao.reacao-guache { display:none; } }

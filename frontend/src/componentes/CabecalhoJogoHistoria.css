@@ -1,0 +1,66 @@
+.cabecalho-jogo-historia {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(245px, 1fr) minmax(260px, 1.1fr) minmax(max-content, 1.65fr);
+    align-items: center;
+    gap: clamp(12px, 1.5vw, 24px);
+    align-self: stretch;
+    width: 100%;
+    min-height: 70px;
+    margin: 0;
+    padding: 7px clamp(18px, 3vw, 56px);
+    border-bottom: 1px solid #c5b184;
+    color: #263a2e;
+    background: #f5edda;
+    box-shadow: 0 3px 12px rgba(28, 36, 25, .2);
+}
+.marca-jogo-historia {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+    padding-right: clamp(14px, 2vw, 32px);
+    border-right: 1px solid #aa9464;
+    color: #263a2e;
+    font: 700 clamp(1.55rem, 2.25vw, 2.4rem)/1 var(--fonte-editorial);
+    white-space: nowrap;
+}
+.marca-jogo-historia img { width: clamp(31px, 2.5vw, 42px); height: clamp(31px, 2.5vw, 42px); object-fit: contain; }
+.titulo-jogo-historia { min-width: 0; text-align: center; }
+.titulo-jogo-historia h1 {
+    position: relative;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding-bottom: 5px;
+    color: #263a2e;
+    font: 600 clamp(1.25rem, 1.75vw, 1.75rem)/1.1 var(--fonte-editorial);
+    text-wrap: balance;
+}
+.titulo-jogo-historia h1::after { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: #9b854e; content: ''; }
+.acoes-jogo-historia { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: clamp(6px, .7vw, 12px); }
+.acoes-jogo-historia button { min-height: 44px; padding: 8px clamp(10px, 1vw, 17px); border-radius: 11px; cursor: pointer; font: 700 clamp(.8rem, .93vw, 1rem)/1.15 var(--fonte-interface); white-space: nowrap; }
+.acoes-jogo-historia button:disabled { cursor: wait; opacity: .7; }
+.acao-voltar-jogo { display: inline-flex; min-width: 0; align-items: center; justify-content: center; gap: 7px; padding-inline: 13px !important; border: 1px solid #8e6842; color: #fff8e7; background: #805638; }
+.acao-voltar-jogo:hover { background: #69452e; }
+.acao-secundaria-jogo { border: 1px solid #c5b184; color: #314635; background: #eee4cc; }
+.acao-secundaria-jogo:hover:not(:disabled) { background: #e4d6b6; }
+.saldo-jogo-historia { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border: 1px solid #b9773d; border-radius: 11px; color: #fff6df; background: #a75e34; font: 800 clamp(.82rem, .95vw, 1rem)/1 var(--fonte-interface); white-space: nowrap; }
+.contador-jogo-historia { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 7px 11px; border: 1px solid #c5b184; border-radius: 9px; color: #314635; background: #eee4cc; font: 800 .82rem/1 var(--fonte-interface); white-space: nowrap; }
+@media (max-width: 1100px) {
+    .cabecalho-jogo-historia { grid-template-columns: minmax(220px, auto) minmax(180px, 1fr); }
+    .titulo-jogo-historia { grid-column: 2; grid-row: 1; }
+    .acoes-jogo-historia { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 640px) {
+    .cabecalho-jogo-historia { grid-template-columns: 1fr; justify-items: center; gap: 8px; padding-block: 10px; }
+    .marca-jogo-historia { justify-self: center; padding: 0; border: 0; font-size: 1.5rem; }
+    .titulo-jogo-historia,.acoes-jogo-historia { grid-column: 1; grid-row: auto; }
+    .titulo-jogo-historia h1 { font-size: 1.3rem; }
+    .acoes-jogo-historia button { min-height: 40px; padding: 8px 10px; }
+    .saldo-jogo-historia { min-height: 40px; padding: 8px 10px; }
+}

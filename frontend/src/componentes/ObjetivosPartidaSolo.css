@@ -1,0 +1,116 @@
+.dialogo-alerta-efeito-campo.objetivo-solo-escolha {
+    box-sizing: border-box;
+    width: min(1376px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(88dvh, 820px);
+    overflow: auto;
+    padding: clamp(22px, 3vw, 42px);
+    border: 3px solid #994820;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #fff7e3, #ead4a8);
+    box-shadow: inset 0 0 0 2px #cb7740, 0 20px 65px #1018108c;
+    color: #2d4832;
+    text-align: center;
+}
+.objetivo-solo-escolha::backdrop { background: #101911c7; backdrop-filter: blur(4px); }
+.cabecalho-escolha-objetivo { margin: 0 auto 26px; max-width: 920px; }
+.etiqueta-prancheta-objetivo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 17px;
+    border: 2px solid #d7bd7e;
+    border-radius: 11px;
+    background: #345d3d;
+    color: #fff2d2;
+    font: 900 .74rem/1 var(--fonte-interface, Arial, sans-serif);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.cabecalho-escolha-objetivo h2 {
+    margin: 15px 0 7px !important;
+    color: #264832 !important;
+    font-size: clamp(1.7rem, 3.2vw, 2.4rem) !important;
+    line-height: 1.12;
+}
+.cabecalho-escolha-objetivo p { margin: 0; color: #765d3d; font-size: clamp(.9rem, 1.2vw, 1rem); line-height: 1.5; }
+.objetivo-solo-oferta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.8vw, 26px);
+    margin: 0;
+}
+.objetivo-solo-carta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 395px;
+    gap: 14px;
+    padding: 16px 18px 18px;
+    border: 2px solid var(--desafio-acento, #63804d);
+    border-radius: 20px;
+    background: #fbf7eb;
+    color: #283d2b;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 8px 18px #54331720;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.objetivo-solo-carta[data-dificuldade="medio"] { --desafio-acento: #a87930; }
+.objetivo-solo-carta[data-dificuldade="dificil"] { --desafio-acento: #a64e34; }
+.objetivo-solo-carta:hover:not(:disabled),
+.objetivo-solo-carta:focus-visible { transform: translateY(-4px); box-shadow: 0 13px 26px #54331732; background: #fffaf0; }
+.objetivo-solo-carta:focus-visible { outline: 3px solid #1b606b; outline-offset: 3px; }
+.objetivo-solo-carta:disabled { cursor: progress; opacity: .78; }
+.topo-carta-desafio { display: flex; align-items: center; gap: 13px; min-height: 96px; margin: -16px -18px 0; padding: 9px 15px; border-radius: 18px 18px 0 0; background: color-mix(in srgb, var(--desafio-acento) 14%, #fffaf0); }
+.topo-carta-desafio img { width: 80px; height: 80px; flex: 0 0 80px; object-fit: contain; filter: drop-shadow(0 3px 3px #513c2450); }
+.topo-carta-desafio > span { display: grid; gap: 5px; }
+.topo-carta-desafio small { color: #8b704a; font-size: .7rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.topo-carta-desafio b { width: fit-content; padding: 5px 11px; border-radius: 99px; background: var(--desafio-acento); color: #fff7e5; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; }
+.titulo-carta-desafio { min-height: 2.4em; color: #2b4a32; font: 700 clamp(1.15rem, 1.65vw, 1.45rem)/1.2 Georgia, serif; }
+.descricao-carta-desafio { min-height: 3.1em; color: #665238; font-size: .95rem; line-height: 1.5; }
+.prazo-carta-desafio { display: grid; gap: 5px; margin-top: auto; padding-top: 11px; border-top: 1px solid #d9c59b; }
+.prazo-carta-desafio small { color: #8b704a; font-size: .68rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+.prazo-carta-desafio b { color: #384d35; font-size: .9rem; }
+.pontos-carta-desafio { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border-radius: 11px; background: color-mix(in srgb, var(--desafio-acento) 12%, #fffaf0); color: var(--desafio-acento); font-size: .85rem; }
+.pontos-carta-desafio b { font-weight: 900; }
+.pontos-carta-desafio span { color: #8b3f31; font-weight: 800; }
+.acao-carta-desafio { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: #31573a; color: #fff1d3; font-size: .88rem; font-weight: 900; }
+.acao-carta-desafio > span { font-size: 1.2rem; }
+.rodape-escolha-objetivo { margin: 18px 0 0; color: #795e3c; font-size: .88rem; text-align: center; }
+.estado-escolha-objetivo, .erro-escolha-objetivo { margin: 12px 0 0; text-align: center; }
+.erro-escolha-objetivo { color: #9e3025; font-weight: 700; }
+.objetivo-solo-progresso progress { width: 100%; accent-color: #3c603e; }
+.objetivo-solo-progresso .objetivo-solo-status { padding:13px 14px; margin-top:12px; border:1px solid #d9c59b; border-radius:11px; background:#fbf7eb; }
+.objetivo-solo-progresso .objetivo-solo-status-topo { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#80613d; font-size:.75rem; font-weight:850; letter-spacing:.04em; text-transform:uppercase; }
+.objetivo-solo-progresso .objetivo-solo-status-topo strong { padding:4px 8px; border-radius:99px; color:#614c2e; background:#eee1c0; font-size:.7rem; white-space:nowrap; }
+.objetivo-solo-progresso .objetivo-solo-status-topo strong.concluido { color:#254c34; background:#dcebd7; }
+.objetivo-solo-progresso .objetivo-solo-status-topo strong.falhou { color:#873729; background:#f1d9d0; }
+.objetivo-solo-progresso .objetivo-solo-status h3,
+.objetivo-solo-progresso .objetivo-solo-status h4 { margin:9px 0 5px; color:#2b4a32; font:700 1.12rem/1.2 Georgia,serif; }
+.objetivo-solo-progresso .objetivo-solo-status p { margin:5px 0; color:#665238; font-size:.88rem; line-height:1.45; }
+.objetivo-solo-progresso .objetivo-solo-status .objetivo-solo-dificuldade { color:#80572d; font-weight:750; }
+.objetivo-solo-progresso .objetivo-solo-status .objetivo-solo-contagem { margin-top:6px; color:#354b37; font-size:.8rem; font-weight:750; }
+.objetivo-solo-progresso .objetivo-solo-historico { margin-top:16px; }
+.objetivo-solo-progresso .objetivo-solo-historico > h3 { margin:0 0 7px; color:#765232; font-size:.78rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+.objetivo-solo-progresso .objetivo-solo-anterior { background:#f2ead7; }
+.objetivo-solo-progresso .objetivo-solo-anterior h4 { font-size:1rem; }
+.objetivo-solo-resultado { width: 100%; }
+.objetivo-solo-barra { display: flex; overflow: hidden; height: 10px; border-radius: 99px; background: #e3d0a5; }
+.objetivo-solo-barra i { background: #3c603e; flex-basis: 0; }
+.objetivo-solo-barra .ganho { background: #9b661f; }
+.objetivo-solo-barra .perda { background: repeating-linear-gradient(135deg, #912e24 0 4px, #e8a18b 4px 8px); }
+.objetivo-solo-resultado ul { list-style: none; margin: 8px 0; padding: 0; }
+.objetivo-solo-resultado li { display: flex; gap: 8px; justify-content: space-between; padding: 3px 0; text-align: left; }
+.objetivo-solo-resultado li strong { flex-shrink: 0; }
+.objetivo-solo-resultado .perda { color: #912e24; }
+.objetivo-solo-resultado .ganho { color: #725018; }
+.objetivo-solo-resultado p { margin: 8px 0 0; text-align: center; }
+@media (max-width: 610px) {
+    .objetivo-solo-oferta { grid-template-columns: 1fr; }
+    .objetivo-solo-carta { min-height: 0; }
+    .topo-carta-desafio { min-height: 82px; }
+    .titulo-carta-desafio, .descricao-carta-desafio { min-height: 0; }
+    .pontos-carta-desafio { align-items: flex-start; flex-direction: column; }
+}

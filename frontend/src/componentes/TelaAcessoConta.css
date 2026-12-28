@@ -1,0 +1,75 @@
+.tela-acesso-conta {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    place-items: center end;
+    color: #26392b;
+    background: #596d4d url('/branding/tela-entrada-biosdeck-fundo.png') center / cover no-repeat;
+    font-family: var(--fonte-interface, 'Segoe UI', system-ui, Arial, sans-serif);
+}
+
+.painel-acesso-conta {
+    box-sizing: border-box;
+    display: flex;
+    width: min(36vw, 680px);
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding: clamp(24px, 4vh, 48px) clamp(96px, 7vw, 132px) clamp(24px, 4vh, 48px) clamp(28px, 2vw, 40px);
+    transform: translateX(12px);
+}
+
+.logo-acesso-conta { display: block; width: min(72%, 250px); height: auto; margin: 0 auto 12px; object-fit: contain; }
+.painel-acesso-conta h1 { margin: 0; color: #283d2d; font: 700 clamp(1.65rem, 2.1vw, 2.15rem)/1.12 Georgia, 'Times New Roman', serif; text-align: center; }
+.descricao-acesso-conta { margin: 8px 0 19px; color: #594938; font-size: .94rem; line-height: 1.4; text-align: center; }
+.formulario-acesso-conta { display: grid; width: min(100%, 400px); gap: 8px; margin-inline: auto; }
+.formulario-acesso-conta label { margin-top: 4px; color: #314631; font-size: .88rem; font-weight: 750; }
+.formulario-acesso-conta input { box-sizing: border-box; width: 100%; min-height: 45px; padding: 9px 12px; border: 1px solid #687860; border-radius: 8px; color: #26392b; background: rgba(255, 253, 245, .86); font: inherit; }
+.formulario-acesso-conta input:focus-visible { outline: 3px solid #bd8844; outline-offset: 2px; }
+.botao-entrar-conta { min-height: 46px; margin-top: 10px; border: 1px solid #284b32; border-radius: 8px; color: #fffaf0; background: #28533a; font: 750 1rem var(--fonte-interface, 'Segoe UI', system-ui, Arial, sans-serif); cursor: pointer; }
+.botao-entrar-conta:hover:not(:disabled) { background: #1f432e; }
+.botao-entrar-conta:disabled { opacity: .62; cursor: wait; }
+.divisor-acesso-conta { margin: 12px 0; color: #665947; font-size: .83rem; text-align: center; }
+.botao-google-conta { display: flex; width: min(100%, 400px); min-height: 42px; justify-content: center; margin-inline: auto; }
+.botao-google-conta iframe { max-width: 100%; }
+.google-vinculado-conta { margin: 10px 0 0; color: #315d39; font-size: .84rem; font-weight: 700; text-align: center; }
+.mensagem-acesso-conta, .erro-acesso-conta { margin: 10px 0 0; padding: 9px 11px; border-radius: 8px; font-size: .83rem; line-height: 1.4; }
+.mensagem-acesso-conta { color: #304b34; background: rgba(216, 230, 204, .9); }
+.erro-acesso-conta { color: #713c2f; background: rgba(249, 224, 207, .92); }
+.nota-acesso-conta { margin: 13px 0 0; color: #665947; font-size: .77rem; line-height: 1.4; text-align: center; }
+.alternar-modo-acesso { align-self: center; margin-top: 12px; padding: 5px 10px; border: 0; color: #2b5035; background: transparent; font: 700 .9rem var(--fonte-interface, 'Segoe UI', system-ui, Arial, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.alternar-modo-acesso:disabled { opacity: .62; cursor: wait; }
+
+.painel-acesso-cadastro .logo-acesso-conta { width: min(58%, 205px); margin-bottom: 7px; }
+.painel-acesso-cadastro h1 { font-size: clamp(1.45rem, 1.9vw, 1.9rem); }
+.painel-acesso-cadastro .descricao-acesso-conta { margin: 5px 0 10px; font-size: .86rem; }
+.painel-acesso-cadastro .formulario-acesso-conta { gap: 5px; }
+.painel-acesso-cadastro .formulario-acesso-conta label { margin-top: 1px; font-size: .82rem; }
+.painel-acesso-cadastro .formulario-acesso-conta input { min-height: 39px; padding-block: 6px; }
+.painel-acesso-cadastro .botao-entrar-conta { min-height: 40px; margin-top: 5px; }
+.painel-acesso-cadastro .divisor-acesso-conta { margin: 6px 0; }
+.painel-acesso-cadastro .botao-google-conta { min-height: 38px; }
+.painel-acesso-cadastro .nota-acesso-conta { margin-top: 7px; font-size: .7rem; line-height: 1.3; }
+.painel-acesso-cadastro .alternar-modo-acesso { margin-top: 5px; font-size: .82rem; }
+.painel-acesso-login { transform: translate(12px, -18px); }
+.painel-acesso-cadastro { transform: translate(12px, -14px); }
+
+@media (max-width: 760px) {
+    .tela-acesso-conta { height: auto; min-height: 100dvh; overflow: auto; place-items: center; padding: 12px; background-position: 38% center; }
+    .painel-acesso-conta { width: min(100%, 530px); height: auto; min-height: min(88dvh, 720px); margin: 0; padding: 26px 22px; transform: translateX(6px); }
+    .painel-acesso-login { transform: translate(6px, -14px); }
+    .painel-acesso-cadastro { transform: translate(6px, -10px); }
+    .logo-acesso-conta { width: min(65%, 205px); }
+}
+
+@media (max-height: 720px) {
+    .painel-acesso-conta { min-height: 0; padding-block: 15px; }
+    .logo-acesso-conta { width: min(58%, 180px); margin-bottom: 8px; }
+    .descricao-acesso-conta { margin-bottom: 10px; }
+    .divisor-acesso-conta { margin-block: 8px; }
+}

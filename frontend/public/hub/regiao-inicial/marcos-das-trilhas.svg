@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941">
+  <defs>
+    <g id="cacto" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cy="1" rx="9" ry="3" fill="#594726" opacity=".4"/>
+      <path d="M0 0v-21m0 14c-7 0-8-4-8-9m8 5c6 0 8-5 8-11" fill="none" stroke="#304528" stroke-width="5"/>
+      <path d="M-1-1v-20m-1 13c-5-1-6-4-6-8m9 4c4-1 6-5 6-10" fill="none" stroke="#859151" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m733 162 25-4m-23 11 26-4m-23 11 26-4m-24 10 26-3m-25 9 27-2" stroke="#f9db9e" stroke-width="1.7" opacity=".68"/>
+    <path d="M1424 419h114m-114 30h114" stroke="#4c301c" stroke-width="3" opacity=".66"/>
+    <path d="M1425 418h112m-112 30h112" stroke="#ebbc7b" stroke-width="1.5" opacity=".8"/>
+    <path d="M1435 419v-5m25 5v-5m39 5v-5m28 5v-5m-92 36v4m25-4v4m39-4v4m28-4v4" stroke="#6e4729" stroke-width="3" opacity=".8"/>
+  </g>
+  <g opacity=".94">
+    <use href="#cacto" transform="translate(832 815) scale(1.05)"/>
+    <use href="#cacto" transform="translate(743 854) scale(.85)"/>
+    <use href="#cacto" transform="translate(813 882) scale(.95)"/>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+.alerta-nivel-cobertura { position: fixed; z-index: 1001; inset: 0; display: grid; place-items: center; padding: 13px; background: #12201899; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.alerta-nivel-solo { position: relative; display: flex; width: min(580px, calc(100vw - 26px)); max-height: calc(100dvh - 26px); flex-direction: column; overflow: auto; border: 3px solid #a64a21; border-radius: 22px; color: #254229; background: #ffebc5 url('/perfis-solo/papel.svg') center / 334px 242px repeat; box-shadow: inset 0 0 0 4px #ffefd0, inset 0 0 0 6px #c66e39, 0 12px 28px #1a1d1766; }
+.alerta-nivel-topo { min-height: 54px; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 17px 11px 20px; border-bottom: 1px solid #bd875a; color: #714522; font-size: .76rem; font-weight: 850; letter-spacing: .07em; }
+.alerta-nivel-topo > span:nth-child(2) { margin-left: auto; padding: 5px 9px; border-radius: 999px; color: #405035; background: #e5ddb9; letter-spacing: 0; white-space: nowrap; }
+.alerta-nivel-fechar { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; padding: 0 0 3px; border: 2px solid #762817; border-radius: 50%; color: #fff2d5; background: linear-gradient(#c94a2e, #9d2f20); box-shadow: inset 0 0 0 2px #e58b59, 0 2px 3px #43231c66; font: 900 1.75rem / 1 Arial, sans-serif; cursor: pointer; }
+.alerta-nivel-fechar:hover { filter: brightness(1.1); transform: scale(1.04); }
+.alerta-nivel-fechar:focus-visible { outline: 3px solid #16748a; outline-offset: 3px; }
+.alerta-nivel-miolo { display: flex; flex-direction: column; align-items: center; padding: 20px 26px 22px; text-align: center; }
+.alerta-nivel-selo { width: 112px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 3px double #c68a42; border-radius: 50%; outline: 2px solid #6b492e; outline-offset: 2px; color: #fff1ce; background: radial-gradient(circle at 34% 29%, #3e6441, #21412a 72%); box-shadow: inset 0 0 0 4px #e7c889, 0 4px 7px #49321a55; }
+.alerta-nivel-selo span { font-size: .69rem; font-weight: 900; letter-spacing: .17em; }
+.alerta-nivel-selo strong { font: 900 3.55rem / .92 Georgia, serif; text-shadow: 0 2px #17301e; }
+.alerta-nivel-etapa { margin: 13px 0 3px; color: #7c4726; font-size: .82rem; font-weight: 850; }
+.alerta-nivel-miolo h1 { margin: 0; font: 700 1.8rem / 1.12 Georgia, serif; }
+.alerta-nivel-motivo { margin: 6px 0 14px; color: #69482b; font-size: .96rem; }
+.alerta-nivel-recompensa { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 10px 14px; border: 1px solid #c49566; border-radius: 12px; color: #29462b; background: #e1e5bd; }
+.alerta-nivel-recompensa img { width: 43px; height: 43px; object-fit: contain; }
+.alerta-nivel-recompensa span { display: grid; gap: 1px; text-align: left; }
+.alerta-nivel-recompensa small { font-size: .79rem; }
+.alerta-nivel-recompensa strong { font-size: 1.35rem; }
+.alerta-nivel-proximo { width: 100%; margin-top: 12px; padding: 12px 14px; border: 1px solid #c49566; border-radius: 12px; background: #fff0d1; text-align: left; }
+.alerta-nivel-proximo-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.alerta-nivel-proximo-topo > span { display: grid; gap: 2px; color: #69482b; font-size: .8rem; }
+.alerta-nivel-proximo-topo strong { color: #254229; font-size: 1.08rem; }
+.alerta-nivel-proximo-topo > b { color: #7c4726; font-size: .82rem; }
+.alerta-nivel-proximo progress { appearance: none; display: block; width: 100%; height: 11px; margin: 9px 0 5px; overflow: hidden; border: 0; border-radius: 999px; background: #243f2a; }
+.alerta-nivel-proximo progress::-webkit-progress-bar { background: #243f2a; }
+.alerta-nivel-proximo progress::-webkit-progress-value { border-radius: inherit; background: linear-gradient(#8ab533, #5a841e); }
+.alerta-nivel-proximo progress::-moz-progress-bar { background: #6f9b25; }
+.alerta-nivel-contagem { display: flex; justify-content: space-between; gap: 8px; color: #69482b; font-size: .8rem; }
+.alerta-nivel-contagem strong { color: #254229; }
+.alerta-nivel-maximo { display: grid; gap: 4px; text-align: center; }
+.alerta-nivel-maximo strong { font: 700 1.1rem Georgia, serif; }
+.alerta-nivel-maximo span { color: #69482b; font-size: .86rem; }
+@media (max-width: 600px) { .alerta-nivel-miolo { padding: 15px 14px 16px; } .alerta-nivel-selo { width: 88px; height: 88px; } .alerta-nivel-selo strong { font-size: 2.8rem; } .alerta-nivel-miolo h1 { font-size: 1.5rem; } .alerta-nivel-contagem { font-size: .73rem; } .alerta-nivel-topo { padding-inline: 12px; font-size: .68rem; } }

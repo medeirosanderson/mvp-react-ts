@@ -1,0 +1,74 @@
+.fim-de-jogo-solo.diario-campo-solo {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    max-height: none;
+    padding: clamp(118px, 13vh, 146px) clamp(72px, 7vw, 112px) clamp(86px, 8vh, 112px);
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+    background: #263a2d url('/duelo/diario-campo-aberto.webp') center / cover fixed no-repeat;
+    box-shadow: none;
+    text-align: left;
+}
+
+.fim-de-jogo-solo .diario-paginas { align-items: start; }
+.fim-de-jogo-solo .diario-pagina-esquerda { padding: clamp(18px, 2vh, 24px) clamp(28px, 2.1vw, 42px) 0 clamp(58px, 5vw, 92px); }
+.fim-de-jogo-solo .diario-vitoria-cabecalho { margin-bottom: 12px; }
+.fim-de-jogo-solo .diario-vitoria-cabecalho h2 { max-width: 100%; font-size: clamp(2.35rem, 3.15vw, 3.25rem); }
+.fim-de-jogo-solo .diario-placar-solo { width: min(100%, 590px); margin-top: 18px; padding: 9px 12px 10px; }
+.fim-de-jogo-solo .diario-placar-solo h3 { width: min(300px, 84%); height: 43px; padding-left: 78px; background: transparent; font-size: clamp(1rem, 1.2vw, 1.2rem); }
+.fim-de-jogo-solo .diario-placar-solo h3 span { transform: translateX(20px); }
+.fim-de-jogo-solo .diario-pontuacao-solo { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 12px; }
+.fim-de-jogo-solo .diario-pontuacao-solo > div { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; padding: 9px 8px; border: 1px solid #cbb17f; border-radius: 12px; background: #fff8e9e8; color: #294630; text-align: center; }
+.fim-de-jogo-solo .diario-pontuacao-solo > div:first-child { border-color: #628049; background: #e5ecd9; box-shadow: inset 0 0 0 1px #9cb379; }
+.fim-de-jogo-solo .diario-pontuacao-solo span { color: #21442c; font: 800 .85rem var(--fonte-interface); }
+.fim-de-jogo-solo .diario-pontuacao-solo strong { display: block; margin-top: 2px; color: #294b35; font: 700 clamp(2.25rem, 3.25vw, 3.1rem)/.98 var(--fonte-editorial); }
+.fim-de-jogo-solo .diario-pontuacao-solo > div:last-child strong { max-width: 100%; font-size: clamp(1.1rem, 1.8vw, 1.65rem); line-height: 1.08; }
+.fim-de-jogo-solo .diario-pontuacao-solo small { color: #5e503b; font-size: .8rem; }
+.diario-progresso-solo { height: 10px; margin: 11px 0 6px; overflow: hidden; border-radius: 99px; background: #9e6a24; }
+.diario-progresso-solo i { display: block; height: 100%; border-radius: inherit; background: #386449; }
+.diario-moedas-solo { display: flex; width: min(340px, 86%); align-items: center; gap: 10px; margin: 22px 5% 0 auto; padding: 7px 10px; color: #51422f; font-size: .98rem; }
+.diario-moedas-solo img { width: 27px; height: 27px; object-fit: contain; }
+.diario-moedas-solo strong { margin-left: auto; color: #714c19; font-size: 1.12rem; }
+.diario-desafios-solo { display: grid; gap: 0; margin: 0; }
+.diario-desafios-solo > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #bca07880; color: #51422f; font-size: .88rem; }
+.diario-desafios-solo > div:last-child { border-bottom: 0; }
+.diario-desafios-solo dt { min-width: 0; }
+.diario-desafios-solo dd { flex: none; margin: 0; color: #714c19; font-weight: 800; }
+.fim-de-jogo-solo .diario-pagina-direita { padding-top: clamp(28px, 3.5vh, 46px); }
+.fim-de-jogo-solo .diario-resumo-cabecalho { margin-right: clamp(42px, 4vw, 72px); padding-right: 0; }
+.fim-de-jogo-solo .diario-resumo-cabecalho h3 strong { color: #59351e; }
+.fim-de-jogo-solo .diario-resumo-cabecalho > b { transform: translateX(-18px); }
+.fim-de-jogo-solo .diario-carta-ilustrada { top: 140px; right: clamp(72px, 5vw, 94px); width: 152px; height: 200px; }
+.fim-de-jogo-solo .diario-lista-estatisticas { width: calc(100% - 155px); }
+.fim-de-jogo-solo .diario-rodape-solo { right: 9%; bottom: 2.7%; left: 9%; }
+.fim-de-jogo-solo .diario-rodape-solo button { display: flex; min-width: 260px; min-height: 54px; align-items: center; justify-content: center; padding: 10px 22px; border: 2px solid #c99035; border-radius: 22px; background: #244630; color: #fff2d2; box-shadow: 0 4px 8px #3d2a1740; font: 700 1rem var(--fonte-editorial); }
+.fim-de-jogo-solo .diario-rodape-solo .diario-voltar-menu { background: #fff0ce; color: #203d2c; }
+.fim-de-jogo-solo .diario-rodape-solo button:focus-visible { outline: 3px solid #c2873c; outline-offset: 3px; }
+
+@media (max-width: 1050px) {
+    .fim-de-jogo-solo.diario-campo-solo { padding-right: 6.5vw; padding-left: 6.5vw; }
+    .fim-de-jogo-solo .diario-paginas { gap: 3vw; }
+    .fim-de-jogo-solo .diario-lista-estatisticas { width: calc(100% - 125px); }
+}
+
+@media (max-width: 650px) {
+    .fim-de-jogo-solo.diario-campo-solo { position: fixed; height: 100dvh; min-height: 100dvh; padding: 100px 12vw 92px; background-attachment: scroll; }
+    .fim-de-jogo-solo .diario-paginas { grid-template-columns: 1fr; gap: 22px; align-content: start; }
+    .fim-de-jogo-solo .diario-pagina-esquerda { padding-right: 8px; padding-left: 8px; }
+    .fim-de-jogo-solo .diario-vitoria-cabecalho h2 { max-width: 100%; font-size: 2.35rem; }
+    .fim-de-jogo-solo .diario-esboco-arvore, .fim-de-jogo-solo .diario-esboco-base { display: none; }
+    .fim-de-jogo-solo .diario-placar-solo { margin-top: 10px; }
+    .fim-de-jogo-solo .diario-pagina-direita { padding: 0; }
+    .fim-de-jogo-solo .diario-lista-estatisticas { width: 100%; }
+    .fim-de-jogo-solo .diario-carta-ilustrada { position: relative; top: auto; right: auto; justify-self: center; margin: 14px 0; }
+    .fim-de-jogo-solo .diario-rodape-solo { right: 6%; bottom: 12px; left: 6%; gap: 8px; }
+    .fim-de-jogo-solo .diario-rodape-solo button { min-width: 0; min-height: 44px; flex: 1; padding: 8px 9px; font-size: .82rem; }
+}

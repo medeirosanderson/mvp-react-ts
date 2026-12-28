@@ -1,0 +1,12 @@
+.janela-solo { box-sizing:border-box; width:min(900px,94vw); max-width:94vw; position:fixed; inset:auto; top:50%; left:50%; transform:translate(-50%,-50%); height:fit-content; min-height:0; max-height:calc(100dvh - 40px); margin:0; padding:22px; overflow:hidden; border:3px solid #a64a21; border-radius:22px; background:#fff0d5; color:#254229; box-shadow:inset 0 0 0 4px #ffefd0,0 18px 65px #241b1555; font-family:var(--fonte-interface); }
+.janela-solo[open] { display:flex; flex-direction:column; }
+.janela-solo, .janela-solo * { box-sizing:border-box; }
+.janela-solo::backdrop { background:#19271fc4; }
+.janela-solo-ampla { width:min(1500px,94vw); height:86dvh; }
+.janela-solo-topo { flex:none; display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:18px; }
+.janela-solo-topo h2 { margin:0; font:700 clamp(1.3rem,2vw,1.8rem)/1.2 Georgia,serif; }
+.janela-solo-fechar { flex:none; display:grid; place-items:center; width:40px; height:40px; padding:0; border:2px solid #f1cf9b; border-radius:50%; color:#fff4d7; background:#a63220; font:700 1.8rem/1 sans-serif; cursor:pointer; }
+.janela-solo-conteudo { display:flex; flex-direction:column; min-height:0; flex:0 1 auto; overflow:auto; overscroll-behavior:contain; scrollbar-color:#a96a3d #f0dfbf; }
+.janela-solo button:focus-visible { outline:3px solid #16748a; outline-offset:2px; }
+.janela-solo .baralhos-solo-colecao { flex:1; height:auto; min-height:0; }
+@media(max-width:600px) { .janela-solo { padding:16px; } }

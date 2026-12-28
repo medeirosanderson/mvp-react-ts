@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="brasa" x2=".15" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b24d34" stop-opacity=".34"/><stop offset=".54" stop-color="#ed7647" stop-opacity=".8"/><stop offset="1" stop-color="#ffd17e"/>
+    </linearGradient>
+    <linearGradient id="brilho" x2="1" y2=".18" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e26440"/><stop offset=".19" stop-color="#ffe5a0"/><stop offset=".37" stop-color="#e36938"/><stop offset=".76" stop-color="#f09958"/><stop offset="1" stop-color="#fff0b4"/>
+    </linearGradient>
+    <filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect x="6" y="6" width="228" height="348" rx="15" fill="none" stroke="url(#brasa)" stroke-width="9" opacity=".78" filter="url(#halo)"/>
+  <rect x="6" y="6" width="228" height="348" rx="15" fill="none" stroke="url(#brasa)" stroke-width="2.9"/>
+  <path d="M8 242l1 17-2 13 2 16-2 17 2 12-1 22c0 7 7 14 15 14l12-1 10 2 12-1m9 1 25-1 9 1 10-1 13 1m9 0 13-1m11 0 13 1 15-1 9 1 17-1 13 1c8 0 11-6 11-14l-1-12 2-17-1-13 1-10m-1-7-1-16 2-16-1-14" fill="none" stroke="url(#brilho)" stroke-linecap="round" stroke-width="3"/>
+  <g fill="#ffd58e">
+    <circle cx="15" cy="296" r="1.5"/><circle cx="35" cy="306" r="1.1"/><circle cx="54" cy="343" r="1.5"/><circle cx="62" cy="334" r="1"/><circle cx="92" cy="345" r="1.1"/><circle cx="176" cy="340" r="1.4"/><circle cx="189" cy="329" r="1.1"/><circle cx="224" cy="290" r="1.6"/>
+  </g>
+</svg>

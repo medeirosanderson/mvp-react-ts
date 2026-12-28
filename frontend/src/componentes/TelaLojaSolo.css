@@ -1,0 +1,158 @@
+.loja-solo-cena { padding-bottom: 12px; }
+.loja-solo-colunas { display:flex; flex-direction:column; flex:1; min-height:0; }
+.loja-solo-cabecalho-catalogo { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center; gap:clamp(10px,1.5vw,20px); margin-bottom:14px; }
+.loja-solo-titulo-catalogo { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; color:#765232; font-size:.8rem; }
+.loja-solo-cabecalho-catalogo > .loja-solo-titulo-catalogo { min-width:0; margin:0; }
+.loja-solo-titulo-catalogo h2 { margin:0; color:#28432e; font:700 1.5rem Georgia,serif; }
+.loja-solo-cabecalho-catalogo > .baralhos-solo-filtros { display:flex; min-width:0; flex-wrap:nowrap; align-items:center; justify-content:flex-end; gap:8px; margin:0; }
+.loja-solo-cabecalho-catalogo > .baralhos-solo-filtros > input { flex:0 1 390px; width:100%; }
+.loja-solo-cabecalho-catalogo .filtros-cartas-controle,
+.loja-solo-cabecalho-catalogo .filtros-cartas-controle.aberto { flex:0 0 auto; }
+.loja-solo-cabecalho-catalogo .filtros-cartas-painel { position:absolute; z-index:5; top:100%; right:0; width:min(680px,78vw); }
+.loja-solo-grade { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:12px; overflow:auto; min-height:0; padding:20px 14px; scrollbar-color:#a96a3d #f0dfbf; }
+.loja-solo-carta { --acento:#416a48; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; padding:9px; border:0; border-radius:12px; color:var(--acento); background:#f4f3df; font:inherit; text-align:center; box-shadow:0 3px 8px #604b2720; transition:transform .18s ease, box-shadow .18s ease; }
+button.loja-solo-carta { cursor:pointer; }
+.loja-solo-grade-cartas > .loja-solo-carta:hover,
+.loja-solo-grade-cartas > .loja-solo-carta:focus-visible { position:relative; z-index:3; transform:translateY(-3px) scale(1.015); box-shadow:0 8px 14px #39281835, 0 2px 5px #39281820; }
+.loja-solo-carta.predadora { --acento:#7f322c; border-color:#a2493d; background:#dfa39c; }
+.loja-solo-carta.rara { --acento:#512d69; border-color:#61347e; background:#c7a5da; }
+.loja-solo-carta.selecionada,.loja-solo-carta:focus-visible { outline:3px solid #c18436; outline-offset:1px; }
+.loja-solo-habitat { max-width:100%; border-radius:99px; background:var(--acento); color:white; padding:4px 10px; font-size:.7rem; font-weight:800; }
+.loja-solo-carta strong,.loja-solo-carta h2 { margin:0; color:var(--acento); font:700 1.05rem Georgia,serif; min-height:2.2em; display:grid; align-content:center; }
+.loja-solo-arte { display:grid; place-items:center; width:100%; aspect-ratio:2/3; overflow:hidden; border-radius:7px; background:#e9dfc8; font-size:.8rem; }
+.loja-solo-arte img { width:100%; height:100%; object-fit:cover; }
+.loja-solo-rodape-carta { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; min-width:0; }
+.loja-solo-atributos { display:flex; align-items:center; justify-content:flex-start; gap:clamp(7px, .8vw, 14px); min-width:0; font-size:.78rem; font-weight:800; white-space:nowrap; }
+.loja-solo-carta b { font-size:.85rem; }
+.loja-solo-carta .loja-solo-preco { display:flex; flex:0 0 auto; align-items:center; justify-content:flex-end; gap:9px; width:auto; margin:0; color:var(--acento); font:800 1.15rem/1 'Bookman Old Style', 'Palatino Linotype', Georgia, serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.loja-solo-preco img { width:22px; height:22px; object-fit:contain; }
+.loja-solo-carta small { font-size:.7rem; }
+.loja-solo-ficha { overflow-y:auto; }
+.loja-solo-carta-grande { width:min(100%,230px); flex:none; align-self:center; }
+.loja-solo-carta-grande h2 { min-height:0; font-size:1.25rem; }
+.loja-solo-carta-grande .loja-solo-arte { aspect-ratio:1; }
+.loja-solo-carta-grande .loja-solo-atributos { gap:12px; }
+.loja-solo-descricao { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px 0; margin:12px 0; border-block:1px solid #d8c39f; font-size:.8rem; }
+.loja-solo-descricao dt { color:#795633; margin-bottom:3px; }
+.loja-solo-descricao dd { margin:0; line-height:1.45; }
+.loja-solo-efeito { grid-column:1/-1; }
+.loja-solo-compra { margin-top:auto; }
+.loja-solo-compra > div,.loja-solo-compra label { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+.loja-solo-compra .loja-solo-preco { display:inline-flex; align-items:center; justify-content:flex-end; gap:10px; margin-left:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.loja-solo-compra .loja-solo-preco img { flex:0 0 auto; }
+.loja-solo-compra select { padding:8px 20px; border:1px solid #b87c49; border-radius:9px; background:#fff8e8; color:#28432e; }
+.loja-solo-compra > button { width:100%; min-height:48px; border:2px solid #d7bd82; border-radius:11px; background:#2f543b; color:#fff5d8; font:800 1rem var(--fonte-interface); cursor:pointer; }
+.loja-solo-compra > button:disabled { background:#ded7c1; color:#6c6757; cursor:not-allowed; }
+.loja-solo-compra p { text-align:center; font-size:.76rem; color:#765536; line-height:1.5; }
+.loja-solo-mensagem { padding:10px; border-radius:8px; background:#e4ebd5; color:#28432e; }
+.loja-solo-erro { color:#9a302a; }
+.loja-solo-vazio { grid-column:1/-1; text-align:center; }
+
+/* A ilustração continua para dentro do papel, sem um quadro separado. */
+.loja-solo-carta {
+    position:relative;
+    isolation:isolate;
+    justify-content:flex-end;
+    aspect-ratio:2 / 3;
+    overflow:hidden;
+    gap:0;
+    padding:0;
+    border-radius:15px;
+    background-color:#f4f0dc;
+    background-image:radial-gradient(ellipse at 18% 90%, #b58a4b14 0 1px, transparent 2px), radial-gradient(ellipse at 78% 96%, #7a63341a 0 1px, transparent 2px);
+    background-size:13px 15px, 17px 19px;
+}
+.loja-solo-carta::after {
+    position:absolute;
+    z-index:1;
+    inset:0;
+    border-radius:inherit;
+    background:linear-gradient(to bottom, #f4f0dc00 48%, #f4f0dc2b 61%, #f4f0dcdf 79%, #f4f0dc 92%);
+    content:"";
+    pointer-events:none;
+}
+.loja-solo-carta.predadora { background-color:#dfa39c; }
+.loja-solo-carta.predadora::after { background:linear-gradient(to bottom, #dfa39c00 48%, #dfa39c2b 61%, #dfa39cdf 79%, #dfa39c 92%); }
+.loja-solo-carta.rara { background-color:#c7a5da; }
+.loja-solo-carta.rara::after { background:linear-gradient(to bottom, #c7a5da00 48%, #c7a5da2b 61%, #c7a5dadf 79%, #c7a5da 92%); }
+.loja-solo-carta .loja-solo-arte { position:absolute; z-index:0; inset:0 0 8%; display:grid; width:100%; height:auto; aspect-ratio:auto; overflow:hidden; border-radius:inherit; background:transparent; }
+.loja-solo-carta .loja-solo-arte img { width:100%; height:100%; object-fit:cover; object-position:center 35%; }
+.loja-solo-selo-superior {
+    position:absolute;
+    z-index:2;
+    top:auto;
+    bottom:calc(13% + 3px);
+    left:clamp(7px, .8vw, 12px);
+    right:clamp(7px, .8vw, 12px);
+    display:grid;
+    justify-items:center;
+    gap:2px;
+    padding:clamp(5px, .55vw, 8px) 8px;
+    border:1px solid color-mix(in srgb, var(--acento) 54%, #fff7e5);
+    border-radius:10px;
+    color:#fff8e8;
+    background:color-mix(in srgb, var(--acento) 54%, transparent);
+    box-shadow:0 1px 4px #2e211b2b, inset 0 0 0 1px #fff8e54a;
+    backdrop-filter:blur(.5px);
+    text-align:center;
+}
+.loja-solo-selo-superior strong { display:block; width:100%; min-height:0; overflow:hidden; color:inherit; font:700 clamp(.72rem, .9vw, 1.03rem)/1.12 var(--fonte-editorial); text-overflow:ellipsis; white-space:nowrap; }
+.loja-solo-selo-superior small { color:inherit; font-size:clamp(.55rem, .65vw, .72rem); font-weight:800; line-height:1.1; }
+.loja-solo-carta .loja-solo-rodape-carta { position:relative; z-index:2; align-self:stretch; min-height:13%; padding:6px clamp(7px, .75vw, 11px) clamp(6px, .6vw, 9px); align-items:flex-end; }
+.loja-solo-carta-grande { width:min(100%, 260px); }
+.loja-solo-carta-grande .loja-solo-selo-superior { top:auto; bottom:calc(15% + 4px); left:12px; right:12px; padding:9px 10px; }
+.loja-solo-carta-grande .loja-solo-selo-superior strong { font-size:1.2rem; }
+.loja-solo-carta-grande .loja-solo-selo-superior small { font-size:.78rem; }
+.loja-solo-carta-grande .loja-solo-rodape-carta { min-height:15%; padding:8px 12px 10px; }
+.loja-solo-carta-grande .loja-solo-atributos { gap:12px; }
+.loja-solo-carta.habitat-agua:not(.rara):not(.predadora) { --acento:#2b6f8a; }
+.loja-solo-carta.habitat-arbustos:not(.rara):not(.predadora) { --acento:#687a3a; }
+.loja-solo-carta.habitat-arvores:not(.rara):not(.predadora) { --acento:#315e43; }
+.loja-solo-carta.habitat-campo-aberto:not(.rara):not(.predadora) { --acento:#a75e2c; }
+.loja-solo-carta.habitat-rocha:not(.rara):not(.predadora) { --acento:#626b72; }
+
+.loja-solo-catalogo { flex:1; }
+.loja-solo-ficha { display:grid; grid-template-columns:240px minmax(0,1fr); grid-template-rows:auto auto auto; align-items:start; gap:0 24px; overflow:visible; }
+.janela-solo .loja-solo-ficha { padding:6px 7px 20px; }
+.loja-solo-ficha > .loja-solo-titulo-catalogo { grid-column:1/-1; flex-wrap:wrap; }
+.loja-solo-carta-grande { box-sizing:border-box; width:100%; grid-column:1; grid-row:2/4; align-self:start; }
+.janela-solo .loja-solo-carta-grande { border:0; border-radius:16px; box-shadow:0 9px 20px #3928183b, 0 2px 5px #39281824; }
+.loja-solo-carta-grande .loja-solo-arte { aspect-ratio:2/3; }
+.loja-solo-descricao { grid-column:2; margin:0 0 16px; padding:0 0 14px; border-top:0; align-content:start; gap:14px 18px; font-size:.9rem; }
+.loja-solo-compra { grid-column:2; margin-top:0; }
+.loja-solo-ficha > .loja-solo-mensagem,.loja-solo-ficha > .loja-solo-erro { grid-column:1/-1; }
+
+
+@media(max-width:560px) {
+    .loja-solo-grade { grid-template-columns:minmax(0,1fr); }
+    .loja-solo-titulo-catalogo { flex-wrap:wrap; }
+    .loja-solo-cabecalho-catalogo { grid-template-columns:max-content minmax(0,1fr); gap:8px; }
+    .loja-solo-cabecalho-catalogo > .baralhos-solo-filtros { width:100%; }
+    .loja-solo-cabecalho-catalogo > .baralhos-solo-filtros > input { flex:1 1 0; min-width:0; }
+    .loja-solo-cabecalho-catalogo > .loja-solo-titulo-catalogo > span { display:none; }
+    .loja-solo-titulo-catalogo h2 { font-size:1.25rem; }
+    .loja-solo-ficha { display:flex; flex-direction:column; }
+    .loja-solo-carta-grande { width:min(100%,260px); align-self:center; }
+    .loja-solo-descricao { margin-top:16px; }
+}
+
+.loja-solo-compra p { margin-bottom:0; }
+.loja-solo-titulo-catalogo { line-height:1.5; }
+
+/* A prateleira preenche a largura; a altura disponível define apenas a rolagem. */
+.loja-solo-grade { flex:1; }
+.loja-solo-grade-cartas {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    width:100%;
+    align-content:start;
+    align-items:start;
+    gap:12px;
+}
+.loja-solo-grade-cartas > .loja-solo-carta { width:100%; }
+@media(max-width:1250px) { .loja-solo-grade-cartas { width:100%; grid-template-columns:repeat(5,minmax(0,1fr)); } }
+@media(max-width:1050px) { .loja-solo-grade-cartas { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:820px) { .loja-solo-grade-cartas { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:560px) { .loja-solo-grade-cartas { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } }
+.loja-solo-biblioteca,.baralhos-solo-biblioteca { min-height:40px; padding:8px 14px; border:1px solid #315737; border-radius:9px; color:#fff5db; background:#315737; font:700 .9rem var(--fonte-interface); cursor:pointer; }
+.loja-solo-biblioteca { grid-column:2; margin:0 0 12px; }

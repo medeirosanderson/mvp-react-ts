@@ -1,0 +1,123 @@
+.resultado-cinematico-missao {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 30%);
+    grid-template-rows: auto minmax(280px, 1fr) auto;
+    width: calc(100% + 16px);
+    min-height: 100dvh;
+    margin: -8px;
+    box-sizing: border-box;
+    color: #f8ecd4;
+    background: #26392c;
+    font-family: var(--fonte-interface, "Segoe UI", sans-serif);
+}
+.resultado-cinematico-missao *, .resultado-cinematico-missao *::before, .resultado-cinematico-missao *::after { box-sizing: border-box; }
+.resultado-cena-fundo { position: absolute; inset: 0; z-index: -1; background-position: center; background-size: cover; }
+.cena-falha .resultado-cena-fundo { filter: grayscale(1) saturate(.15) brightness(.62) contrast(.94); }
+.cena-falha .resultado-cena-personagem img { filter: grayscale(.72) drop-shadow(0 10px 16px #181e1470); }
+.resultado-cena-cabecalho { grid-column: 1; grid-row: 1; padding: clamp(24px, 4vw, 64px) clamp(24px, 5vw, 80px) 0; }
+.resultado-cena-cabecalho span, .resultado-cena-rotulo, .resultado-cena-legenda {
+    font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+}
+.resultado-cena-cabecalho span { color: #f3ca83; }
+.resultado-cena-cabecalho h1 { font: 600 clamp(2.3rem, 4.6vw, 4.6rem)/1.05 Georgia, serif; margin: 9px 0 4px; text-shadow: 0 2px 14px #263326; }
+.resultado-cena-status { justify-self: start; margin: 0; padding: 7px 12px; border-radius: 999px; font-size: .8rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.resultado-cena-status.status-vitoria { color: #f8e4ba; background: #2d563c; border: 1px solid #b4c99a; }
+.resultado-cena-status.status-falha { color: #fff0e6; background: #803d32e8; border: 1px solid #e1a08b; box-shadow: 0 4px 18px #1b191766; }
+.resultado-cena-personagem { grid-column: 1; grid-row: 2; position: relative; overflow: hidden; }
+.resultado-cena-personagem img {
+    position: absolute; bottom: -55%; left: 12%; width: auto; height: 155%; max-width: 85%;
+    object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 16px #181e1459);
+}
+.cena-falha .resultado-cena-personagem img { left: 3%; height: 168%; transform: translateY(54px); }
+.resultado-cena-painel {
+    grid-column: 2; grid-row: 1 / 3; align-self: center; position: relative; z-index: 2;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0;
+    margin: 24px clamp(18px, 3vw, 48px) 24px 0;
+}
+.resultado-cena-registro {
+    padding: clamp(16px, 1.7vw, 26px);
+    border: 1px solid #ad9a70; border-radius: 14px; color: #304332; background: #f1e3c4;
+    box-shadow: 0 12px 35px #15251c55; --texto: #304332;
+}
+.resultado-cena-registro .resultado-cena-rotulo, .resultado-cena-legenda { color: #795c38; }
+.resultado-cena-resumo { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 20px); margin-top: 14px; }
+.resultado-cena-cartas { flex: 0 0 43%; min-width: 0; }
+.resultado-cena-lista-cartas { display: flex; flex-direction: column; gap: 8px; }
+.resultado-cena-cartas-multiplas { flex: 0 0 128px; }
+.resultado-cena-cartas-multiplas .resultado-cena-lista-cartas { align-items: center; overflow: visible; }
+.resultado-cena-carta { min-width: 0; }
+.resultado-cena-cartas-multiplas .resultado-cena-carta { width: 100%; }
+.resultado-cena-legenda { display: block; margin-bottom: 7px; font-size: .62rem; letter-spacing: .07em; }
+.resultado-cena-carta .carta-visual { padding: 10px 6px 5px; border-radius: 9px; row-gap: 1px; }
+.resultado-cena-carta .moldura-botanica { inset: 3px; border-radius: 6px; }
+.resultado-cena-carta .selo-habitat { font-size: clamp(7px, .65vw, 10px); padding: 2px 4px; gap: 2px; }
+.resultado-cena-carta .carta-titulo { min-height: 0; padding: 0 2px; font-size: clamp(10px, .9vw, 15px); }
+.resultado-cena-carta .carta-marcadores { display: none; }
+.resultado-cena-carta .carta-visual { grid-template-rows: auto minmax(0, 1fr) auto; }
+.resultado-cena-carta .carta-ilustracao { margin: 3px 0; border-radius: 4px; }
+.resultado-cena-carta .carta-rodape { min-height: 0; font-size: clamp(7px, .7vw, 11px); }
+.resultado-cena-carta .carta-com-detalhes:focus-visible { outline: 2px solid #93632d; outline-offset: 3px; }
+.resultado-cena-carta .detalhes-carta { z-index: 120; }
+.resultado-cena-numeros { min-width: 0; flex: 1; }
+.resultado-cena-pontos { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 14px; }
+.resultado-cena-pontos strong { font: 600 clamp(2.4rem, 4vw, 4rem)/1 Georgia, serif; }
+.resultado-cena-pontos span { font-size: .9rem; }
+.resultado-cena-recompensa { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #c7b590; padding-top: 10px; font-size: .85rem; }
+.resultado-cena-desbloqueio { font-size: .85rem; line-height: 1.4; margin: 14px 0 0; }
+.resultado-cena-dialogo {
+    grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: clamp(20px, 2.7vw, 42px) clamp(24px, 5vw, 80px);
+    background: #f2e5c9; border-top: 3px solid #af8854; color: #304332;
+}
+.resultado-cena-dialogo .resultado-cena-rotulo { color: #785b38; }
+.cena-falha .resultado-cena-dialogo { border-top-color: #a24d3c; }
+.cena-falha .resultado-cena-texto {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+.cena-falha .resultado-cena-dialogo .resultado-cena-rotulo { color: #9b4637; }
+.cena-falha .resultado-cena-dialogo p { margin: 0; color: #633b32; font-weight: 600; }
+.cena-falha .resultado-cena-registro { border-color: #a76655; }
+.resultado-cena-dialogo p { font: 400 clamp(1rem, 1.35vw, 1.3rem)/1.45 Georgia, serif; margin: 7px 0 0; max-width: 760px; }
+.resultado-cena-acoes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    flex: 0 0 auto;
+    width: min(100%, 260px);
+}
+.resultado-cena-acoes button {
+    min-height: 42px; border: 1px solid #a8ad94; border-radius: 10px; padding: 10px 14px;
+    background: #f6ecd8; color: #304332; font: 600 .9rem "Segoe UI", sans-serif; cursor: pointer;
+}
+.resultado-cena-acoes .resultado-cena-acao-principal { background: #304b36; color: #fff3db; border-color: #304b36; }
+.resultado-cena-acoes button:focus-visible { outline: 3px solid #a46c32; outline-offset: 3px; }
+@media (max-width: 850px) {
+    .cena-falha .resultado-cena-personagem img { left: 1%; height: 155%; transform: translateY(32px); }
+    .resultado-cena-dialogo { align-items: flex-start; flex-direction: column; gap: 14px; }
+    .resultado-cena-acoes { width: min(100%, 320px); }
+    .resultado-cena-personagem img { left: 0; }
+}
+@media (max-width: 560px) {
+    .cena-falha .resultado-cena-personagem img { left: 0; height: 125%; transform: translateY(18px); }
+    .resultado-cinematico-missao { grid-template-columns: 1fr; grid-template-rows: auto 310px auto auto; }
+    .resultado-cena-personagem { grid-column: 1; grid-row: 2; }
+    .resultado-cena-personagem img { height: 125%; left: 8%; }
+    .resultado-cena-painel { grid-column: 1; grid-row: 3; margin: 0 16px 16px; }
+    .resultado-cena-cartas { flex-basis: 105px; }
+    .resultado-cena-cartas-multiplas .resultado-cena-lista-cartas { max-height: 38vh; overflow-y: auto; }
+    .resultado-cena-dialogo { grid-column: 1; grid-row: 4; }
+    .resultado-cena-carta .detalhes-carta,
+    .resultado-cena-carta .detalhes-lado-esquerdo .detalhes-carta {
+        position: fixed; inset: auto auto 16px 50%; width: min(280px, 90vw);
+        transform: translateX(-50%); z-index: 120;
+    }
+    .resultado-cena-carta .carta-com-detalhes:hover .detalhes-carta,
+    .resultado-cena-carta .carta-com-detalhes:focus-within .detalhes-carta { transform: translateX(-50%); }
+}

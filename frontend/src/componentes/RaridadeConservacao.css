@@ -1,0 +1,184 @@
+.selo-raridade-conservacao {
+    display: inline-flex;
+    width: fit-content;
+    min-width: 25px;
+    height: 25px;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 2px 5px 2px 3px;
+    color: #fff7ff;
+    border: 1px solid #e6c8f1;
+    border-radius: 999px;
+    background: #54266f;
+    box-shadow: 0 1px 4px rgba(42, 19, 55, .24);
+    font: 800 9px/1 'Segoe UI', system-ui, Arial, sans-serif;
+    white-space: nowrap;
+}
+
+.selo-raridade-conservacao img {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+.carta-identidade {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px;
+}
+
+.carta-rara-conservacao {
+    color: #351542;
+    border-color: #54266f !important;
+    background: linear-gradient(145deg, #c7a5da, #a87cbe) !important;
+    box-shadow: 0 5px 12px rgba(46, 39, 26, .14), inset 0 0 0 3px rgba(247, 230, 252, .92), inset 0 0 0 5px rgba(84, 38, 111, .82) !important;
+}
+
+.carta-rara-conservacao .moldura-botanica {
+    border-color: rgba(84, 38, 111, .7);
+    background: url('/icones/moldura-conservacao.svg') center / 100% 100% no-repeat;
+}
+
+.carta-rara-conservacao .carta-titulo,
+.carta-rara-conservacao .nome-cartao-campanha,
+.carta-rara-conservacao h2 {
+    color: #351542;
+}
+
+.carta-rara-conservacao .selo-habitat,
+.carta-rara-conservacao .selo-habitat-carta {
+    color: #fff8ed;
+    border-color: rgba(255, 255, 255, .7);
+    background: #54266f;
+}
+
+.carta-rara-conservacao .carta-rodape,
+.carta-rara-conservacao .rodape-cartao-campanha,
+.carta-rara-conservacao footer {
+    color: #351542;
+}
+
+.carta-rara-conservacao .carta-rodape {
+    column-gap: 9px;
+}
+
+.cartao-rara-conservacao .rodape-cartao-campanha,
+.mini-carta-loja.carta-rara-conservacao .preco-mini-loja > span:first-child {
+    gap: 9px;
+}
+
+.carta-detalhe-loja.carta-rara-conservacao footer {
+    gap: 12px;
+}
+
+.carta-rara-conservacao .carta-rodape > span:first-child,
+.carta-rara-conservacao .rodape-cartao-campanha > span:first-child,
+.carta-rara-conservacao footer > span:first-child,
+.carta-rara-conservacao .custo-energia-mini {
+    color: #54266f;
+}
+
+.carta-rara-conservacao .total-pontos-carta,
+.carta-rara-conservacao .resumo-pontos-carta,
+.carta-rara-conservacao .rodape-cartao-campanha > span:last-child,
+.carta-rara-conservacao footer > span:last-child,
+.carta-rara-conservacao .pontos-mini {
+    color: #54266f;
+}
+
+.carta-rara-conservacao .preco-mini-loja > b,
+.carta-detalhe-loja.carta-rara-conservacao ~ .compra-rodape-loja .linha-preco-compra strong {
+    color: #54266f;
+}
+
+.cabecalho-cartao-raro {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.cartao-gerenciador-campanha.carta-rara-conservacao {
+    border-color: #54266f;
+    background: linear-gradient(145deg, #c7a5da, #a87cbe);
+}
+
+.cartao-rara-conservacao .cartao-resumo-campanha,
+.mini-carta-loja.carta-rara-conservacao,
+.carta-detalhe-loja.carta-rara-conservacao {
+    color: #351542;
+    border-color: #54266f;
+    background: linear-gradient(145deg, #c7a5da, #a87cbe);
+}
+
+.cartao-rara-conservacao .cartao-resumo-campanha .nome-cartao-campanha,
+.mini-carta-loja.carta-rara-conservacao strong,
+.carta-detalhe-loja.carta-rara-conservacao h2 {
+    color: #351542;
+}
+
+.cartao-rara-conservacao .cartao-resumo-campanha .selo-habitat-carta,
+.mini-carta-loja.carta-rara-conservacao .selo-habitat-carta,
+.carta-detalhe-loja.carta-rara-conservacao .selo-habitat-carta {
+    color: #fff8ed;
+    background: #54266f;
+}
+
+.cartao-rara-conservacao .rodape-cartao-campanha,
+.mini-carta-loja.carta-rara-conservacao .preco-mini-loja,
+.carta-detalhe-loja.carta-rara-conservacao footer {
+    color: #54266f;
+}
+
+.mini-carta-loja.carta-rara-conservacao .custo-energia-mini,
+.mini-carta-loja.carta-rara-conservacao .pontos-mini,
+.carta-detalhe-loja.carta-rara-conservacao footer > span:first-child,
+.carta-detalhe-loja.carta-rara-conservacao footer > span:last-child,
+.cartao-rara-conservacao .cartao-resumo-campanha .rodape-cartao-campanha > span:first-child,
+.cartao-rara-conservacao .cartao-resumo-campanha .rodape-cartao-campanha > span:last-child {
+    color: #54266f;
+}
+
+.carta-detalhe-loja.carta-rara-conservacao img,
+.cartao-rara-conservacao .cartao-resumo-campanha img,
+.mini-carta-loja.carta-rara-conservacao img {
+    border-color: rgba(84, 38, 111, .35);
+}
+
+.cabecalho-cartao-raro .selo-raridade-conservacao {
+    position: absolute;
+    z-index: 4;
+    top: 5px;
+    right: 5px;
+}
+
+.detalhes-carta .detalhe-conservacao-carta {
+    color: #54266f;
+    font-weight: 700;
+}
+
+.texto-efeito-compra,
+.texto-conservacao-compra {
+    display: block;
+}
+
+.texto-conservacao-compra {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(84, 38, 111, .22);
+}
+
+.texto-conservacao-compra .selo-raridade-conservacao {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}

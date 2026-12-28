@@ -1,0 +1,4992 @@
+.mesa-jogo,
+.mesa-jogo * {
+    box-sizing: border-box;
+}
+
+.mesa-jogo {
+    --verde-noite: #172923;
+    --verde: #284b37;
+    --verde-folha: #52734e;
+    --creme: #f5e8cc;
+    --papel: #f8f0df;
+    --papel-claro: #fff8e9;
+    --terracota: #b85f3a;
+    --ambar: #e5a742;
+    --texto: #29342d;
+    --texto-suave: #6a7065;
+    --linha: rgba(78, 66, 45, 0.22);
+    position: relative;
+    isolation: isolate;
+    width: calc(100% + 16px);
+    min-height: 100dvh;
+    height: auto;
+    margin: -8px;
+    padding: 18px;
+    color: var(--texto);
+    font-family: var(--fonte-interface);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    background:
+        linear-gradient(180deg, rgba(20, 28, 34, 0.22) 0%, rgba(29, 35, 31, 0.1) 38%, rgba(26, 34, 28, 0.34) 100%),
+        radial-gradient(ellipse at 50% 38%, rgba(248, 181, 111, 0.56), transparent 40%),
+        linear-gradient(180deg, #342f54 0%, #986c78 34%, #d79b70 56%, #465340 57%, #182923 100%);
+}
+
+.mesa-jogo button {
+    font: inherit;
+}
+
+.slot-clima-afetado {
+    position: relative;
+    isolation: isolate;
+}
+
+.slot-clima-afetado::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    z-index: -1;
+    border: 2px solid rgba(74, 132, 156, 0.78);
+    border-radius: 14px;
+    background: rgba(92, 167, 192, 0.16);
+    pointer-events: none;
+}
+
+.icone-campo-clima {
+    position: absolute;
+    z-index: 2;
+    top: 5px;
+    right: 7px;
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    color: #173c48;
+    background: #d8f0f3;
+    border: 1px solid #4f95a8;
+    border-radius: 50%;
+    font-size: 15px;
+    box-shadow: 0 2px 6px #142b2d55;
+}
+
+.paisagem-fundo {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(18, 29, 31, 0.04), rgba(19, 31, 25, 0.3)),
+        url('/caatinga-entardecer.webp') center / cover no-repeat;
+}
+
+.paisagem-fundo.clima-fundo-transicao { background: #514b3a; animation: revelar-fundo-climatico .75s ease-out both; }
+.paisagem-fundo.clima-fundo-transicao::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(18, 29, 31, .1), rgba(19, 31, 25, .45));
+    content: '';
+}
+.paisagem-fundo.clima-fundo-transicao img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes revelar-fundo-climatico { from { opacity: .42; } to { opacity: 1; } }
+
+.caderno-jogo {
+    position: relative;
+    width: min(100%, 1580px);
+    min-height: calc(100vh - 36px);
+    margin: 0 auto;
+    padding: 0 24px 24px 54px;
+    border: 1px solid rgba(255, 238, 200, 0.72);
+    border-radius: 20px 28px 22px 20px;
+    background:
+        radial-gradient(ellipse at 85% 3%, rgba(255, 255, 255, 0.54), transparent 36%),
+        repeating-linear-gradient(0deg, rgba(118, 88, 48, 0.018) 0 1px, transparent 1px 5px),
+        linear-gradient(135deg, rgba(255, 248, 232, 0.9), rgba(239, 224, 192, 0.87));
+    box-shadow: 0 22px 70px rgba(8, 15, 12, 0.44), inset 0 0 0 5px rgba(255, 255, 255, 0.24);
+}
+
+.acoes-superiores-solo {
+    position: absolute;
+    z-index: 20;
+    top: 14px;
+    right: 8px;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0;
+}
+
+.acoes-superiores-solo .botao-voltar-mao {
+    min-height: 34px;
+    height: 34px;
+    padding: 5px 10px;
+    font-size: 12px;
+    margin: 0;
+}
+
+.caderno-jogo::before {
+    position: absolute;
+    top: 110px;
+    bottom: 28px;
+    left: 15px;
+    width: 22px;
+    content: '';
+    border-right: 1px solid rgba(93, 75, 51, 0.27);
+    background: radial-gradient(circle at 9px 16px, #79654a 0 4px, #ded0af 4.6px 7px, transparent 7.6px) 0 0 / 21px 54px repeat-y;
+    opacity: 0.72;
+}
+
+.cabecalho-partida {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    min-height: 68px;
+    margin: 0 -24px 0 -54px;
+    padding: 12px 22px 12px 48px;
+    color: #fff4dc;
+    border-radius: 18px 24px 0 0;
+    background: linear-gradient(105deg, #14231f, #1e342d 48%, #14231f);
+    box-shadow: 0 6px 15px rgba(20, 27, 22, 0.2);
+}
+
+.marca-jogo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.marca-icone {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    place-items: center;
+    color: #f2b94f;
+    border: 1px solid rgba(242, 185, 79, 0.42);
+    border-radius: 50%;
+    font-size: 28px;
+}
+
+.marca-jogo > div {
+    display: grid;
+    gap: 1px;
+}
+
+.marca-nome {
+    font-family: var(--fonte-editorial);
+    font-size: clamp(17px, 1.4vw, 23px);
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.marca-bioma {
+    color: #e7b254;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.estado-partida {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.2vw, 18px);
+    min-width: 0;
+}
+
+.indicador-partida {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    color: #d6dacd;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.indicador-partida b {
+    color: #fff6e3;
+    font-weight: 700;
+}
+
+.separador-partida {
+    width: 1px;
+    height: 25px;
+    background: rgba(255, 247, 227, 0.22);
+}
+
+.evento-climatico {
+    position: relative;
+    min-width: max-content;
+    z-index: 1;
+}
+
+.evento-climatico[open] {
+    z-index: 1000;
+}
+
+.evento-climatico summary {
+    padding: 8px 11px;
+    color: #402d1c;
+    border: 1px solid rgba(255, 239, 196, 0.35);
+    border-radius: 999px;
+    background: linear-gradient(130deg, #f5c565, #df8e4b);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    list-style: none;
+    box-shadow: 0 3px 10px rgba(5, 10, 7, 0.15);
+}
+
+.evento-climatico summary::-webkit-details-marker,
+.painel-referencia summary::-webkit-details-marker {
+    display: none;
+}
+
+.evento-climatico summary span {
+    margin-right: 4px;
+    font-size: 16px;
+}
+
+.evento-climatico-agua summary {
+    color: #143d53;
+    border-color: rgba(187, 225, 241, 0.7);
+    background: linear-gradient(130deg, #c6e8f4, #6eb4d1);
+}
+
+.evento-climatico-neutro summary {
+    color: #294235;
+    border-color: rgba(199, 220, 193, 0.55);
+    background: linear-gradient(130deg, #d7e5c8, #9bb58e);
+}
+
+.evento-climatico-detalhes {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 10px);
+    left: 50%;
+    width: min(380px, calc(100vw - 32px));
+    max-height: min(48vh, 360px);
+    overflow: auto;
+    margin: 0;
+    padding: 14px 16px;
+    color: var(--texto);
+    border: 1px solid rgba(95, 73, 42, 0.22);
+    border-radius: 12px;
+    background: var(--papel-claro);
+    box-shadow: 0 12px 30px rgba(12, 21, 16, 0.24);
+    font-size: 13px;
+    line-height: 1.5;
+    transform: translateX(-50%);
+}
+
+.evento-climatico-detalhes p {
+    position: static;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: inherit;
+    line-height: inherit;
+    transform: none;
+}
+
+.evento-climatico-detalhes .evento-climatico-campos {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(95, 73, 42, 0.18);
+    color: #53664f;
+    font-weight: 700;
+}
+
+.placar-recursos {
+    display: grid;
+    grid-template-columns: 0.8fr 1.3fr 0.8fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.medidor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    padding-left: 9px;
+    border-left: 1px solid rgba(255, 247, 227, 0.2);
+}
+
+.medidor > span:last-child {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.medidor small {
+    overflow: hidden;
+    color: #d9ded4;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.medidor .bonus-energia-turno {
+    overflow: visible;
+    color: #f4c86d;
+    font-size: 9px;
+    font-weight: 700;
+    text-overflow: clip;
+}
+
+.medidor b {
+    color: #fff3d6;
+    font-family: var(--fonte-editorial);
+    font-size: 22px;
+    line-height: 1;
+}
+
+.medidor-icone {
+    color: #efb64f;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.icone-pontos {
+    color: #e7d69e;
+}
+
+.icone-folha {
+    color: #a7c58c;
+}
+
+.aviso-troca {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 16px 0 0;
+    padding: 15px 18px;
+    border: 1px solid rgba(168, 99, 48, 0.36);
+    border-radius: 14px;
+    background: #fff2d5;
+    box-shadow: 0 8px 22px rgba(100, 60, 29, 0.12);
+}
+
+.aviso-troca strong {
+    color: #874820;
+    font-family: var(--fonte-editorial);
+    font-size: 18px;
+}
+
+.aviso-troca p {
+    margin: 4px 0;
+    font-size: 13px;
+}
+
+.aviso-troca span {
+    color: #765d3c;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.aviso-colocacao-bonus {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    max-width: min(100%, 760px);
+    margin: 14px auto 0;
+    padding: 9px 16px;
+    border: 1px solid rgba(133, 96, 34, 0.45);
+    border-radius: 999px;
+    background: rgba(255, 243, 205, 0.96);
+    color: #4b3b1e;
+    box-shadow: 0 5px 16px rgba(52, 37, 18, 0.14);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.acoes-troca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.area-principal {
+    position: relative;
+    display: block;
+    margin-top: 20px;
+}
+
+.painel-referencia {
+    position: relative;
+    z-index: 3;
+    align-self: flex-start;
+    width: 100%;
+    border: 1px solid rgba(110, 83, 51, 0.25);
+    border-radius: 12px;
+    background: rgba(255, 248, 232, 0.92);
+    box-shadow: 0 7px 18px rgba(50, 42, 29, 0.1);
+}
+
+.painel-referencia summary {
+    padding: 12px 10px;
+    color: #344837;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    list-style: none;
+}
+
+.painel-referencia summary span {
+    margin-right: 5px;
+    color: var(--terracota);
+}
+
+.conteudo-referencia {
+    position: absolute;
+    z-index: 12;
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    width: min(340px, 78vw);
+    max-height: min(65vh, 500px);
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid rgba(92, 70, 40, 0.25);
+    border-radius: 14px;
+    background: var(--papel-claro);
+    box-shadow: 0 16px 34px rgba(29, 34, 27, 0.25);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.conteudo-referencia h2 {
+    margin: 0 0 6px;
+    color: #344c39;
+    font-family: var(--fonte-editorial);
+    font-size: 15px;
+}
+
+.conteudo-referencia ul {
+    margin: 0 0 14px;
+    padding-left: 17px;
+}
+
+.conteudo-referencia p {
+    margin: 0 0 13px;
+}
+
+.lista-descarte {
+    columns: 2;
+}
+
+.contagem-baralho {
+    padding-top: 9px;
+    border-top: 1px solid var(--linha);
+    color: var(--texto-suave);
+    font-weight: 700;
+}
+
+.botao-voltar {
+    padding: 8px 10px;
+    color: #53604f;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+    text-align: left;
+}
+
+.botao-voltar:hover {
+    border-color: var(--linha);
+    background: rgba(255, 248, 232, 0.7);
+}
+
+.tabuleiro-ecossistema {
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid rgba(113, 83, 47, 0.18);
+    border-radius: 18px;
+    background:
+        linear-gradient(145deg, rgba(255, 250, 237, 0.94), rgba(243, 231, 204, 0.94));
+    box-shadow: 0 12px 30px rgba(39, 35, 26, 0.13), inset 0 1px rgba(255, 255, 255, 0.76);
+}
+
+.cabecalho-tabuleiro {
+    display: flex;
+    align-items: flex-end;
+    margin: 0 0 8px;
+}
+
+.cabecalho-tabuleiro > div:first-child {
+    min-width: 0;
+}
+
+.progresso-turno {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    min-width: 190px;
+    padding: 8px 20px;
+    color: #f8f0d9;
+    border: 1px solid rgba(196, 165, 100, 0.58);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #304b38, #1e372c);
+    box-shadow: 0 5px 14px rgba(41, 52, 37, 0.2), inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.marcador-tempo-jogo {
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+}
+
+.marcador-tempo-jogo small {
+    color: #dfbd74;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.marcador-tempo-jogo b {
+    color: #fff7e4;
+    font-family: var(--fonte-editorial);
+    font-size: 22px;
+    line-height: 1;
+}
+
+.marcador-tempo-jogo i {
+    margin-left: 2px;
+    color: #c2cbb9;
+    font-family: var(--fonte-interface);
+    font-size: 11px;
+    font-style: normal;
+}
+
+.separador-tempo-jogo {
+    width: 1px;
+    height: 31px;
+    background: rgba(255, 244, 218, 0.27);
+}
+
+.sobretitulo {
+    color: #96794c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+}
+
+.cabecalho-tabuleiro h1,
+.cabecalho-mao h2,
+.fim-de-jogo h2 {
+    margin: 2px 0 0;
+    color: #273d30;
+    font-family: var(--fonte-editorial);
+}
+
+.cabecalho-tabuleiro h1 {
+    font-size: clamp(20px, 2vw, 28px);
+}
+
+.selo-bioma {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    color: #6c5730;
+    border: 1px solid rgba(165, 118, 52, 0.26);
+    border-radius: 999px;
+    background: rgba(240, 209, 146, 0.35);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.zonas-ecossistema {
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) minmax(460px, 2fr);
+    gap: 12px;
+}
+
+.status-ecossistema {
+    display: grid;
+    grid-template-columns: minmax(170px, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
+    margin-bottom: 14px;
+    padding: 9px 14px;
+    border: 1px solid rgba(118, 105, 76, 0.2);
+    border-radius: 16px;
+    background: rgba(232, 229, 202, 0.62);
+}
+
+.status-ecossistema.clima-seco {
+    border-color: rgba(180, 139, 70, 0.35);
+    background: linear-gradient(100deg, rgba(248, 235, 204, 0.85), rgba(241, 226, 190, 0.72));
+}
+
+.status-ecossistema.clima-agua {
+    border-color: rgba(91, 153, 181, 0.36);
+    background: linear-gradient(100deg, rgba(220, 239, 245, 0.9), rgba(192, 224, 237, 0.78));
+}
+
+.status-ecossistema.clima-neutro {
+    background: linear-gradient(100deg, rgba(228, 236, 218, 0.84), rgba(215, 228, 207, 0.7));
+}
+
+.status-ecossistema .evento-climatico {
+    min-width: 0;
+    justify-self: start;
+}
+
+.placar-e-bioma {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.placar-ecossistema {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.pontuacao-ecossistema {
+    display: grid;
+    min-width: 120px;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    color: #334638;
+    border: 1px solid rgba(94, 108, 75, 0.17);
+    border-radius: 11px;
+    background: rgba(255, 251, 238, 0.72);
+}
+
+.pontuacao-ecossistema > span {
+    color: #9a7944;
+    font-size: 15px;
+}
+
+.pontuacao-ecossistema small {
+    color: #677362;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.pontuacao-ecossistema b {
+    color: #293d30;
+    font-family: var(--fonte-editorial);
+    font-size: 20px;
+    line-height: 1;
+}
+
+.zona-cartas {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba(85, 102, 66, 0.22);
+    border-radius: 15px;
+    background: rgba(218, 225, 198, 0.38);
+}
+
+.zona-animais {
+    border-color: rgba(145, 97, 56, 0.2);
+    background: rgba(231, 208, 175, 0.31);
+}
+
+.titulo-zona {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: #304b37;
+}
+
+.zona-animais .titulo-zona {
+    color: #754932;
+}
+
+.titulo-zona h2 {
+    margin: 0;
+    font-family: var(--fonte-editorial);
+    font-size: 17px;
+}
+
+.simbolo-zona {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(76, 111, 70, 0.13);
+    font-size: 19px;
+}
+
+.zona-animais .simbolo-zona {
+    background: rgba(157, 91, 50, 0.12);
+}
+
+.contador-zona {
+    margin-left: auto;
+    padding: 3px 8px;
+    color: #5a684d;
+    border-radius: 99px;
+    background: rgba(255, 250, 235, 0.73);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.fileira-campo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+}
+
+.zona-animais .fileira-campo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.espaco-vazio {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: var(--proporcao-carta);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px;
+    color: rgba(69, 85, 67, 0.48);
+    border: 1px dashed rgba(83, 100, 73, 0.38);
+    border-radius: 12px;
+    background: rgba(245, 240, 218, 0.35);
+    text-align: center;
+}
+
+.zona-animais .espaco-vazio {
+    color: rgba(111, 83, 63, 0.46);
+    border-color: rgba(135, 94, 62, 0.35);
+}
+
+.espaco-vazio span {
+    font-size: 32px;
+}
+
+.espaco-vazio small {
+    font-size: 10px;
+}
+
+.carta-com-detalhes {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.carta-com-detalhes:hover,
+.carta-com-detalhes:focus-within {
+    z-index: 9;
+}
+
+.carta-visual {
+    position: relative;
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: var(--proporcao-carta);
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    row-gap: 3px;
+    align-items: stretch;
+    padding: 14px 12px 9px;
+    overflow: visible;
+    color: var(--texto);
+    border: 2px solid #294b36;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #fff9e9, #eee0c1);
+    box-shadow: 0 5px 12px rgba(46, 39, 26, 0.14), inset 0 0 0 3px rgba(255, 248, 225, 0.92), inset 0 0 0 5px rgba(41, 75, 54, 0.82);
+    text-align: left;
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.moldura-botanica {
+    position: absolute;
+    z-index: 3;
+    inset: 5px;
+    border: 1px solid rgba(41, 75, 54, 0.58);
+    border-radius: 10px;
+    pointer-events: none;
+}
+
+.selo-habitat {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-self: center;
+    gap: 3px;
+    padding: 2px 6px;
+    overflow: hidden;
+    color: #f8f1dc;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: #31563b;
+    font-size: clamp(7px, 0.58vw, 9px);
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.selo-habitat > span {
+    color: #d9bd78;
+    font-size: 9px;
+    line-height: 1;
+}
+
+.selo-habitat.habitat-agua,
+.carta-preparacao .selo-habitat.habitat-agua { background: #2b6f8a; }
+.selo-habitat.habitat-arbustos,
+.carta-preparacao .selo-habitat.habitat-arbustos { background: #687a3a; }
+.selo-habitat.habitat-arvores,
+.carta-preparacao .selo-habitat.habitat-arvores { background: #315e43; }
+.selo-habitat.habitat-campo-aberto,
+.carta-preparacao .selo-habitat.habitat-campo-aberto { background: #a75e2c; }
+.selo-habitat.habitat-palmeiras,
+.carta-preparacao .selo-habitat.habitat-palmeiras { background: #367a68; }
+.selo-habitat.habitat-plantas-baixas,
+.carta-preparacao .selo-habitat.habitat-plantas-baixas { background: #80635c; }
+.selo-habitat.habitat-rocha,
+.carta-preparacao .selo-habitat.habitat-rocha { background: #626b72; }
+
+.carta-visual.carta-vegetacao {
+    border-color: #294b36;
+    background: linear-gradient(145deg, #f2f7e8, #dce8ce);
+}
+
+.carta-visual.carta-animal {
+    border-color: #294b36;
+    background: linear-gradient(145deg, #fbf1e2, #ead3b7);
+}
+
+.carta-visual.com-marcadores-ativos {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.carta-marcadores-vazio {
+    display: block;
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+button.carta-visual {
+    cursor: pointer;
+}
+
+.carta-visual:hover,
+.carta-visual:focus-visible {
+    z-index: 2;
+    border-color: #d99b36;
+    box-shadow: 0 8px 18px rgba(46, 39, 26, 0.22), 0 0 0 2px rgba(229, 167, 66, 0.26);
+    transform: translateY(-4px);
+}
+
+.carta-visual.carta-selecionada {
+    border: 2px solid #d38d27;
+    box-shadow: 0 0 0 3px rgba(228, 165, 60, 0.25), 0 9px 20px rgba(71, 43, 14, 0.23);
+    transform: translateY(-3px);
+}
+
+.carta-titulo {
+    display: -webkit-box;
+    min-height: 38px;
+    overflow: hidden;
+    padding: 0 5px;
+    color: #344537;
+    font-family: var(--fonte-editorial);
+    font-size: clamp(15px, 1.05vw, 18px);
+    font-weight: 700;
+    line-height: 1.12;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    align-content: center;
+}
+
+.carta-animal .carta-titulo {
+    color: #69432c;
+}
+
+.carta-ilustracao {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 7px 0;
+    overflow: hidden;
+    border: 1px solid rgba(91, 80, 54, 0.13);
+    border-radius: 8px;
+    background:
+        radial-gradient(ellipse at 70% 30%, rgba(246, 213, 151, 0.8), transparent 38%),
+        linear-gradient(155deg, rgba(105, 128, 92, 0.4), transparent 48%),
+        linear-gradient(180deg, #e3c89e 0%, #d9bd8e 56%, #748567 57%, #4d624e 100%);
+}
+
+.carta-vegetacao .carta-ilustracao {
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(251, 224, 155, 0.9), transparent 36%),
+        linear-gradient(160deg, rgba(83, 121, 75, 0.35), transparent 57%),
+        linear-gradient(180deg, #e5c78b 0%, #e7d1a7 55%, #85906b 56%, #53684f 100%);
+}
+
+.carta-ilustracao img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.ilustracao-simbolo,
+.ilustracao-legenda {
+    position: relative;
+    z-index: 1;
+}
+
+.botao-remover-campo {
+    width: 100%;
+    margin-top: 5px;
+    padding: 5px 3px;
+    color: #743f2d;
+    border: 1px solid rgba(142, 75, 49, 0.28);
+    border-radius: 7px;
+    background: rgba(255, 242, 222, 0.94);
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-remover-campo:hover:not(:disabled),
+.botao-remover-campo:focus-visible {
+    border-color: #a94f34;
+    background: #fff0d8;
+}
+
+.botao-remover-campo:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mensagem-jogo {
+    margin: 7px 0;
+    color: #e5f0d9;
+    font-size: 11px;
+    text-align: center;
+}
+
+.modal-alerta-efeito-campo {
+    position: fixed;
+    z-index: 12050;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(17, 28, 21, .68);
+    backdrop-filter: blur(4px);
+}
+
+.dialogo-alerta-efeito-campo {
+    position: relative;
+    width: min(470px, calc(100vw - 32px));
+    max-height: min(88vh, 760px);
+    overflow: auto;
+    padding: 25px clamp(18px, 4vw, 30px) 22px;
+    color: #2c4031;
+    border: 1px solid #b89152;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fff9e9, #efe0bf);
+    box-shadow: 0 24px 70px rgba(8, 18, 12, .55), inset 0 0 0 4px rgba(255, 255, 255, .35);
+    text-align: center;
+}
+
+.fechar-alerta-efeito-campo {
+    position: absolute;
+    top: 11px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    color: #fff8e7;
+    border: 1px solid #c8a66a;
+    border-radius: 50%;
+    background: #36583e;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.sobretitulo-alerta-efeito-campo {
+    color: #9a693a;
+    font-size: .68rem;
+    font-weight: 900;
+    letter-spacing: .15em;
+}
+
+.dialogo-alerta-efeito-campo h2 {
+    margin: 7px 28px 12px;
+    color: #294b36;
+    font-family: var(--fonte-editorial);
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+}
+
+.carta-recebida-alerta {
+    width: min(174px, 46vw);
+    margin: 8px auto 14px;
+}
+
+.carta-recebida-alerta .carta-visual {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 10px 9px 8px;
+    border-color: #a56d3f;
+}
+
+.carta-recebida-alerta .carta-marcadores,
+.carta-recebida-alerta .detalhes-carta {
+    display: none;
+}
+
+.carta-recebida-alerta .carta-titulo { font-size: 13px; }
+.carta-recebida-alerta .carta-rodape { font-size: 9px; }
+
+.dialogo-alerta-efeito-campo ul {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 18px;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.dialogo-alerta-efeito-campo li {
+    padding: 10px 12px;
+    border: 1px solid rgba(136, 101, 55, .22);
+    border-radius: 10px;
+    background: rgba(255, 253, 245, .76);
+    line-height: 1.4;
+}
+
+.botao-continuar-alerta-efeito {
+    min-width: 130px;
+    padding: 10px 20px;
+    color: #fff8e7;
+    border: 1px solid #d9b86f;
+    border-radius: 10px;
+    background: #31563b;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.ilustracao-simbolo {
+    color: rgba(255, 249, 222, 0.9);
+    font-size: clamp(28px, 3vw, 45px);
+    line-height: 1;
+    text-shadow: 0 2px 5px rgba(38, 48, 35, 0.3);
+}
+
+.ilustracao-legenda {
+    padding: 2px 6px;
+    color: rgba(255, 249, 230, 0.9);
+    border-radius: 99px;
+    background: rgba(30, 47, 36, 0.35);
+    font-size: 8px;
+    letter-spacing: 0.03em;
+}
+
+.carta-rodape {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-content: stretch;
+    gap: 5px;
+    min-height: 24px;
+    color: #394a36;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.carta-rodape .selo-habitat {
+    justify-self: center;
+    white-space: nowrap;
+}
+
+.carta-animal .carta-rodape {
+    color: #704932;
+}
+
+.carta-no-campo .carta-rodape {
+    justify-content: stretch;
+}
+
+.resumo-pontos-carta {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: clamp(9px, 0.75vw, 11px);
+    white-space: nowrap;
+}
+
+.resumo-pontos-carta > span:first-child {
+    color: #58644e;
+}
+
+.bonus-pontos-positivo {
+    color: #287241;
+    font-weight: 800;
+}
+
+.bonus-pontos-negativo {
+    color: #a13b31;
+    font-weight: 800;
+}
+
+.carta-marcadores {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.carta-marcadores-campo {
+    min-height: 31px;
+    padding: 2px 0 4px;
+}
+
+.marcador-ativo {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 6px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.marcador-positivo {
+    color: #28583a;
+    border-color: rgba(47, 119, 69, 0.24);
+    background: #e3f1df;
+}
+
+.marcador-negativo {
+    color: #872f29;
+    border-color: rgba(164, 54, 45, 0.25);
+    background: #f8e1d8;
+}
+
+.marcador-energia {
+    color: #67440e;
+    border-color: rgba(181, 127, 27, 0.3);
+    background: #fff0c8;
+}
+
+.marcador-ativo b {
+    font-size: 11px;
+}
+
+.etiqueta-copias {
+    position: absolute;
+    top: 27px;
+    right: 4px;
+    z-index: 2;
+    padding: 3px 5px;
+    color: #fff5dc;
+    border-radius: 99px;
+    background: #405c3e;
+    font-size: 8px;
+}
+
+.detalhes-carta {
+    position: absolute;
+    z-index: 15;
+    top: 50%;
+    left: var(--detalhes-x, calc(100% + 10px));
+    display: grid;
+    width: min(280px, 78vw);
+    max-height: min(66vh, 620px);
+    gap: 6px;
+    padding: 13px 15px;
+    visibility: hidden;
+    color: #f9f0dd;
+    border: 1px solid rgba(249, 222, 163, 0.3);
+    border-radius: 13px;
+    background: linear-gradient(145deg, #1c3028, #263a30);
+    box-shadow: 0 14px 32px rgba(7, 13, 10, 0.4);
+    opacity: 0;
+    pointer-events: auto;
+    overflow-y: auto;
+    transform: translate(5px, -50%);
+    transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+    transition-delay: 0s;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.detalhes-conta-pontos {
+    display: grid;
+    gap: 4px;
+    padding: 8px 9px;
+    border: 1px solid rgba(245, 196, 103, .35);
+    border-radius: 7px;
+    background: rgba(9, 25, 19, .45);
+}
+
+.detalhes-conta-pontos > b { color: #f5c467; }
+
+.detalhes-conta-linha {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.detalhes-conta-linha > b {
+    flex: none;
+    color: #f8e4af;
+    font-variant-numeric: tabular-nums;
+}
+
+.carta-com-detalhes:hover .detalhes-carta {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition-delay: 1s;
+}
+
+.detalhes-lado-esquerdo .detalhes-carta {
+    right: auto;
+    left: var(--detalhes-x, auto);
+    transform: translate(-5px, -50%);
+}
+
+.detalhes-lado-esquerdo:hover .detalhes-carta {
+    transform: translate(0, -50%);
+}
+
+.detalhes-carta strong {
+    color: #f5c467;
+    font-family: var(--fonte-editorial);
+    font-size: 17px;
+}
+
+.detalhes-predador,
+.detalhes-bonus-carta {
+    display: block;
+    padding: 7px 9px;
+    border-left: 3px solid;
+    border-radius: 4px;
+    line-height: 1.35;
+}
+
+.detalhes-predador {
+    border-color: #a85134;
+    background: #fff0df;
+    color: #542d20;
+}
+
+.detalhes-bonus-frutos { border-color:#6d913b; background:#e9f1d6; color:#294522; }
+
+.detalhes-bonus-compra {
+    border-color: #3b78aa;
+    background: #dcefff;
+    color: #153d5e;
+}
+
+.detalhes-bonus-colocacao {
+    border-color: #b48628;
+    background: #fff0bd;
+    color: #4c3410;
+}
+
+.detalhes-tipo {
+    color: #cbd4c6;
+    font-size: 10px;
+}
+
+.detalhes-efeito {
+    padding-top: 6px;
+    border-top: 1px solid rgba(236, 228, 201, 0.2);
+}
+
+.area-mao {
+    position: relative;
+    z-index: 2;
+    margin-top: 18px;
+    padding: 14px 16px 16px;
+    border: 1px solid rgba(98, 75, 42, 0.18);
+    border-radius: 17px;
+    background: rgba(255, 249, 235, 0.89);
+    box-shadow: 0 8px 20px rgba(40, 36, 28, 0.1);
+}
+
+.rodape-mao {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(98, 75, 42, 0.18);
+}
+
+.rodape-mao .painel-referencia {
+    position: relative;
+    z-index: 6;
+    width: auto;
+}
+
+.rodape-mao .painel-referencia summary {
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(228, 235, 216, 0.82);
+}
+
+.botao-ajuda-regras {
+    padding: 9px 12px;
+    color: #fff8e7;
+    border: 1px solid #e0b762;
+    border-radius: 9px;
+    background: #a75e2c;
+    box-shadow: 0 4px 10px rgba(25, 35, 24, 0.28);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.botao-ajuda-regras span {
+    display: inline-flex;
+    width: 17px;
+    height: 17px;
+    align-items: center;
+    justify-content: center;
+    margin-right: 5px;
+    color: #fff4d5;
+    vertical-align: -3px;
+}
+.botao-ajuda-regras svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.modal-ajuda-jogo {
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(18, 30, 23, .62);
+    backdrop-filter: blur(3px);
+}
+
+.modal-escolha-habitat {
+    position: fixed;
+    z-index: 11000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 3vw, 32px);
+    background: rgba(18, 30, 23, .72);
+    backdrop-filter: blur(4px);
+}
+
+.dialogo-escolha-habitat {
+    width: min(980px, calc(100vw - 28px));
+    max-height: min(92vh, 850px);
+    overflow: auto;
+    padding: clamp(18px, 3vw, 32px);
+    color: #263a30;
+    border: 1px solid #b8965e;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fff9e9, #efe0bf);
+    box-shadow: 0 24px 70px rgba(8, 18, 12, .55), inset 0 0 0 4px rgba(255, 255, 255, .35);
+}
+
+.sobretitulo-escolha-habitat {
+    color: #8c6235;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+
+.dialogo-escolha-habitat h2 {
+    margin: 5px 0 8px;
+    color: #263a30;
+    font-family: var(--fonte-editorial);
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+}
+
+.dialogo-escolha-habitat > p {
+    max-width: 760px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.opcoes-escolha-habitat {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(10px, 2vw, 20px);
+    margin: 22px auto 12px;
+    max-width: 820px;
+}
+
+.opcao-escolha-habitat .carta-com-detalhes {
+    width: 100%;
+}
+
+.opcao-escolha-habitat .carta-visual {
+    cursor: pointer;
+}
+
+.opcao-escolha-habitat .carta-visual:hover,
+.opcao-escolha-habitat .carta-visual:focus-visible {
+    border-color: #bd8130;
+    box-shadow: 0 8px 22px rgba(74, 51, 20, .22), inset 0 0 0 3px rgba(255, 248, 225, .92), inset 0 0 0 5px rgba(41, 75, 54, .82);
+    transform: translateY(-3px);
+}
+
+.nota-escolha-habitat {
+    margin-top: 14px !important;
+    color: #6c705d;
+    font-size: .88rem;
+    text-align: center;
+}
+
+@media (max-width: 680px) {
+    .opcoes-escolha-habitat {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 290px;
+    }
+}
+
+.modal-ajuda-jogo .dialogo-ajuda-jogo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    visibility: visible;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(82vh, 720px);
+    margin: 0;
+    padding: 20px 22px;
+    overflow: auto;
+    color: #263a30;
+    border: 1px solid rgba(92, 70, 40, 0.3);
+    background: #fff8e9;
+    opacity: 1;
+    box-shadow: 0 24px 70px rgba(8, 18, 12, 0.5);
+    pointer-events: auto;
+    transform: none;
+}
+
+.cabecalho-ajuda-jogo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.cabecalho-ajuda-jogo h2 {
+    margin: 0;
+}
+
+.cabecalho-ajuda-jogo button {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    color: #344837;
+    border: 1px solid rgba(75, 91, 67, .24);
+    border-radius: 50%;
+    background: rgba(228, 235, 216, .9);
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.rodape-mao .conteudo-referencia {
+    left: 0;
+    width: min(440px, 82vw);
+}
+
+.botao-voltar-mao {
+    padding: 8px 12px;
+    color: #fff8e7;
+    border: 1px solid #e1b95f;
+    border-radius: 9px;
+    background: #31563b;
+    box-shadow: 0 4px 10px rgba(25, 35, 24, 0.28);
+}
+
+.cabecalho-mao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.cabecalho-mao > div:first-child {
+    min-width: 170px;
+}
+
+.acoes-cabecalho-mao {
+    display: grid;
+    width: 204px;
+    flex: 0 0 204px;
+    justify-items: stretch;
+    gap: 9px;
+}
+
+.resumo-energia-mao {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 76px;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 15px;
+    color: #314737;
+    border: 1px solid rgba(83, 116, 74, 0.25);
+    border-radius: 12px;
+    background: linear-gradient(140deg, #edf3df, #dce8cf);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.icone-energia-mao {
+    color: #d99027;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.valores-energia-mao {
+    display: grid;
+    gap: 1px;
+}
+
+.valores-energia-mao > small:first-child {
+    color: #62705d;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.valores-energia-mao b {
+    color: #2c4634;
+    font-family: var(--fonte-editorial);
+    font-size: 21px;
+    line-height: 1;
+}
+
+.valores-energia-mao i {
+    margin-left: 2px;
+    color: #74816d;
+    font-family: var(--fonte-interface);
+    font-size: 10px;
+    font-style: normal;
+}
+
+.valores-energia-mao .bonus-energia-turno,
+.valores-energia-mao .energia-pendente-mao {
+    color: #567348;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.valores-energia-mao .energia-pendente-mao {
+    color: #9a692c;
+}
+
+.texto-comprar-carta {
+    display: grid;
+    gap: 2px;
+    text-align: left;
+}
+
+.texto-comprar-carta b {
+    font-size: 13px;
+}
+
+.texto-comprar-carta small {
+    color: rgba(245, 251, 246, 0.78);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.cabecalho-mao h2 {
+    font-size: 20px;
+}
+
+.cabecalho-mao h2 span {
+    color: #75806b;
+    font-family: var(--fonte-interface);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.fileira-mao {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.carta-mao-com-acoes {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    align-content: start;
+    gap: 6px;
+}
+
+/* A moldura pertence à seleção de troca e fica acima de qualquer paleta da carta. */
+.carta-troca-escolhida::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    z-index:7;
+    border:4px solid #ffd66e;
+    border-radius:15px;
+    box-shadow:inset 0 0 0 2px #79501b, inset 0 0 18px #f3be4c70, 0 3px 12px #21180c50;
+    pointer-events:none;
+}
+.navegacao-mao.modo-troca-mao .carta-troca-disponivel .carta-visual {
+    filter:saturate(.48) brightness(.68);
+    opacity:.76;
+}
+.navegacao-mao.modo-troca-mao .carta-troca-escolhida {
+    position:relative;
+    z-index:24;
+    transform:translateY(-5px) scale(1.025);
+    filter:drop-shadow(0 8px 12px #171b1266);
+    transition:transform 160ms ease, filter 160ms ease;
+}
+.navegacao-mao.modo-troca-mao .carta-troca-escolhida .carta-visual {
+    border-color:#ffd66e;
+    box-shadow:0 0 0 3px #ffdc7780, 0 10px 24px #171b1266;
+}
+.carta-troca-escolhida .carta-visual.carta-selecionada,
+.carta-troca-escolhida .carta-visual:hover { transform:none; border-color:#ffd66e; }
+.marca-carta-troca {
+    position:absolute;
+    z-index:8;
+    top:10px;
+    right:10px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 10px;
+    border:2px solid #ffdf8b;
+    border-radius:9px;
+    background:#294b35;
+    color:#fff4d1;
+    box-shadow:0 2px 6px #18221970;
+    font:800 clamp(11px,.9vw,15px)/1.15 var(--fonte-interface);
+    pointer-events:none;
+}
+.marca-carta-troca > span { color:#ffdb78; font-size:1.25em; }
+
+/* Durante a troca, mantenha apenas o marcador de seleção sobre as cartas. */
+.mesa-jogo .navegacao-mao.modo-troca-mao .detalhes-carta { display:none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .navegacao-mao.modo-troca-mao .carta-troca-escolhida { transition:none; }
+}
+
+/* Seleção da mão: manter a carta no mesmo plano e tamanho das vizinhas. */
+.mesa-jogo .area-mao .navegacao-mao .carta-mao-com-acoes:has(.carta-selecionada):not(:hover) {
+    z-index: 1 !important;
+    transform: none !important;
+    filter: none !important;
+}
+.mesa-jogo .area-mao .navegacao-mao .carta-com-detalhes:has(.carta-selecionada),
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada,
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada:hover,
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada:focus-visible {
+    transform: none !important;
+    filter: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada {
+    border-color: rgba(211, 141, 39, .72);
+}
+
+/* A mão mostra as oito cartas juntas e deixa o cabeçalho livre para status e ações. */
+.area-mao .cabecalho-mao {
+    overflow: visible;
+    flex-wrap: nowrap;
+}
+
+.area-mao .cabecalho-mao > .acoes-cabecalho-mao {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(6px, .65vw, 12px);
+    border: 0;
+    padding: 0;
+}
+
+.area-mao .cabecalho-mao .indicadores-mao {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: clamp(4px, .5vw, 9px);
+}
+
+.area-mao .cabecalho-mao .botoes-mao {
+    min-width: 0;
+    flex: 0 0 auto;
+    gap: clamp(4px, .4vw, 7px);
+    margin-left: auto;
+}
+
+.area-mao .cabecalho-mao .objetivos-flutuantes-historia {
+    min-width: 82px;
+    max-width: 150px;
+    flex: 0 1 auto;
+}
+
+.area-mao .navegacao-mao {
+    display: block;
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+}
+
+.area-mao .navegacao-mao .fileira-mao {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: clamp(3px, .35vw, 6px);
+}
+
+.area-mao .navegacao-mao .carta-mao-com-acoes {
+    width: 100%;
+    min-width: 0;
+}
+
+.area-mao .navegacao-mao .seta-mao { display: none; }
+
+.area-mao .navegacao-mao .carta-visual.carta-selecionada {
+    transform: translateY(-1px);
+}
+
+.area-mao .navegacao-mao .carta-troca-escolhida {
+    transform: translateY(-2px) scale(1.01);
+}
+
+@container mesa-mao (max-width: 1100px) {
+    .area-mao .navegacao-mao .fileira-mao { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .area-mao .cabecalho-mao { flex-wrap: wrap; }
+    .area-mao .cabecalho-mao .indicadores-mao { flex-wrap: wrap; }
+}
+
+@container mesa-mao (max-width: 620px) {
+    .area-mao .navegacao-mao .fileira-mao { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .area-mao .cabecalho-mao .acoes-cabecalho-mao { flex-wrap: wrap; }
+    .area-mao .cabecalho-mao .botoes-mao { flex-wrap: wrap; }
+}
+
+/* A seleção na mão fica indicada pela borda e pelo selo, sem levantar ou ampliar a carta. */
+.area-mao .navegacao-mao .carta-visual.carta-selecionada,
+.area-mao .navegacao-mao .carta-visual.carta-selecionada:hover,
+.area-mao .navegacao-mao .carta-visual.carta-selecionada:focus-visible {
+    transform: none;
+    box-shadow: 0 0 0 2px rgba(228, 165, 60, .17), 0 3px 9px rgba(71, 43, 14, .16);
+}
+
+.area-mao .navegacao-mao.modo-troca-mao .carta-troca-escolhida {
+    transform: none;
+    filter: none;
+    transition: none;
+}
+
+.area-mao .navegacao-mao .carta-troca-escolhida::after {
+    border-width: 2px;
+    box-shadow: inset 0 0 0 1px rgba(121, 80, 27, .7), 0 2px 6px rgba(33, 24, 12, .22);
+}
+
+.area-mao .navegacao-mao .carta-troca-escolhida .carta-visual {
+    box-shadow: 0 0 0 2px rgba(255, 220, 119, .45), 0 4px 10px rgba(23, 27, 18, .2);
+}
+
+.area-mao .navegacao-mao .carta-mao-com-acoes:has(.carta-selecionada) {
+    z-index: 1;
+}
+
+.area-mao .navegacao-mao .carta-visual.carta-selecionada,
+.area-mao .navegacao-mao .carta-visual.carta-selecionada:hover,
+.area-mao .navegacao-mao .carta-visual.carta-selecionada:focus-visible {
+    transform: none;
+    outline: 1px solid rgba(211, 141, 39, .48);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.acoes-carta-mao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 5px;
+}
+
+.acoes-carta-mao .botao {
+    min-height: 33px;
+    padding: 5px 4px;
+    font-size: 10px;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.fileira-mao .carta-visual {
+    height: auto;
+    aspect-ratio: var(--proporcao-carta);
+    padding: 19px 12px 9px;
+}
+.fileira-mao .carta-ilustracao { margin: 4px 5px; }
+
+.fileira-mao .carta-titulo {
+    font-size: 15px;
+}
+
+.fileira-mao .carta-rodape {
+    font-size: 13px;
+}
+
+.mao-vazia {
+    padding: 24px;
+    color: var(--texto-suave);
+    border: 1px dashed var(--linha);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.botao {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 130ms ease, box-shadow 130ms ease, background 130ms ease;
+}
+
+.botao:hover:not(:disabled) {
+    box-shadow: 0 5px 12px rgba(25, 31, 24, 0.16);
+    transform: translateY(-1px);
+}
+
+.botao:focus-visible,
+.botao-voltar:focus-visible,
+.painel-referencia summary:focus-visible,
+.evento-climatico summary:focus-visible {
+    outline: 3px solid rgba(232, 170, 62, 0.75);
+    outline-offset: 2px;
+}
+
+.botao:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.3);
+    opacity: 0.48;
+}
+
+.botao-comprar {
+    color: #f4fbf5;
+    border-color: rgba(165, 220, 217, 0.44);
+    background: linear-gradient(135deg, #3e8283, #245a66);
+    box-shadow: 0 4px 12px rgba(24, 73, 78, 0.2);
+}
+
+.icone-comprar-carta {
+    color: #f5d47e;
+    font-size: 18px;
+}
+
+.botao-baixar {
+    color: #fff7e5;
+    background: linear-gradient(135deg, #2b5138, #193b2d);
+    box-shadow: 0 4px 10px rgba(35, 65, 45, 0.18);
+}
+
+.botao-descartar {
+    color: #fff8ec;
+    background: linear-gradient(135deg, #bd6440, #a94f34);
+}
+
+.botao-passar {
+    display: grid;
+    width: 92px;
+    height: 92px;
+    min-height: 92px;
+    flex: 0 0 92px;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 9px;
+    color: #fff4d7;
+    border: 2px solid #d5ad5d;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 25%, #52774a, #2d5038 62%, #1c392b);
+    box-shadow: 0 6px 14px rgba(28, 53, 38, 0.28), inset 0 1px 5px rgba(255, 255, 255, 0.2);
+}
+
+.icone-passar-turno {
+    color: #f5d37c;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.botao-passar > span:last-child {
+    max-width: 68px;
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.botao-papel {
+    color: #3b4c3c;
+    border-color: rgba(75, 91, 67, 0.26);
+    background: #fff8e8;
+}
+
+.botao-ambar {
+    color: #3c2c16;
+    background: linear-gradient(135deg, #f5cc76, #df9e42);
+}
+
+.barra-acoes {
+    position: sticky;
+    z-index: 5;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 15px;
+    padding: 11px 14px;
+    border: 1px solid rgba(234, 220, 184, 0.64);
+    border-radius: 14px;
+    background: rgba(24, 42, 33, 0.96);
+    box-shadow: 0 9px 24px rgba(13, 20, 15, 0.32);
+}
+
+.instrucao-acao {
+    color: #dce0d4;
+    font-size: 12px;
+}
+
+.botoes-acao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.aviso-predacao,
+.mensagem-turno,
+.mensagem-erro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 10px 13px;
+    border-radius: 11px;
+    font-size: 12px;
+}
+
+.aviso-predacao,
+.mensagem-turno {
+    color: #344a37;
+    border: 1px solid rgba(77, 115, 70, 0.2);
+    background: rgba(237, 242, 220, 0.95);
+}
+
+.botao-predacao {
+    min-height: 34px;
+    padding: 6px 10px;
+    color: #fff5e0;
+    background: #47643e;
+}
+
+.mensagem-erro {
+    color: #7a2e22;
+    border: 1px solid rgba(165, 69, 45, 0.25);
+    background: #fff0e8;
+}
+
+.fim-de-jogo {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    margin: 0;
+    padding: 24px;
+    color: #f7f0df;
+    border-radius: 16px;
+    background: linear-gradient(130deg, #1b3327, #314c34);
+    text-align: center;
+    background: rgba(18, 35, 27, 0.96);
+}
+
+.fim-de-jogo h2 {
+    color: #f7e5bc;
+}
+
+.fim-de-jogo strong {
+    color: #f3bd5c;
+    font-size: 22px;
+}
+
+.nivel-ecossistema-final strong {
+    color: #f3bd5c;
+    font-size: 26px;
+}
+
+.faixas-objetivo-final {
+    color: rgba(247, 240, 223, 0.78);
+    font-size: 13px;
+}
+
+.botao-retorno-fim-jogo {
+    margin-top: 12px;
+    padding: 12px 18px;
+    color: #213b2c;
+    border: 1px solid #e6c778;
+    border-radius: 10px;
+    background: #f1c85e;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.aviso-novo-clima {
+    position: fixed;
+    z-index: 45;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: clamp(20px, 5vw, 72px);
+    color: #fff8e8;
+    text-align: center;
+    background-color: #1d3029;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.aviso-clima-conteudo {
+    display: grid;
+    justify-items: center;
+    gap: clamp(18px, 2.8vh, 30px);
+    width: min(980px, 100%);
+}
+
+.aviso-clima-cabecalho {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.aviso-clima-cabecalho .sobretitulo {
+    color: #f4c96d;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .48);
+}
+
+.aviso-clima-cabecalho h2 {
+    margin: 0;
+    font-family: var(--fonte-editorial);
+    font-size: clamp(38px, 6vw, 76px);
+    line-height: 1.04;
+    color: #fff4d9;
+    text-shadow: 0 3px 24px rgba(0, 0, 0, .55);
+}
+
+.aviso-clima-informacoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.aviso-clima-cartao {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-height: 148px;
+    padding: clamp(18px, 2vw, 26px);
+    border: 1px solid rgba(255, 247, 225, .78);
+    border-radius: 18px;
+    color: #25382e;
+    text-align: left;
+    background: rgba(255, 248, 232, .94);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .2);
+    backdrop-filter: blur(8px);
+}
+
+.aviso-clima-cartao h3 {
+    margin: 0;
+    color: #8a5d2e;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.aviso-clima-cartao p {
+    margin: 0;
+    font-size: clamp(16px, 1.7vw, 19px);
+    line-height: 1.55;
+}
+
+.aviso-clima-continuar {
+    width: min(380px, 100%);
+    min-height: 52px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+}
+
+.aviso-clima-seco .aviso-clima-cartao {
+    border-top: 3px solid #d49a43;
+}
+
+.aviso-clima-agua .sobretitulo {
+    color: #d9eff7;
+}
+
+.aviso-clima-agua .aviso-clima-cartao {
+    border-top: 3px solid #62a6c4;
+}
+
+.aviso-clima-neutro .aviso-clima-cartao {
+    border-top: 3px solid #9c9a75;
+}
+
+@media (max-width: 700px) {
+    .aviso-novo-clima {
+        padding: 20px;
+    }
+
+    .aviso-clima-conteudo {
+        gap: 20px;
+    }
+
+    .aviso-clima-informacoes {
+        grid-template-columns: 1fr;
+    }
+
+    .aviso-clima-cartao {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    .status-ecossistema {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 14px;
+    }
+
+    .status-ecossistema .evento-climatico {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .status-ecossistema .progresso-turno {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .status-ecossistema .placar-e-bioma {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: end;
+    }
+}
+
+.acoes-cabecalho-mao .botao-comprar {
+    display: grid;
+    width: 100%;
+    min-height: 58px;
+    grid-template-columns: 40px 1fr;
+    justify-content: stretch;
+    justify-items: start;
+    gap: 10px;
+    min-height: 52px;
+    padding: 9px 13px;
+    font-size: 13px;
+    border: 1px solid rgba(165, 220, 217, 0.55);
+    border-radius: 13px;
+    background: linear-gradient(135deg, #397d84, #225660);
+    box-shadow: 0 5px 13px rgba(24, 73, 78, 0.2), inset 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.acoes-cabecalho-mao .icone-comprar-carta {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: #164950;
+    border: 1px solid rgba(255, 242, 199, 0.6);
+    border-radius: 11px;
+    background: linear-gradient(145deg, #f7d98e, #e4b85c);
+    font-size: 20px;
+}
+
+.acoes-cabecalho-mao .botao-passar {
+    justify-self: center;
+    width: 92px;
+    height: 92px;
+    min-height: 92px;
+    flex: 0 0 92px;
+    padding: 9px;
+    border-radius: 50%;
+    font-size: 10px;
+    border-width: 3px;
+    box-shadow: 0 7px 16px rgba(28, 53, 38, 0.32), inset 0 2px 5px rgba(255, 255, 255, 0.2);
+}
+
+.acoes-cabecalho-mao .icone-passar-turno {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid rgba(248, 218, 148, 0.66);
+    border-radius: 50%;
+    background: rgba(18, 47, 34, 0.45);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.acoes-cabecalho-mao .icone-passar-turno > span {
+    color: #f8d581;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.acoes-cabecalho-mao .botao-passar > span:last-child {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 560px) {
+    .acoes-cabecalho-mao .botao-comprar {
+        flex: 1 1 auto;
+        min-height: 48px;
+    }
+
+    .acoes-cabecalho-mao .botao-passar {
+        width: 82px;
+        height: 82px;
+        min-height: 82px;
+        flex: 0 0 82px;
+    }
+}
+
+@media (min-width: 901px) {
+    .mesa-jogo {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+        padding: 12px;
+    }
+
+    .caderno-jogo {
+        display: flex;
+        height: auto;
+        min-height: calc(100dvh - 36px);
+        flex-direction: column;
+        padding-bottom: 12px;
+        overflow: visible;
+    }
+
+    .area-principal {
+        min-height: 0;
+        flex: 1 1 auto;
+        margin-top: 12px;
+    }
+
+    .tabuleiro-ecossistema {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        padding: 13px;
+    }
+
+    .cabecalho-tabuleiro {
+        flex: 0 0 auto;
+        margin-bottom: 9px;
+    }
+
+    .zonas-ecossistema {
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    .zona-cartas {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        padding: 9px;
+    }
+
+    .titulo-zona {
+        flex: 0 0 auto;
+        margin-bottom: 7px;
+    }
+
+    .fileira-campo {
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    .carta-visual {
+        height: auto;
+        aspect-ratio: var(--proporcao-carta);
+    }
+
+    .espaco-vazio {
+        min-height: 0;
+        height: auto;
+        aspect-ratio: var(--proporcao-carta);
+    }
+
+    .area-mao {
+        flex: 0 0 auto;
+        margin-top: 11px;
+        padding: 9px 13px 11px;
+    }
+
+    .cabecalho-mao {
+        margin-bottom: 7px;
+    }
+
+    .fileira-mao {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .acoes-cabecalho-mao {
+        gap: 6px;
+    }
+
+    .acoes-cabecalho-mao .botao {
+        min-height: 34px;
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .fileira-mao .carta-visual {
+        height: auto;
+        aspect-ratio: var(--proporcao-carta);
+        padding: 7px;
+    }
+
+    .barra-acoes {
+        flex: 0 0 auto;
+        margin-top: 10px;
+        padding: 7px 12px;
+    }
+
+    .botao {
+        min-height: 38px;
+        padding: 7px 12px;
+    }
+}
+
+@media (max-height: 820px) and (min-width: 901px) {
+    .caderno-jogo {
+        padding-bottom: 8px;
+    }
+
+    .cabecalho-partida {
+        min-height: 72px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .area-principal {
+        margin-top: 8px;
+        gap: 10px;
+    }
+
+    .tabuleiro-ecossistema {
+        padding: 9px;
+    }
+
+    .cabecalho-tabuleiro h1 {
+        font-size: 20px;
+    }
+
+    .cabecalho-tabuleiro {
+        margin-bottom: 5px;
+    }
+
+    .zona-cartas {
+        padding: 7px;
+    }
+
+    .titulo-zona {
+        margin-bottom: 5px;
+    }
+
+    .titulo-zona h2 {
+        font-size: 14px;
+    }
+
+    .area-mao {
+        margin-top: 8px;
+        padding: 7px 10px 8px;
+    }
+
+    .cabecalho-mao h2 {
+        font-size: 16px;
+    }
+
+    .carta-titulo {
+        min-height: 18px;
+        font-size: 14px;
+    }
+
+    .fileira-mao .carta-titulo {
+        font-size: 14px;
+    }
+
+    .carta-ilustracao {
+        margin: 3px 0;
+    }
+
+    .carta-rodape,
+    .fileira-mao .carta-rodape {
+        min-height: 18px;
+        font-size: 12px;
+    }
+
+    .barra-acoes {
+        margin-top: 7px;
+        padding: 5px 10px;
+    }
+
+    .botao {
+        min-height: 34px;
+        padding: 5px 9px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 1180px) {
+    .cabecalho-partida {
+        grid-template-columns: minmax(190px, 0.9fr) minmax(390px, 1.5fr);
+    }
+
+    .placar-recursos {
+        grid-column: 1 / -1;
+        justify-self: end;
+        width: min(100%, 480px);
+        margin-top: 4px;
+    }
+
+    .cabecalho-partida {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .zonas-ecossistema {
+        grid-template-columns: minmax(230px, 1fr) minmax(460px, 2fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .mesa-jogo {
+        padding: 10px;
+    }
+
+    .caderno-jogo {
+        min-height: calc(100vh - 20px);
+        padding: 0 14px 18px 34px;
+    }
+
+    .caderno-jogo::before {
+        left: 8px;
+        width: 17px;
+        background-size: 17px 48px;
+    }
+
+    .cabecalho-partida {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-right: -14px;
+        margin-left: -34px;
+        padding: 14px 16px 14px 34px;
+        border-radius: 16px 18px 0 0;
+    }
+
+    .estado-partida {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .placar-recursos {
+        grid-column: auto;
+        justify-self: stretch;
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .area-principal {
+        grid-template-columns: 1fr;
+    }
+
+    .atalhos-laterais {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .painel-referencia {
+        width: max-content;
+        max-width: 70%;
+    }
+
+    .zonas-ecossistema {
+        grid-template-columns: 1fr;
+    }
+
+    .zona-animais .fileira-campo {
+        grid-template-columns: repeat(4, minmax(105px, 1fr));
+    }
+
+    .zona-animais .fileira-campo,
+    .zona-vegetacao .fileira-campo {
+        overflow: visible;
+    }
+
+    .barra-acoes {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .botoes-acao {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .botoes-acao .botao {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 560px) {
+    .mesa-jogo {
+        padding: 0;
+    }
+
+    .caderno-jogo {
+        width: 100%;
+        padding: 0 10px 16px;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .caderno-jogo::before {
+        display: none;
+    }
+
+    .cabecalho-partida {
+        margin: 0 -10px;
+        padding: 12px;
+        border-radius: 0;
+    }
+
+    .marca-nome {
+        font-size: 19px;
+    }
+
+    .estado-partida {
+        gap: 8px;
+    }
+
+    .indicador-partida {
+        font-size: 11px;
+    }
+
+    .evento-climatico summary {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+
+    .placar-recursos {
+        gap: 3px;
+    }
+
+    .medidor {
+        gap: 4px;
+        padding-left: 5px;
+    }
+
+    .medidor small {
+        max-width: 82px;
+        font-size: 9px;
+    }
+
+    .medidor b {
+        font-size: 19px;
+    }
+
+    .medidor-icone {
+        font-size: 20px;
+    }
+
+    .area-principal {
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .atalhos-laterais {
+        justify-content: space-between;
+    }
+
+    .painel-referencia summary {
+        padding: 9px 10px;
+    }
+
+    .tabuleiro-ecossistema {
+        padding: 12px 9px;
+        border-radius: 13px;
+    }
+
+    .cabecalho-tabuleiro {
+        align-items: flex-start;
+    }
+
+    .cabecalho-tabuleiro h1 {
+        font-size: 20px;
+    }
+
+    .selo-bioma {
+        padding: 5px 7px;
+        font-size: 9px;
+    }
+
+    .zona-cartas {
+        padding: 9px;
+    }
+
+    .zona-animais .fileira-campo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .carta-visual {
+        height: auto;
+        aspect-ratio: var(--proporcao-carta);
+        padding: 6px;
+    }
+
+    .espaco-vazio {
+        min-height: 0;
+        height: auto;
+        aspect-ratio: var(--proporcao-carta);
+    }
+
+    .fileira-mao {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .fileira-mao .carta-visual {
+        height: auto;
+        aspect-ratio: var(--proporcao-carta);
+    }
+
+    .detalhes-carta {
+        width: min(260px, 84vw);
+    }
+
+    .area-mao {
+        padding: 11px 9px;
+    }
+
+    .cabecalho-mao h2 {
+        font-size: 17px;
+    }
+
+    .botao-comprar {
+        min-height: 38px;
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
+    .cabecalho-mao {
+        align-items: flex-start;
+    }
+
+    .acoes-cabecalho-mao {
+        width: 100%;
+    }
+
+    .acoes-cabecalho-mao .botao {
+        flex: 1;
+    }
+
+    .acoes-carta-mao .botao {
+        min-height: 36px;
+        font-size: 10px;
+    }
+
+    .aviso-troca {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .acoes-troca {
+        width: 100%;
+    }
+
+    .acoes-troca .botao {
+        flex: 1 1 100%;
+    }
+
+    .barra-acoes {
+        bottom: 0;
+        margin: 10px -10px 0;
+        padding: 10px;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .botoes-acao {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .botoes-acao .botao {
+        min-height: 40px;
+        padding: 7px;
+        font-size: 10px;
+    }
+
+    .botao-passar {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .acoes-cabecalho-mao {
+        justify-items: stretch;
+    }
+
+    .acoes-cabecalho-mao .botao-comprar {
+        flex: 1 1 auto;
+    }
+
+    .acoes-cabecalho-mao .botao-passar {
+        width: 82px;
+        height: 82px;
+        min-height: 82px;
+        flex: 0 0 82px;
+        justify-self: center;
+    }
+
+    .status-ecossistema {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: stretch;
+        gap: 9px;
+        padding: 10px;
+    }
+
+    .status-ecossistema .evento-climatico,
+    .status-ecossistema .progresso-turno,
+    .status-ecossistema .placar-e-bioma {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: center;
+    }
+
+    .placar-e-bioma {
+        display: grid;
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        justify-items: stretch;
+    }
+
+    .placar-ecossistema {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pontuacao-ecossistema {
+        min-width: 0;
+        gap: 4px;
+        padding: 7px;
+    }
+
+    .pontuacao-ecossistema small {
+        font-size: 8px;
+    }
+
+    .placar-e-bioma .selo-bioma {
+        grid-column: 1 / -1;
+        justify-self: center;
+    }
+}
+
+/* Organiza as ações da mão como uma barra única e destaca cada área do bioma. */
+.cabecalho-mao {
+    align-items: center;
+}
+
+.acoes-cabecalho-mao {
+    display: flex;
+    width: auto;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 9px;
+    padding: 7px;
+    border: 1px solid rgba(93, 108, 75, 0.2);
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(248, 243, 225, 0.94), rgba(230, 232, 207, 0.9));
+    box-shadow: 0 5px 15px rgba(72, 67, 46, 0.1), inset 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.resumo-energia-mao {
+    width: 176px;
+    min-height: 62px;
+    flex: 0 1 176px;
+    padding: 8px 12px;
+    border-radius: 12px;
+}
+
+.acoes-cabecalho-mao .botao-comprar {
+    width: 174px;
+    min-height: 62px;
+    flex: 0 1 174px;
+}
+
+.acoes-cabecalho-mao .botao-passar {
+    display: flex;
+    width: 76px;
+    height: 76px;
+    min-height: 76px;
+    flex: 0 0 76px;
+    align-items: center;
+    justify-self: auto;
+}
+
+.acoes-cabecalho-mao .icone-passar-turno {
+    width: 31px;
+    height: 31px;
+}
+
+.acoes-cabecalho-mao .icone-passar-turno > span {
+    font-size: 18px;
+}
+
+.fileira-mao {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 220px));
+    justify-content: space-between;
+}
+
+.zona-vegetacao {
+    border-color: rgba(68, 112, 65, 0.42);
+    background: linear-gradient(145deg, rgba(225, 239, 210, 0.94), rgba(202, 222, 183, 0.8));
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.84), 0 5px 14px rgba(59, 93, 54, 0.08);
+}
+
+.zona-animais {
+    border-color: rgba(153, 94, 53, 0.4);
+    background: linear-gradient(145deg, rgba(246, 228, 204, 0.96), rgba(232, 204, 171, 0.84));
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.84), 0 5px 14px rgba(116, 72, 42, 0.08);
+}
+
+.zona-vegetacao .titulo-zona,
+.zona-animais .titulo-zona {
+    min-height: 38px;
+    margin-bottom: 11px;
+    padding: 5px 9px;
+    border-radius: 10px;
+}
+
+.zona-vegetacao .titulo-zona {
+    color: #f4f8e9;
+    background: linear-gradient(100deg, #547c4d, #71935d);
+}
+
+.zona-animais .titulo-zona {
+    color: #fff4e6;
+    background: linear-gradient(100deg, #96603d, #b77b4e);
+}
+
+.zona-vegetacao .simbolo-zona,
+.zona-animais .simbolo-zona {
+    color: inherit;
+    background: rgba(255, 255, 255, 0.19);
+}
+
+.zona-vegetacao .contador-zona,
+.zona-animais .contador-zona {
+    color: inherit;
+    background: rgba(255, 250, 235, 0.2);
+}
+
+.zona-vegetacao .espaco-vazio {
+    color: rgba(48, 83, 47, 0.62);
+    border-color: rgba(72, 119, 65, 0.48);
+    background: rgba(243, 249, 232, 0.46);
+}
+
+.zona-animais .espaco-vazio {
+    color: rgba(105, 66, 42, 0.62);
+    border-color: rgba(155, 98, 58, 0.48);
+    background: rgba(255, 244, 225, 0.48);
+}
+
+@media (max-width: 900px) {
+    .acoes-cabecalho-mao {
+        width: 100%;
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+
+    .fileira-mao {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 220px));
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 560px) {
+    .acoes-cabecalho-mao {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .resumo-energia-mao,
+    .acoes-cabecalho-mao .botao-comprar {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .acoes-cabecalho-mao .botao-passar {
+        width: 100%;
+        height: 48px;
+        min-height: 48px;
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-self: stretch;
+        gap: 8px;
+        border-radius: 13px;
+    }
+
+    .fileira-mao {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-content: stretch;
+    }
+}
+
+.area-mao {
+    border: 2px solid #a8833d;
+    border-top: 4px solid #a8833d;
+    background: transparent;
+    box-shadow: none;
+}
+.area-mao .cabecalho-mao {
+    border: 1px solid rgba(152, 164, 126, 0.85);
+    background: linear-gradient(110deg, #fff8e7, #f3edda);
+    box-shadow: 0 5px 14px rgba(30, 38, 25, 0.2);
+}
+
+.acoes-cabecalho-mao .botao-passar {
+    width: 156px;
+    height: 58px;
+    min-height: 58px;
+    flex: 0 0 156px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+}
+
+.acoes-cabecalho-mao .icone-passar-turno {
+    flex: 0 0 31px;
+}
+
+.acoes-cabecalho-mao .botao-passar > span:last-child {
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+}
+
+@media (max-width: 560px) {
+    .acoes-cabecalho-mao .botao-passar {
+        height: 48px;
+        min-height: 48px;
+        flex-basis: auto;
+        border-radius: 999px;
+    }
+}
+
+.acoes-cabecalho-mao .botao-comprar {
+    display: flex;
+    width: 190px;
+    height: 58px;
+    min-height: 58px;
+    flex: 0 0 190px;
+    align-items: center;
+    justify-content: flex-start;
+    grid-template-columns: none;
+    border-radius: 999px;
+}
+
+.botao-remover-campo {
+    color: #853f38;
+    border-color: rgba(158, 73, 61, 0.3);
+    background: linear-gradient(135deg, rgba(250, 231, 222, 0.97), rgba(244, 218, 207, 0.94));
+}
+
+.botao-remover-campo:hover:not(:disabled),
+.botao-remover-campo:focus-visible {
+    color: #71342e;
+    border-color: rgba(153, 58, 48, 0.55);
+    background: linear-gradient(135deg, #f8ded4, #efc9bb);
+}
+
+.indicador-clima-favoravel {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 4;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    color: #664608;
+    border: 1px solid rgba(199, 145, 38, 0.72);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffe68b, #f2bf43);
+    box-shadow: 0 1px 5px rgba(145, 97, 18, 0.35), inset 0 1px rgba(255, 255, 255, 0.68);
+    font-size: 10px;
+    line-height: 1;
+}
+
+.carta-visual.carta-clima-favoravel .carta-titulo {
+    padding-inline: 19px;
+}
+
+@media (max-width: 560px) {
+    .acoes-cabecalho-mao .botao-comprar {
+        width: auto;
+        flex: 1 1 auto;
+    }
+}
+
+.caderno-jogo {
+    padding-left: 24px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.caderno-jogo::before {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .caderno-jogo {
+        padding-left: 14px;
+    }
+}
+
+.status-ecossistema {
+    display: flex;
+    justify-content: center;
+}
+
+.status-ecossistema .evento-climatico {
+    margin-inline: auto;
+}
+
+.acoes-cabecalho-mao {
+    flex-wrap: wrap;
+}
+
+.resumo-partida-mao {
+    display: flex;
+    min-height: 66px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    color: #344735;
+    border: 1px solid rgba(88, 110, 78, 0.23);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(249, 246, 228, 0.96), rgba(232, 237, 216, 0.92));
+}
+
+.resumo-turno-mao,
+.resumo-pontuacao-mao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    white-space: nowrap;
+}
+
+.resumo-turno-mao {
+    min-height: 48px;
+    padding: 5px 11px;
+    color: #f8f0d9;
+    border: 1px solid rgba(196, 165, 100, 0.58);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #304b38, #1e372c);
+    box-shadow: 0 4px 10px rgba(41, 52, 37, 0.18), inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.resumo-turno-mao > span {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.resumo-turno-mao small {
+    color: #dfbd74;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.resumo-turno-mao b {
+    color: #fff7e4;
+    font: 700 18px var(--fonte-editorial);
+}
+
+.resumo-turno-mao i {
+    color: #c2cbb9;
+    font: 10px var(--fonte-interface);
+}
+
+.resumo-pontuacao-mao {
+    color: #65705e;
+    gap: 12px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(87, 105, 77, 0.25);
+    font-size: 10px;
+}
+
+.resumo-pontuacao-mao b {
+    color: #304836;
+    margin-left: 3px;
+    font-size: 16px;
+}
+
+@media (max-width: 560px) {
+    .resumo-partida-mao {
+        grid-column: 1 / -1;
+        justify-content: space-around;
+        gap: 7px;
+        padding-inline: 8px;
+    }
+
+    .resumo-turno-mao,
+    .resumo-pontuacao-mao {
+        gap: 7px;
+    }
+
+    .resumo-pontuacao-mao {
+        padding-left: 7px;
+    }
+}
+
+.resumo-partida-mao {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.resumo-energia-mao {
+    width: 330px;
+    min-height: 66px;
+    flex: 0 1 330px;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pontuacao-na-energia {
+    display: grid;
+    gap: 5px;
+    margin-left: auto;
+    padding-left: 12px;
+    border-left: 1px solid rgba(74, 102, 67, 0.24);
+    color: #64715e;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.pontuacao-na-energia b {
+    margin-left: 4px;
+    color: #304836;
+    font-size: 13px;
+}
+
+.acoes-cabecalho-mao {
+    flex-wrap: nowrap;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.resumo-partida-mao {
+    min-height: 0;
+    padding: 0 8px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.resumo-turno-mao {
+    min-height: 0;
+    padding: 0;
+    color: #304b38;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.resumo-turno-mao small,
+.resumo-turno-mao i {
+    color: #68765f;
+}
+
+.resumo-turno-mao b {
+    color: #304b38;
+}
+
+.resumo-energia-mao {
+    width: 176px;
+    min-height: 62px;
+    flex: 0 1 176px;
+}
+
+.resumo-pontuacao-mao {
+    display: grid;
+    min-height: 62px;
+    align-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border: 1px solid rgba(87, 105, 77, 0.25);
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(249, 246, 228, 0.96), rgba(232, 237, 216, 0.92));
+}
+
+@media (max-width: 900px) {
+    .acoes-cabecalho-mao {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 560px) {
+    .resumo-energia-mao {
+        grid-column: 1 / -1;
+        width: 100%;
+        flex-basis: 100%;
+    }
+}
+
+/* Mantém os indicadores do turno e os controles alinhados no cabeçalho da mão. */
+.acoes-cabecalho-mao {
+    display: flex;
+    width: auto;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.resumo-partida-mao {
+    display: flex;
+    width: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.resumo-turno-mao {
+    min-height: 48px;
+    gap: 14px;
+    padding: 6px 14px;
+    color: #f8f0d9;
+    border: 1px solid rgba(196, 165, 100, 0.58);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #304b38, #1e372c);
+    box-shadow: 0 3px 9px rgba(41, 52, 37, 0.16), inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.resumo-turno-mao small { color: #dfbd74; }
+.resumo-turno-mao b { color: #fff7e4; }
+.resumo-turno-mao i { color: #c2cbb9; }
+
+.resumo-energia-mao {
+    box-sizing: border-box;
+    display: flex;
+    width: 110px;
+    min-width: 110px;
+    min-height: 62px;
+    flex: 0 0 110px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px;
+    border-radius: 12px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.85), 0 3px 8px rgba(53, 75, 47, 0.08);
+}
+
+.icone-energia-mao {
+    flex: 0 0 auto;
+    font-size: 19px;
+}
+
+.valores-energia-mao {
+    justify-items: center;
+    min-width: 0;
+    gap: 2px;
+    text-align: center;
+}
+
+.valores-energia-mao b {
+    font-size: 19px;
+}
+
+.resumo-pontuacao-mao {
+    min-height: 62px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+    .acoes-cabecalho-mao {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mesa-jogo *,
+    .mesa-jogo *::before,
+    .mesa-jogo *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+.objetivos-flutuantes-historia {
+    position: relative;
+    z-index: 2;
+    min-width: 120px;
+    max-width: 230px;
+    align-self: center;
+    border: 1px solid #b8c6ab;
+    border-radius: 12px;
+    background: rgba(248, 246, 232, .97);
+    box-shadow: 0 8px 22px rgba(38, 54, 43, .16);
+}
+.objetivos-flutuantes-historia > button {
+    display: flex;
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    border-radius: inherit;
+    padding: 8px 12px;
+    color: #29452f;
+    background: transparent;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.carta-no-campo .botao-remover-campo {
+    position: absolute;
+    z-index: 6;
+    top: -10px;
+    right: -9px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+    color: #fffaf2;
+    border: 2px solid #fffaf2;
+    border-radius: 50%;
+    background: #a34c37;
+    box-shadow: 0 3px 9px rgba(38, 34, 25, .35);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.carta-no-campo .botao-remover-campo:hover:not(:disabled),
+.carta-no-campo .botao-remover-campo:focus-visible {
+    color: #fff;
+    border-color: #fff;
+    background: #7f3528;
+    transform: scale(1.08);
+}
+
+.carta-no-campo .botao-adicionar-copia-campo {
+    position: absolute;
+    z-index: 6;
+    top: -10px;
+    left: -9px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+    color: #fffaf2;
+    border: 2px solid #fffaf2;
+    border-radius: 50%;
+    background: #557b48;
+    box-shadow: 0 3px 9px rgba(38, 34, 25, .3);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.carta-no-campo .botao-adicionar-copia-campo:disabled { opacity: .45; cursor: not-allowed; }
+
+.espaco-vazio-acao {
+    color: #31563a;
+    border: 2px dashed #6f9461;
+    background: rgba(238, 246, 220, .94);
+    font: inherit;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.espaco-vazio-acao:not(:disabled):hover,
+.espaco-vazio-acao:not(:disabled):focus-visible {
+    border-color: #c48b2f;
+    background: #fff5d8;
+    transform: translateY(-2px);
+}
+
+.espaco-vazio-acao:disabled {
+    color: #8a7961;
+    border-color: #bdac91;
+    background: rgba(235, 226, 210, .83);
+    opacity: .72;
+    cursor: not-allowed;
+}
+
+.espaco-vazio-acao span { font-size: 30px; font-weight: 800; }
+.espaco-vazio-acao small { font-size: 11px; font-weight: 800; }
+
+.botao-trocar-cartas {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #f8f4e4;
+    border: 1px solid #78875b;
+    background: linear-gradient(135deg, #62764f, #405d43);
+    font-weight: 700;
+}
+
+/* Camada de hover acima das cartas vizinhas, sem ficar presa ao wrapper climático. */
+.area-principal {
+    position: relative;
+    z-index: 3;
+}
+
+.fileira-campo {
+    position: relative;
+    overflow: visible;
+}
+
+.slot-clima-normal,
+.slot-clima-afetado:not(.espaco-vazio) {
+    position: relative;
+    min-width: 0;
+    z-index: 1;
+}
+
+.slot-clima-normal:hover,
+.slot-clima-afetado:hover {
+    z-index: 60;
+}
+
+.carta-com-detalhes:hover,
+.carta-com-detalhes:focus-within {
+    z-index: 80;
+}
+
+.detalhes-carta {
+    z-index: 100;
+}
+
+/* O clima destaca a borda sem substituir as cores próprias de cada ecossistema. */
+.slot-clima-afetado::before {
+    display: none;
+}
+
+.zona-vegetacao {
+    --cor-pulso-clima: 96, 143, 81;
+}
+
+.zona-animais {
+    --cor-pulso-clima: 231, 145, 36;
+}
+
+.zona-vegetacao {
+    --cor-pulso-clima: 231, 145, 36;
+}
+
+.espaco-vazio.slot-clima-afetado,
+.slot-clima-afetado:not(.espaco-vazio) {
+    animation: pulso-borda-clima 1.8s ease-in-out infinite;
+}
+
+.slot-clima-afetado:not(.espaco-vazio) {
+    border-radius: 16px;
+    outline: 3px solid #efa92f;
+    outline-offset: 2px;
+}
+
+@keyframes pulso-borda-clima {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(var(--cor-pulso-clima), .46), 0 0 12px rgba(var(--cor-pulso-clima), .28);
+    }
+    50% {
+        box-shadow: 0 0 0 7px rgba(var(--cor-pulso-clima), .72), 0 0 27px rgba(var(--cor-pulso-clima), .62);
+    }
+}
+
+.carta-com-detalhes.carta-em-arraste {
+    opacity: .2;
+    transform: scale(.98);
+}
+
+.carta-no-campo .carta-visual,
+.carta-na-mao .carta-visual {
+    cursor: grab;
+}
+
+.carta-no-campo .carta-visual:active,
+.carta-na-mao .carta-visual:active {
+    cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .espaco-vazio.slot-clima-afetado,
+    .slot-clima-afetado:not(.espaco-vazio) {
+        animation: none;
+        box-shadow: 0 0 0 5px rgba(var(--cor-pulso-clima), .72), 0 0 20px rgba(var(--cor-pulso-clima), .5);
+    }
+}
+
+/* O X fica dentro do círculo e a cruz tem alinhamento próprio. */
+.carta-no-campo .botao-remover-campo {
+    top: 5px;
+    right: 5px;
+    width: 29px;
+    height: 29px;
+    border-width: 2px;
+    font-size: 20px;
+}
+
+.icone-remover-carta {
+    display: block;
+    line-height: 1;
+    transform: translateY(1px);
+    font-family: var(--fonte-interface);
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.carta-no-campo .carta-titulo {
+    padding-right: 5px;
+}
+
+.botao-trocar-cartas > span:first-child { font-size: 23px; line-height: 1; }
+.texto-troca-manual { display: grid; gap: 2px; text-align: left; }
+.texto-troca-manual b { font-size: 12px; }
+.texto-troca-manual small { color: rgba(245, 251, 246, .78); font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.botao-trocar-cartas.troca-manual-ativa { color: #fff9e9; border-color: #c48b2f; background: #9b6336; }
+.botao-trocar-cartas:disabled { opacity: .5; cursor: not-allowed; }
+.instrucao-troca-manual {
+    width: fit-content;
+    max-width: 100%;
+    margin: -5px 0 12px;
+    padding: 7px 11px;
+    color: #fff6df;
+    border: 1px solid rgba(229, 190, 106, 0.85);
+    border-radius: 9px;
+    background: rgba(35, 57, 41, 0.94);
+    box-shadow: 0 3px 10px rgba(22, 31, 23, 0.28);
+    font-size: .86rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* As cartas do ecossistema mantêm a mesma área de arte, independentemente dos efeitos ativos. */
+.carta-no-campo .carta-visual,
+.carta-no-campo .carta-visual.com-marcadores-ativos {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    padding-top: 19px;
+}
+.carta-no-campo .carta-rodape {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    justify-content: stretch;
+    gap: 3px;
+    font-size: clamp(10px, .8vw, 13px);
+}
+.carta-no-campo .carta-rodape .selo-habitat {
+    max-width: 100%;
+    padding: 2px 5px;
+    font-size: clamp(7px, .55vw, 9px);
+}
+.carta-no-campo .carta-ilustracao {
+    margin: 4px 5px;
+}
+.total-pontos-carta { display: inline-flex; align-items: center; gap: 4px; }
+.icone-energia-campo { color: #c46d21; font-size: 1.2em; }
+
+.carta-no-campo .botao-remover-campo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.icone-remover-carta {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+}
+
+/* A mão começa pela esquerda e preserva a largura de cada carta ao receber novas cópias. */
+.fileira-mao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+}
+.fileira-mao .carta-mao-com-acoes {
+    flex: 0 0 clamp(150px, 13vw, 220px);
+}
+@media (max-width: 560px) {
+    .fileira-mao .carta-mao-com-acoes { flex-basis: calc((100% - 12px) / 2); }
+}
+
+/* Faixa unificada aprovada para os indicadores e ações da mão. */
+.cabecalho-mao {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(12px, 1.4vw, 24px);
+    margin-bottom: 16px;
+    padding: 12px clamp(12px, 1.5vw, 22px);
+    border: 1px solid #9ba98a;
+    border-radius: 17px;
+    background: linear-gradient(110deg, #fff9e8, #f5f1df);
+    box-shadow: 0 4px 12px rgba(38, 65, 43, .09);
+}
+.cabecalho-mao > div:first-child {
+    min-width: max-content;
+    padding-right: clamp(12px, 1.5vw, 22px);
+    border-right: 1px solid #c6b89b;
+}
+.cabecalho-mao h2 { margin: 0; font-size: clamp(1.3rem, 1.8vw, 2rem); white-space: nowrap; }
+.cabecalho-mao h2 span { font-size: .67em; }
+.acoes-cabecalho-mao {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(7px, .8vw, 16px);
+}
+.resumo-partida-mao { padding-right: clamp(8px, 1vw, 17px); border-right: 1px solid #c6b89b; }
+.resumo-turno-mao {
+    min-height: 54px;
+    padding: 5px 0;
+    color: #2c4533;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.resumo-turno-mao small,
+.resumo-turno-mao b,
+.resumo-turno-mao i { color: #2c4533; }
+.resumo-energia-mao,
+.resumo-pontuacao-mao {
+    min-height: 54px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.resumo-energia-mao { width: auto; min-width: 105px; flex: 0 0 auto; }
+.resumo-pontuacao-mao {
+    min-width: 100px;
+    padding-right: clamp(8px, 1vw, 17px);
+    border-right: 1px solid #c6b89b;
+}
+.acoes-cabecalho-mao .botao-comprar,
+.acoes-cabecalho-mao .botao-trocar-cartas,
+.acoes-cabecalho-mao .botao-passar {
+    height: 54px;
+    min-height: 54px;
+    border-radius: 12px;
+}
+.acoes-cabecalho-mao .botao-comprar {
+    width: 168px;
+    min-width: 156px;
+    flex: 0 1 168px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 7px 9px;
+}
+.acoes-cabecalho-mao .icone-comprar-carta { width: 34px; height: 34px; }
+.icone-comprar-carta svg { display: block; width: 23px; height: 23px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.acoes-cabecalho-mao .botao-trocar-cartas {
+    width: 164px;
+    min-width: 154px;
+    flex: 0 1 164px;
+    gap: 7px;
+    padding: 8px 10px;
+}
+.acoes-cabecalho-mao .texto-troca-manual b { font-size: 12px; white-space: nowrap; }
+.acoes-cabecalho-mao .texto-troca-manual small { font-size: 8px; white-space: nowrap; }
+.acoes-cabecalho-mao .botao-passar {
+    width: auto;
+    min-width: 160px;
+    flex: 0 0 160px;
+    border-radius: 12px;
+    font-size: .9rem;
+}
+.acoes-cabecalho-mao .botao-comprar:disabled,
+.acoes-cabecalho-mao .botao-trocar-cartas:disabled { color: #768170; background: #dfe1d2; box-shadow: none; opacity: 1; }
+.energia-rodape-campo { color: #a6591e; font-size: .93em; white-space: nowrap; }
+
+@media (max-width: 1500px) {
+    .cabecalho-mao { flex-wrap: wrap; }
+    .cabecalho-mao > div:first-child { width: 100%; border-right: 0; padding-right: 0; }
+    .acoes-cabecalho-mao { justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 720px) {
+    .acoes-cabecalho-mao .botao-comprar,
+    .acoes-cabecalho-mao .botao-trocar-cartas { flex: 1 1 140px; }
+    .acoes-cabecalho-mao .botao-passar { flex: 1 1 100%; }
+}
+
+/* O clima divide a faixa de recursos com bloco e turno e usa a arte do evento. */
+.evento-climatico.clima-na-mao {
+    min-width: 174px;
+    flex: 0 0 188px;
+}
+.evento-climatico.clima-na-mao > summary {
+    position: relative;
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+    padding: 7px 10px;
+    color: #fff9e8;
+    border: 1px solid #d8bd84;
+    border-radius: 12px;
+    background: #314838;
+    box-shadow: 0 3px 9px rgba(32, 42, 35, .18);
+}
+.clima-na-mao > summary::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(19, 32, 30, .82), rgba(21, 32, 31, .45));
+    content: '';
+    pointer-events: none;
+}
+.clima-na-mao .clima-na-mao-arte {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+}
+.clima-na-mao-arte img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.clima-na-mao .clima-na-mao-texto {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.1;
+}
+.clima-na-mao-texto small { color: #f1dcae; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.clima-na-mao-texto b { font-size: 12px; line-height: 1.15; text-wrap: balance; }
+.clima-na-mao .clima-na-mao-seta { position: relative; z-index: 2; margin: 0; font-size: 18px; line-height: 1; transition: transform .18s ease; }
+.clima-na-mao[open] .clima-na-mao-seta { transform: rotate(180deg); }
+.clima-na-mao .evento-climatico-detalhes { left: 0; transform: none; }
+
+/* A mão mantém uma única fileira; as setas paginam sem deslocar as ações. */
+.navegacao-mao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    width: min(100%, 1500px);
+    gap: 12px;
+}
+.navegacao-mao-com-setas { grid-template-columns: 42px minmax(0, 1fr) 42px; }
+.navegacao-mao .fileira-mao {
+    display: grid;
+    flex-wrap: nowrap;
+    justify-content: start;
+    width: 100%;
+    min-width: 0;
+    max-width: 1380px;
+    gap: 12px;
+}
+.navegacao-mao .carta-mao-com-acoes {
+    width: min(100%, var(--largura-carta));
+    min-width: 0;
+}
+.seta-mao {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    padding: 0 0 4px;
+    color: #f9efd6;
+    border: 1px solid #a8ad86;
+    border-radius: 50%;
+    background: #284735;
+    box-shadow: 0 4px 10px rgba(24, 49, 33, .18);
+    cursor: pointer;
+    font: 700 31px/1 var(--fonte-interface);
+}
+.seta-mao:hover:not(:disabled), .seta-mao:focus-visible { background: #3e6143; }
+.seta-mao:focus-visible { outline: 3px solid #e4b656; outline-offset: 2px; }
+.seta-mao:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.contador-janela-mao { display: block; margin-top: 2px; color: #54695b; font-size: 11px; font-weight: 700; }
+
+@media (max-width: 560px) {
+    .navegacao-mao { gap: 6px; }
+    .navegacao-mao-com-setas { grid-template-columns: 34px minmax(0, 1fr) 34px; }
+    .navegacao-mao .fileira-mao { gap: 8px; }
+    .seta-mao { width: 34px; height: 34px; font-size: 25px; }
+}
+
+/* Resultado solo: ficha de campo compacta sobre a paisagem da Caatinga. */
+.fim-de-jogo-solo {
+    overflow: auto;
+    padding: clamp(20px, 4vw, 42px);
+    border-radius: 0;
+    background: linear-gradient(rgba(18, 32, 25, .38), rgba(18, 32, 25, .58)), url('/branding/menu-inicial-caatinga-cartas.webp') center / cover no-repeat;
+}
+.ficha-resultado-solo {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    width: min(100%, 620px);
+    min-height: 0;
+    padding: clamp(28px, 3vw, 36px);
+    color: #284331;
+    border: 7px solid #8d673f;
+    border-radius: 21px;
+    background: linear-gradient(140deg, #fff2d2, #e7d2aa);
+    box-shadow: 0 26px 65px rgba(13, 28, 20, .47), inset 0 0 0 2px #c49b61;
+    text-align: left;
+}
+.presilha-resultado-solo {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    width: min(180px, 40%);
+    height: auto;
+    transform: translateX(-50%);
+}
+.cabecalho-resultado-solo { border-bottom: 1px solid #b08d58; padding-bottom: 13px; }
+.cabecalho-resultado-solo > span,
+.valores-resultado-solo > div > span {
+    display: block;
+    color: #8b623d;
+    font: 800 11px/1.3 var(--fonte-interface);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.fim-de-jogo-solo .cabecalho-resultado-solo h2 {
+    margin: 7px 0 0;
+    color: #284331;
+    font: 700 clamp(26px, 3vw, 32px)/1.1 var(--fonte-editorial);
+}
+.valores-resultado-solo {
+    display: grid;
+    grid-template-columns: minmax(0, .75fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+}
+.valor-pontuacao-solo { border-right: 1px solid #b99b6a; }
+.fim-de-jogo-solo .valor-pontuacao-solo strong {
+    display: inline-block;
+    margin-top: 6px;
+    color: #284b36;
+    font: 700 clamp(68px, 7vw, 82px)/1 var(--fonte-editorial);
+}
+.valor-pontuacao-solo small { margin-left: 6px; color: #655c47; font-size: 14px; }
+.fim-de-jogo-solo .valor-nivel-solo strong {
+    display: block;
+    margin-top: 10px;
+    color: #284b36;
+    font: 700 clamp(20px, 2.3vw, 25px)/1.16 var(--fonte-editorial);
+    overflow-wrap: anywhere;
+}
+.fim-de-jogo-solo .botao-retorno-fim-jogo {
+    align-self: center;
+    width: min(100%, 360px);
+    margin: 0;
+    padding: 11px 18px;
+    color: #fff3d6;
+    border: 1px solid #1d392a;
+    border-radius: 11px;
+    background: #2c4d36;
+    box-shadow: 0 5px 10px rgba(45, 65, 42, .2);
+    font: 800 14px var(--fonte-interface);
+}
+.fim-de-jogo-solo .botao-retorno-fim-jogo:hover { background: #3e6447; }
+.fim-de-jogo-solo .botao-retorno-fim-jogo:focus-visible { outline: 3px solid #c2873c; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+    .ficha-resultado-solo { padding: 30px 22px 24px; gap: 18px; }
+    .valores-resultado-solo { grid-template-columns: 1fr; gap: 18px; }
+    .valor-pontuacao-solo { border-right: 0; border-bottom: 1px solid #b99b6a; padding-bottom: 14px; }
+    .fim-de-jogo-solo .valor-pontuacao-solo strong { font-size: 66px; }
+    .fim-de-jogo-solo .valor-nivel-solo strong { margin-top: 8px; }
+}
+
+/* O tabuleiro marca o campo; o aviso central mostra o prazo do evento. */
+.campo-slot-conteudo, .campo-incendio { min-width: 0; }
+.campo-slot-conteudo { position: relative; }
+.campo-incendio { position: relative; border-radius: 14px; }
+.campo-em-chamas { background: rgba(85, 37, 28, .24); }
+.moldura-incandescente, .labaredas-do-campo {
+    position: absolute;
+    z-index: 5;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+}
+.moldura-incandescente { inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); }
+.labaredas-do-campo { bottom: 3px; left: 11%; width: 78%; height: auto; }
+.campo-em-alerta { outline: 2px dashed #e8aa62; outline-offset: 2px; }
+.selo-campo-incendio {
+    position: absolute;
+    z-index: 6;
+    top: -12px;
+    left: 50%;
+    display: flex;
+    width: max-content;
+    max-width: calc(100% + 8px);
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 1px solid;
+    border-radius: 999px;
+    box-shadow: 0 3px 8px #28160e80;
+    font: 800 clamp(10px, 1vw, 13px)/1.1 var(--fonte-interface);
+    text-align: center;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+.selo-campo-incendio img { width: 16px; height: 16px; flex: none; }
+.selo-incendio-ativo { color: #fff0d1; background: #843324; border-color: #ee9460; }
+.selo-incendio-alerta { color: #53341c; background: #f5cb84; border-color: #ffe2ac; }
+
+.aviso-turno-missao {
+    position: fixed;
+    z-index: 70;
+    top: 50%;
+    left: 50%;
+    isolation: isolate;
+    width: min(490px, calc(100% - 28px));
+    overflow: hidden;
+    border: 1px solid #d38e55;
+    border-radius: 16px;
+    background: #442720;
+    color: #fff5df;
+    box-shadow: 0 0 0 4px #231a17ac, 0 14px 40px #1e1415a8;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: entrada-aviso-turno-missao .18s ease-out;
+}
+.aviso-turno-cacada { border-color: #c4a66a; background: #263d2f; }
+.aviso-turno-bloco-solo { border-color: #d3ae6a; background: #2a3b31; }
+.arte-aviso-turno-missao,
+.arte-aviso-turno-missao::after,
+.arte-aviso-turno-missao img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arte-aviso-turno-missao { z-index: -1; }
+.arte-aviso-turno-missao img { object-fit: cover; object-position: 50% 56%; }
+.arte-aviso-turno-missao::after { content: ''; background: linear-gradient(105deg, #321b16f2, #4a2419e5 59%, #311c1aba); }
+.aviso-turno-cacada .arte-aviso-turno-missao::after { background: linear-gradient(105deg, #192e24f4, #203e2ce5 59%, #172b22bd); }
+.aviso-turno-bloco-solo .arte-aviso-turno-missao::after { background: linear-gradient(105deg, #1f2e27f5, #2a3b31e2 59%, #283227b8); }
+.conteudo-aviso-turno-missao { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: clamp(14px, 3.5vw, 23px); }
+.icone-aviso-turno-missao { width: clamp(32px, 9vw, 52px); height: auto; }
+.rotulo-aviso-turno-missao { color: #f9c980; font: 800 .67rem var(--fonte-interface); letter-spacing: .13em; text-transform: uppercase; }
+.prazo-aviso-turno-missao { margin: 4px 0 6px; font: 700 clamp(1.14rem, 4.5vw, 1.65rem)/1.13 var(--fonte-editorial); }
+.prazo-aviso-turno-missao strong { color: #ffd087; white-space: nowrap; }
+.orientacao-aviso-turno-missao { margin: 0; color: #fff1d9; font: 500 .83rem/1.35 var(--fonte-interface); }
+@keyframes entrada-aviso-turno-missao { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .aviso-turno-missao { animation: none; } }
+
+.botao-conter-incendio { background: #963e28; color: #fff4df; border: 1px solid #c66a3c; }
+.botao-conter-incendio:disabled { opacity: .55; }
+.botao-armazenar-energia { display: inline-flex; align-items: center; gap: 9px; background: linear-gradient(135deg, #f2c968, #dba83d); color: #3b321e; border: 1px solid #b88727; box-shadow: 0 3px 10px #74551f38; }
+.botao-armazenar-energia:hover:not(:disabled) { background: linear-gradient(135deg, #ffdb7b, #e9b94e); }
+.botao-armazenar-energia:disabled { opacity: .58; }
+.botao-armazenar-energia svg { width: 21px; height: 21px; flex: 0 0 auto; fill: #805a16; stroke: #805a16; stroke-width: 1.2; stroke-linejoin: round; }
+.botao-armazenar-energia span { display: grid; gap: 2px; text-align: left; font-weight: 750; }
+.botao-armazenar-energia small { color: #69501e; font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Tabuleiro aberto: as cartas mantêm o papel opaco e os campos deixam a paisagem aparecer. */
+.caderno-jogo {
+    background: transparent;
+}
+
+.tabuleiro-ecossistema {
+    padding: 14px 8px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.zonas-ecossistema {
+    grid-template-columns: minmax(210px, 1fr) minmax(440px, 2fr);
+    gap: clamp(12px, 2vw, 26px);
+}
+
+.zona-cartas,
+.zona-vegetacao,
+.zona-animais {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.rotulo-zona {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    gap: 10px;
+    width: max-content;
+    max-width: 100%;
+    min-height: 34px;
+    margin: 0 0 9px;
+    padding: 5px 10px;
+    border: 1px solid #c9d5b8;
+    border-radius: 10px;
+    background: #edf1e3;
+    color: #304936;
+    font-family: var(--fonte-editorial);
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(24, 39, 28, 0.12), inset 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.zona-vegetacao .rotulo-zona {
+    width: calc(50% - clamp(3.5px, 0.4vw, 6px));
+}
+
+.zona-animais .rotulo-zona {
+    width: calc(25% - clamp(5.25px, 0.6vw, 9px));
+}
+
+.simbolo-titulo-zona {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    object-fit: contain;
+}
+
+.rotulo-animais {
+    border-color: #dfc6aa;
+    background: #f3e8d8;
+    color: #684831;
+}
+
+.rotulo-zona small {
+    margin-left: 0;
+    padding: 3px 8px;
+    border: 1px solid #c8d2b6;
+    border-radius: 999px;
+    background: #dce6ce;
+    color: #304936;
+    font: 700 10px var(--fonte-interface);
+}
+
+.rotulo-animais small {
+    border-color: #dfc6aa;
+    background: #ead7bd;
+    color: #684831;
+}
+
+.zona-cartas .fileira-campo {
+    gap: clamp(7px, 0.8vw, 12px);
+}
+
+.aviso-energia-slot {
+    position: absolute;
+    z-index: 220;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: max-content;
+    max-width: min(230px, calc(100vw - 28px));
+    transform: translate(-50%, -50%);
+    padding: 8px 11px;
+    border: 1px solid #f0b29a;
+    border-radius: 10px;
+    background: #9f382c;
+    box-shadow: 0 5px 15px #29120d70;
+    color: #fff7e9;
+    font: 750 12px/1.3 var(--fonte-interface);
+    text-align: center;
+    pointer-events: none;
+}
+
+.mesa-jogo .navegacao-mao .carta-mao-com-acoes:has(.carta-selecionada) {
+    position: relative;
+    z-index: 180;
+}
+
+/* A carta sob o cursor deve superar também o contexto criado por uma carta selecionada ao lado. */
+.mesa-jogo .campo-slot-conteudo:has(.carta-com-detalhes:hover),
+.mesa-jogo .carta-mao-com-acoes:has(.carta-com-detalhes:hover) {
+    position: relative;
+    z-index: 260;
+}
+
+.mesa-jogo .carta-com-detalhes:hover .detalhes-carta {
+    z-index: 280;
+}
+
+/* Em telas grandes, o tabuleiro e a mão compartilham a altura visível. */
+@media (min-width: 1051px) and (min-height: 720px) {
+    .mesa-jogo:has(.area-mao) {
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        min-height: 100dvh;
+        margin: 0;
+        overflow: visible;
+        padding: 10px;
+    }
+
+    .mesa-jogo:has(.area-mao) > .caderno-jogo {
+        box-sizing: border-box;
+        width: min(100%, 1580px);
+        height: auto;
+        min-height: calc(100dvh - 20px);
+        padding-bottom: 8px;
+        overflow: visible;
+    }
+
+    .mesa-jogo:has(.area-mao) .area-principal {
+        display: flex;
+        min-height: 0;
+        flex: 0 0 auto;
+        margin-top: 8px;
+    }
+
+    .mesa-jogo:has(.area-mao) .zonas-ecossistema {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 10px;
+    }
+
+    .mesa-jogo:has(.area-mao) .zona-cartas .fileira-campo {
+        gap: 8px;
+    }
+
+    .mesa-jogo:has(.area-mao) .tabuleiro-ecossistema {
+        height: auto;
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    .mesa-jogo:has(.area-mao) .zonas-ecossistema {
+        height: auto;
+        min-height: 0;
+    }
+
+    .mesa-jogo:has(.area-mao) .zona-cartas .campo-slot-conteudo {
+        width: 98%;
+        justify-self: center;
+    }
+
+    .mesa-jogo:has(.area-mao) .area-mao {
+        flex: 0 0 auto;
+        margin-top: 8px;
+        padding: 8px 10px 9px;
+    }
+
+    .mesa-jogo:has(.area-mao) .navegacao-mao .carta-mao-com-acoes {
+        width: min(100%, clamp(190px, 12vw, 230px));
+    }
+
+    .mesa-jogo:has(.area-mao) .navegacao-mao .fileira-mao {
+        max-width: 1480px;
+        gap: 10px;
+        padding: 7px 4px 13px;
+    }
+}
+
+.zona-vegetacao .espaco-vazio,
+.zona-vegetacao .espaco-vazio-acao {
+    color: #f4f0d9;
+    border: 1px solid rgba(190, 220, 160, 0.88);
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    text-shadow: 0 1px 5px rgba(20, 32, 22, 0.95);
+}
+
+.zona-animais .espaco-vazio,
+.zona-animais .espaco-vazio-acao {
+    color: #fff0dc;
+    border: 1px solid rgba(233, 193, 151, 0.9);
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    text-shadow: 0 1px 5px rgba(34, 25, 20, 0.95);
+}
+
+.zona-cartas .espaco-vazio small {
+    color: inherit;
+}
+
+.espaco-vazio .simbolo-vazio-campo {
+    display: block;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px rgba(24, 31, 22, 0.55));
+    pointer-events: none;
+}
+
+.espaco-vazio-acao .simbolo-vazio-campo {
+    width: 36px;
+    height: 36px;
+}
+
+.zona-cartas .espaco-vazio-acao:not(:disabled):hover,
+.zona-cartas .espaco-vazio-acao:not(:disabled):focus-visible {
+    background: rgba(255, 248, 224, 0.24);
+    box-shadow: 0 0 0 3px rgba(245, 210, 133, 0.52), 0 9px 22px rgba(16, 30, 19, 0.28);
+}
+
+.zona-cartas .espaco-vazio.slot-clima-afetado,
+.zona-cartas .espaco-vazio-acao.slot-clima-afetado {
+    border: 3px solid #efa92f;
+    background: rgba(240, 165, 45, 0.36);
+    box-shadow: 0 0 0 2px rgba(255, 225, 145, 0.8), 0 0 24px rgba(221, 128, 26, 0.72);
+    color: #fff9e7;
+}
+
+.zona-cartas .espaco-vazio.slot-clima-afetado span,
+.zona-cartas .espaco-vazio.slot-clima-afetado small {
+    text-shadow: 0 1px 3px #57320c, 0 0 8px rgba(55, 35, 12, 0.9);
+}
+
+.zona-cartas .carta-visual {
+    box-shadow: 0 9px 22px rgba(18, 31, 21, 0.4), 0 2px 5px rgba(18, 31, 21, 0.24);
+}
+
+@media (max-width: 900px) {
+    .tabuleiro-ecossistema { padding: 10px 4px; }
+    .zonas-ecossistema { gap: 12px; }
+}
+
+@media (max-width: 560px) {
+    .rotulo-zona { min-height: 30px; margin-bottom: 6px; font-size: 14px; }
+    .zona-animais .rotulo-zona { width: calc(50% - clamp(3.5px, 0.4vw, 6px)); }
+    .zonas-ecossistema { gap: 10px; }
+}
+
+/* Ações contextuais podem ocupar outra linha sem comprimir o título ou os indicadores. */
+.cabecalho-mao {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+}
+.cabecalho-mao > div:first-child { width: auto; min-width: max-content; }
+.cabecalho-mao .acoes-cabecalho-mao {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.cabecalho-mao .acoes-cabecalho-mao > * { flex-shrink: 0; }
+.acoes-cabecalho-mao .botao-conter-incendio {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+@media (max-width: 1200px) {
+    .cabecalho-mao { grid-template-columns: minmax(0, 1fr); }
+    .cabecalho-mao > div:first-child { border-right: 0; padding-right: 0; }
+    .cabecalho-mao .acoes-cabecalho-mao { justify-content: flex-start; }
+}
+
+/* Faixa da mão: título e indicadores ficam à esquerda; as ações, à direita, na mesma linha. */
+.area-mao { container: mesa-mao / inline-size; }
+.cabecalho-mao {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 15px;
+    background: linear-gradient(110deg, #fff8e7, #f3edda);
+}
+.cabecalho-mao > div.titulo-mao:first-child {
+    width: auto;
+    min-width: 0;
+    flex: 0 0 auto;
+    padding: 0 16px 0 2px;
+    border: 0;
+    border-right: 1px solid #c7b99a;
+}
+.titulo-mao h2 { margin: 0; font: 700 clamp(1.35rem, 1.7vw, 1.85rem)/1.1 var(--fonte-editorial); color: #304936; }
+.titulo-mao h2 span { color: #71806a; font: 600 .65em var(--fonte-interface); }
+.cabecalho-mao .acoes-cabecalho-mao {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    width: auto;
+    min-width: 0;
+}
+.cabecalho-mao .indicadores-mao {
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 9px;
+    min-width: 0;
+}
+.cabecalho-mao .botoes-mao {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+    margin-left: auto;
+}
+.cabecalho-mao .resumo-partida-mao { padding: 0; border: 0; }
+.cabecalho-mao .resumo-turno-mao {
+    min-height: 44px;
+    padding: 5px 11px;
+    gap: 10px;
+    border-radius: 10px;
+}
+.cabecalho-mao .evento-climatico.clima-na-mao { flex: 0 0 150px; width: 150px; min-width: 0; }
+.cabecalho-mao .clima-na-mao > summary { min-height: 44px; border-radius: 10px; padding: 5px 9px; }
+.cabecalho-mao .resumo-energia-mao {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 78px;
+    min-height: 44px;
+    padding: 4px 7px;
+    gap: 4px;
+    border: 1px solid #c4cfb5;
+    border-radius: 10px;
+    background: #e7edda;
+    box-shadow: none;
+}
+.cabecalho-mao .valores-energia-mao b { font-size: 16px; }
+.cabecalho-mao .bonus-energia-turno { font-size: 9px; white-space: nowrap; }
+.cabecalho-mao .resumo-pontuacao-mao {
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 7px;
+    gap: 6px;
+    border: 0;
+    color: #53634f;
+}
+.cabecalho-mao .objetivos-flutuantes-historia { min-width: 0; border-radius: 10px; box-shadow: none; }
+.cabecalho-mao .objetivos-flutuantes-historia > button { min-height: 42px; padding: 6px 10px; gap: 8px; font-size: 13px; }
+.cabecalho-mao .botoes-mao .botao {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: 46px;
+    min-height: 46px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+.cabecalho-mao .botoes-mao .botao-comprar { gap: 6px; }
+.cabecalho-mao .icone-comprar-carta { width: 28px; height: 28px; }
+.cabecalho-mao .icone-comprar-carta svg { width: 19px; height: 19px; }
+.cabecalho-mao .texto-comprar-carta b,
+.cabecalho-mao .texto-troca-manual b { font-size: 12px; }
+.cabecalho-mao .texto-comprar-carta small,
+.cabecalho-mao .texto-troca-manual small { font-size: 9px; }
+.cabecalho-mao .botoes-mao .botao-passar { gap: 6px; padding-inline: 12px; border: 2px solid #c69a48; }
+.cabecalho-mao .botao-passar .icone-passar-turno { width: 27px; height: 27px; flex: 0 0 27px; font-size: 16px; }
+.cabecalho-mao .botao-passar > span:last-child { max-width: none; font-size: 10px; }
+.cabecalho-mao .botoes-mao .botao-conter-incendio { font-size: 11px; padding-inline: 9px; }
+
+@container mesa-mao (max-width: 1420px) {
+    .cabecalho-mao { gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+    .cabecalho-mao .acoes-cabecalho-mao { gap: 8px; }
+    .cabecalho-mao .indicadores-mao { gap: 6px; }
+    .cabecalho-mao .botoes-mao { gap: 6px; }
+    .cabecalho-mao .clima-na-mao .evento-climatico-detalhes {
+        position: fixed;
+        top: auto;
+        bottom: 12px;
+        left: 5vw;
+        right: auto;
+        width: 90vw;
+        transform: none;
+        z-index: 1000;
+    }
+}
+@container mesa-mao (max-width: 1000px) {
+    .cabecalho-mao > div.titulo-mao:first-child { padding-right: 8px; }
+    .cabecalho-mao .acoes-cabecalho-mao { flex: 0 0 auto; }
+    .cabecalho-mao .botoes-mao { margin-left: 8px; }
+}
+@container mesa-mao (max-width: 420px) {
+    .cabecalho-mao { padding: 9px; gap: 8px; }
+    .cabecalho-mao .botoes-mao { gap: 6px; }
+    .cabecalho-mao .botoes-mao .botao-passar { flex: 0 0 auto; }
+    .cabecalho-mao .clima-na-mao .evento-climatico-detalhes {
+        position: fixed;
+        top: auto;
+        bottom: 12px;
+        left: 5vw;
+        right: auto;
+        width: 90vw;
+        transform: none;
+        z-index: 1000;
+    }
+}
+
+.cabecalho-mao .botao-passar.botao-encerrar-em-destaque:not(:disabled) {
+    box-shadow: 0 0 0 2px #f5cf7a, 0 0 12px #ffc25d88;
+    animation: brilho-encerrar-turno 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes brilho-encerrar-turno {
+    to { box-shadow: 0 0 0 3px #ffe3a1, 0 0 24px #ffbf58d9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cabecalho-mao .botao-passar.botao-encerrar-em-destaque:not(:disabled) {
+        animation: none;
+    }
+}
+
+.cabecalho-mao .resumo-turno-mao .indicador-turno-com-progresso {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 5px;
+    row-gap: 2px;
+    align-items: baseline;
+}
+
+.barra-progresso-turno-mao {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #cbd5c0;
+    color: #3e6c47;
+    appearance: none;
+}
+
+.barra-progresso-turno-mao::-webkit-progress-bar { background: #cbd5c0; }
+.barra-progresso-turno-mao::-webkit-progress-value { background: #3e6c47; border-radius: 8px; }
+.barra-progresso-turno-mao::-moz-progress-bar { background: #3e6c47; border-radius: 8px; }
+
+.cabecalho-mao .resumo-energia-mao {
+    border-color: #c99b45;
+    background: #f4d792;
+}
+
+.cabecalho-mao .resumo-energia-mao .icone-energia-mao {
+    width: 17px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.cabecalho-mao .resumo-energia-mao .valores-energia-mao > small,
+.cabecalho-mao .resumo-energia-mao .valores-energia-mao b,
+.cabecalho-mao .resumo-energia-mao .valores-energia-mao i { color: #543916; }
+
+.faixas-bonus-carta {
+    position: absolute;
+    z-index: 90;
+    left: 5%;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.faixa-bonus-carta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 6px;
+    border: 1px solid #d4ad65;
+    border-radius: 8px;
+    color: #fff6de;
+    background: #284634;
+    box-shadow: 0 2px 7px #0c1513a0;
+    text-align: center;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+.faixa-bonus-carta strong { display: block; font-size: .78rem; }
+.faixa-bonus-carta small { display: block; font-size: .66rem; margin-top: 2px; }
+.faixa-bonus-energia { color: #422c0d; background: #f5d16f; border-color: #9d6a27; }
+.faixa-bonus-energia img { width: 14px; height: 16px; flex: 0 0 auto; }
+.faixa-bonus-colocacao { background: #3d4d66; }
+
+.dialogo-alerta-efeito-campo.registro-carta-gratis {
+    width: min(560px, calc(100vw - 32px));
+    text-align: left;
+}
+
+.registro-carta-gratis .corpo-registro-carta {
+    display: grid;
+    grid-template-columns: minmax(88px, 145px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(10px, 3vw, 24px);
+    margin: 16px 0;
+}
+
+.registro-carta-gratis .carta-recebida-alerta { width: 100%; margin: 0; }
+.registro-carta-gratis h2 { margin: 0 0 8px; }
+.registro-carta-gratis p { margin: 0; }
+.registro-carta-gratis .botao-continuar-alerta-efeito { display: block; margin-left: auto; }
+
+.aviso-colocacao-bonus-dialogo { border-color: #c69237; }
+.aviso-colocacao-bonus-dialogo h2 { margin-right: 34px; }
+.aviso-colocacao-bonus-dialogo p { margin: 10px 0; color: #52604b; line-height: 1.55; }
+.aviso-colocacao-bonus-dialogo p strong { color: #734817; }
+.aviso-colocacao-bonus-dialogo .botao-continuar-alerta-efeito { display: block; margin: 18px 0 0 auto; }
+
+.dialogo-alerta-efeito-campo.dialogo-objetivos-historia {
+    box-sizing: border-box;
+    width: min(530px, calc(100vw - 28px));
+    max-height: min(82dvh, 640px);
+    margin: auto;
+    text-align: left;
+}
+.dialogo-objetivos-historia::backdrop {
+    background: #111c15a6;
+    backdrop-filter: blur(3px);
+}
+.dialogo-objetivos-historia h2 { margin: 7px 36px 3px 0; }
+.turno-objetivos-historia { margin: 0; color: #576551; font-size: .88rem; }
+.dialogo-objetivos-historia .lista-objetivos-historia { gap: 9px; margin: 17px 0; }
+.dialogo-objetivos-historia .item-objetivo-historia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px 10px;
+    padding: 10px 12px;
+    border: 1px solid #dacba8;
+    border-radius: 8px;
+    background: #fbf7e9;
+    font-size: .9rem;
+}
+.dialogo-objetivos-historia .item-objetivo-historia strong { color: #294b36; }
+.status-objetivo-historia {
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: #63451e;
+    background: #f5e8ca;
+    white-space: nowrap;
+}
+.status-objetivo-historia.objetivo-concluido { color: #234c32; background: #dcebd7; }
+.barra-objetivo-historia {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    appearance: none;
+    background: #cbd5c0;
+    color: #3e6c47;
+}
+.barra-objetivo-historia::-webkit-progress-bar { background: #cbd5c0; }
+.barra-objetivo-historia::-webkit-progress-value { background: #3e6c47; border-radius: 8px; }
+.barra-objetivo-historia::-moz-progress-bar { background: #3e6c47; border-radius: 8px; }
+.dialogo-objetivos-historia .nota-objetivos-historia { padding: 4px 2px; color: #576551; font-size: .84rem; }
+.dialogo-objetivos-historia .botao-continuar-alerta-efeito { display: block; margin-left: auto; }
+
+.evento-climatico.clima-na-mao > .clima-na-mao-trigger {
+    position:relative; display:flex; width:100%; min-height:54px; align-items:center; justify-content:space-between; gap:8px;
+    overflow:hidden; padding:7px 10px; color:#fff9e8; border:1px solid #d8bd84; border-radius:12px;
+    background:#314838; box-shadow:0 3px 9px rgba(32,42,35,.18); text-align:left; cursor:pointer;
+}
+.clima-na-mao-trigger::before { position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgba(19,32,30,.82),rgba(21,32,31,.45)); content:''; pointer-events:none; }
+.evento-climatico-agua .clima-na-mao-trigger { border-color:rgba(187,225,241,.7); }
+.evento-climatico-neutro .clima-na-mao-trigger { border-color:rgba(199,220,193,.55); }
+.clima-na-mao-trigger > * { margin:0; }
+.clima-na-mao-trigger .clima-na-mao-seta { font-size:17px; }
+.dialogo-clima-partida { width:min(790px, calc(100vw - 32px)); padding:25px clamp(18px, 3vw, 30px) 28px; text-align:left; }
+.dialogo-clima-partida .sobretitulo-alerta-efeito-campo { display:block; margin:0 42px 13px 0; }
+.cartaz-climatico { display:grid; grid-template-columns:minmax(210px, .82fr) minmax(0, 1.18fr); min-height:280px; overflow:hidden; border:1px solid #b89152; border-radius:15px; background:#fff9e9; box-shadow:0 9px 24px rgba(69,48,24,.14); }
+.cartaz-climatico-arte { position:relative; min-height:280px; margin:0; overflow:hidden; background:#87724b; }
+.cartaz-climatico-arte::after { position:absolute; inset:35% 0 0; background:linear-gradient(0deg,rgba(26,39,28,.8),transparent); content:''; }
+.cartaz-climatico-arte img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+.cartaz-climatico-arte figcaption { position:absolute; z-index:1; right:18px; bottom:19px; left:18px; color:#fff3d4; font-family:var(--fonte-editorial); font-size:clamp(1.5rem, 4vw, 2.2rem); font-weight:800; line-height:1.04; text-shadow:0 2px 8px rgba(15,24,18,.65); }
+.cartaz-climatico-regra { align-self:center; padding:clamp(19px, 3vw, 32px); }
+.cartaz-climatico-selo { display:inline-block; padding:5px 10px; color:#fff7e4; border-radius:999px; background:#31583d; font-size:.7rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+.dialogo-clima-partida .cartaz-climatico-regra h2 { margin:13px 0 10px; text-align:left; }
+.cartaz-climatico-regra p { margin:0; color:#3d4938; font-size:clamp(.95rem, 1.7vw, 1.08rem); line-height:1.58; }
+@media (max-width:560px) {
+    .cartaz-climatico { grid-template-columns:1fr; }
+    .cartaz-climatico-arte { min-height:190px; }
+    .cartaz-climatico-regra { padding:18px; }
+}
+
+/* Identidade de carta aprovada na Loja e no Baralho: arte em sangria e selo integrado. */
+.carta-visual { display:flex; flex-direction:column; justify-content:flex-end; gap:0; padding:0; overflow:hidden; isolation:isolate; background-color:#f4f0dc; background-image:none; }
+.carta-visual.carta-predadora { background:#dfa39c !important; }
+.carta-visual.carta-rara-conservacao { background:#c7a5da !important; }
+.carta-visual::after { position:absolute; z-index:1; inset:0; border-radius:inherit; background:linear-gradient(to bottom, transparent 47%, color-mix(in srgb, #f4f0dc 18%, transparent) 60%, color-mix(in srgb, #f4f0dc 88%, transparent) 78%, #f4f0dc 92%); content:''; pointer-events:none; }
+.carta-visual.carta-predadora::after { background:linear-gradient(to bottom, transparent 47%, #dfa39c2e 60%, #dfa39ce0 78%, #dfa39c 92%); }
+.carta-visual.carta-rara-conservacao::after { background:linear-gradient(to bottom, transparent 47%, #c7a5da2e 60%, #c7a5dae0 78%, #c7a5da 92%); }
+.carta-visual .moldura-botanica { display:none; }
+.carta-visual .carta-ilustracao { position:absolute; z-index:0; inset:0 0 8%; display:block; width:auto; height:auto; min-height:0; margin:0; overflow:hidden; border:0; border-radius:inherit; background:transparent; }
+.carta-visual .carta-ilustracao img { object-position:center 35%; }
+.carta-visual .carta-selo-superior { position:absolute; z-index:2; right:clamp(7px, .8vw, 12px); bottom:calc(13% + 3px); left:clamp(7px, .8vw, 12px); display:grid; justify-items:center; gap:2px; min-width:0; padding:clamp(5px, .55vw, 8px); overflow:hidden; color:#fff8e8; border:1px solid color-mix(in srgb, var(--acento-carta, #315e43) 54%, #fff7e5); border-radius:10px; background:color-mix(in srgb, var(--acento-carta, #315e43) 54%, transparent); box-shadow:0 1px 4px #2e211b2b, inset 0 0 0 1px #fff8e54a; text-align:center; pointer-events:none; }
+.carta-visual.habitat-agua { --acento-carta:#2b6f8a; }
+.carta-visual.habitat-arbustos { --acento-carta:#687a3a; }
+.carta-visual.habitat-arvores { --acento-carta:#315e43; }
+.carta-visual.habitat-campo-aberto { --acento-carta:#a75e2c; }
+.carta-visual.habitat-palmeiras { --acento-carta:#367a68; }
+.carta-visual.habitat-plantas-baixas { --acento-carta:#80635c; }
+.carta-visual.habitat-rocha { --acento-carta:#626b72; }
+.carta-visual.carta-predadora { --acento-carta:#7f322c; }
+.carta-visual.carta-rara-conservacao { --acento-carta:#54266f; }
+.carta-visual .carta-titulo { display:block; width:100%; min-height:0; padding:0; overflow:hidden; color:inherit; font-size:clamp(11px, .9vw, 16px); line-height:1.12; text-overflow:ellipsis; white-space:nowrap; }
+.carta-visual .carta-selo-superior .selo-habitat { justify-self:center; padding:0; color:inherit; border:0; background:transparent !important; font-size:clamp(7px, .58vw, 10px); }
+.carta-visual .carta-rodape { position:relative; z-index:2; display:flex; min-height:13%; align-items:flex-end; justify-content:space-between; gap:4px; padding:5px clamp(7px, .75vw, 11px) clamp(6px, .6vw, 9px); color:#394a36; font-size:clamp(9px, .76vw, 12px); }
+.carta-visual.carta-predadora .carta-rodape { color:#7f322c; }
+.carta-visual.carta-rara-conservacao .carta-rodape { color:#54266f; }
+.carta-visual .carta-rodape > span { min-width:0; }
+.carta-visual .carta-marcadores { position:absolute; z-index:4; top:6px; right:6px; left:6px; display:flex; min-height:0; max-height:25%; justify-content:center; align-content:flex-start; pointer-events:none; }
+.carta-visual .carta-marcadores-vazio { display:none; }
+.carta-visual .carta-marcadores .marcador-ativo { box-shadow:0 1px 4px #1a211a36; }
+.carta-visual .etiqueta-copias { top:6px; right:6px; z-index:5; }
+.carta-visual .indicador-clima-favoravel { color:#fff1a9; text-shadow:0 1px 3px #20190f; }
+.carta-visual .carta-selo-superior .selo-habitat > span { color:#f1d99a; }
+.carta-visual:hover, .carta-visual:focus-visible { overflow:hidden; }
+.carta-recebida-alerta .carta-selo-superior { bottom:calc(15% + 2px); padding:4px; }
+.carta-recebida-alerta .carta-titulo { font-size:11px; }
+
+/* Versão unificada: nome compacto e habitat/energia/pontos em uma coluna circular. */
+.carta-visual { container-type:inline-size; border-color:var(--borda-habitat-carta,#6d8052); background-color:var(--fundo-habitat-carta,#f3efdf); color:var(--texto-habitat-carta,#344c35); }
+.carta-visual:not(.carta-predadora):not(.carta-rara-conservacao)::after {
+    background:linear-gradient(to bottom, transparent 48%, color-mix(in srgb,var(--fundo-habitat-carta) 18%,transparent) 61%, color-mix(in srgb,var(--fundo-habitat-carta) 88%,transparent) 79%, var(--fundo-habitat-carta) 94%);
+}
+.carta-visual .carta-rodape-nome { right:clamp(8px,2.5cqw,16px); bottom:clamp(6px,1.8cqw,10px); left:clamp(8px,2.5cqw,16px); }
+.carta-visual .nome-destaque-carta { font-size:clamp(14px,7cqw,28px); }
+.carta-visual .indicadores-carta-horizontal { right:clamp(8px,2.5cqw,16px); bottom:clamp(28px,12cqw,40px); left:clamp(8px,2.5cqw,16px); }
+.carta-visual.carta-predadora .carta-rodape-nome .nome-destaque-carta { color:#681f26; }
+.carta-visual.carta-rara-conservacao .carta-rodape-nome .nome-destaque-carta { color:#512b69; }
+.carta-na-mao .carta-visual .indicadores-carta-horizontal { bottom:clamp(28px,12cqw,40px); gap:3px; }
+.carta-na-mao .carta-visual .indicador-custo-carta { width:auto; }
+.carta-no-campo .carta-visual .indicador-custo-carta b { font-size:clamp(14px,4.8cqw,18px); }
+
+.registro-carta-gratis .arte-carta-recebida { display:block; width:100%; height:auto; aspect-ratio:2/3; object-fit:cover; border-radius:12px; }
+
+.slot-carta-com-bonus {
+    position: relative;
+    --espera-encaixe: 0ms;
+}
+
+.slot-apos-voo { --espera-encaixe: 420ms; }
+
+/* A carta selecionada fica à frente das vizinhas e oscila suavemente no campo. */
+.campo-slot-conteudo:has(> .slot-carta-selecionada),
+.slot-carta-selecionada {
+    position: relative;
+    z-index: 24;
+}
+
+.slot-carta-selecionada > .carta-com-detalhes {
+    z-index: 25;
+    transform-origin: center bottom;
+    animation: carta-campo-selecionada 1.05s ease-in-out infinite alternate;
+}
+
+@keyframes carta-campo-selecionada {
+    from { transform: translate3d(0, -4px, 0) scale(1.01) rotateX(1deg); }
+    to { transform: translate3d(0, -10px, 0) scale(1.035) rotateX(-1deg); }
+}
+
+.slot-encaixando > .carta-com-detalhes {
+    animation: encaixe-no-ecossistema 420ms cubic-bezier(.2,.75,.3,1) var(--espera-encaixe) backwards;
+}
+
+.slot-encaixando.slot-apos-voo > .carta-com-detalhes {
+    animation: encaixe-no-ecossistema 420ms cubic-bezier(.2,.75,.3,1) var(--espera-encaixe) backwards,
+        aguardar-voo 420ms step-end;
+}
+
+.reacao-colocacao,
+.pulso-combo-colocacao {
+    position: absolute;
+    inset: auto 8% -14px;
+    height: 26px;
+    z-index: 6;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.pulso-combo-colocacao {
+    display: none;
+}
+.reacao-colocacao:is(.habitat-arvores, .habitat-arbustos) i {
+    top: -12%;
+    bottom: auto;
+    border-radius: 85% 0 85% 0;
+    background: linear-gradient(152deg, #629538 43%, #f2f8be 46% 53%, var(--cor-reacao) 56%);
+    animation-name: folhas-do-habitat;
+}
+.reacao-colocacao.habitat-campo-aberto i {
+    width: clamp(20px, 2.7vw, 43px);
+    height: clamp(27px, 3.8vw, 56px);
+    border-radius: 0;
+    background: linear-gradient(to top, #40532d, #9caf58 48%, #f0d78b);
+    clip-path: polygon(41% 100%, 30% 60%, 1% 33%, 32% 42%, 46% 74%, 38% 20%, 47% 0%, 55% 64%, 68% 32%, 87% 17%, 74% 44%, 63% 77%, 80% 60%, 100% 53%, 82% 75%, 67% 100%);
+    transform-origin: center bottom;
+    animation-name: balanco-do-capim;
+}
+
+.reacao-colocacao.habitat-rocha i {
+    --contorno-particula: #453325;
+    width: clamp(10px, 1.2vw, 19px);
+    height: clamp(8px, .9vw, 15px);
+    border-radius: 34% 53% 28% 45%;
+    background: linear-gradient(150deg, #edcb9a 10%, #a17a52 44%, #574332 78%);
+    animation-name: pedrinhas-do-habitat;
+}
+.reacao-colocacao.habitat-rocha i:nth-child(even) {
+    width: clamp(7px, .85vw, 13px);
+    height: clamp(6px, .65vw, 10px);
+    border-radius: 52% 29% 42% 31%;
+    background: linear-gradient(145deg, #e1c6a2 16%, #88715b 54%, #554337 82%);
+}
+.reacao-colocacao.habitat-agua i {
+    bottom: 2px;
+    left: 50%;
+    width: 68%;
+    height: 10px;
+    border: 3px solid var(--cor-reacao);
+    background: transparent;
+    --contorno-particula: #256483;
+    animation-name: ondulacao-de-agua;
+}
+.reacao-colocacao.habitat-agua i:nth-child(2) { bottom: 2px; }
+
+.pulso-combo-colocacao {
+    height: 12px;
+    bottom: -9px;
+    animation: pulso-de-combo 2.2s ease-in-out calc(var(--espera-encaixe) + 800ms) both;
+}
+
+@keyframes aguardar-voo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes encaixe-no-ecossistema {
+    0% { transform: translateY(-5px) scale(1.035); }
+    65% { transform: translateY(1px) scale(.992); }
+    100% { transform: none; }
+}
+@keyframes pulso-de-combo {
+    0%, 52%, 100% { opacity: 0; transform: scaleX(.85); }
+    24%, 74% { opacity: .95; transform: scaleX(1); box-shadow: inset 0 0 0 2px #e1efa8, 0 0 14px #a8d67b; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slot-encaixando > .carta-com-detalhes,
+    .slot-encaixando.slot-apos-voo > .carta-com-detalhes,
+    .slot-carta-selecionada > .carta-com-detalhes { animation: none; transform: translateY(-5px); }
+    .reacao-colocacao, .pulso-combo-colocacao, .reacao-colocacao i { display: none; }
+}
+
+/* Seleção da mão: manter a carta no mesmo plano e tamanho das vizinhas. */
+.mesa-jogo .area-mao .navegacao-mao .carta-mao-com-acoes:has(.carta-selecionada):not(:hover) {
+    position: relative !important;
+    z-index: auto !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+}
+.mesa-jogo .area-mao .navegacao-mao .carta-mao-com-acoes:has(.carta-selecionada):hover,
+.mesa-jogo .area-mao .navegacao-mao .carta-mao-com-acoes:has(.carta-com-detalhes:hover) {
+    z-index: auto !important;
+    transform: none !important;
+}
+.mesa-jogo .area-mao .navegacao-mao .carta-com-detalhes:has(.carta-selecionada),
+.mesa-jogo .area-mao .navegacao-mao .carta-com-detalhes:hover,
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada,
+.mesa-jogo .area-mao .navegacao-mao .carta-visual:hover,
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada:hover,
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada:focus-visible {
+    transform: none !important;
+    filter: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    z-index: auto !important;
+}
+.mesa-jogo .area-mao .navegacao-mao .carta-visual.carta-selecionada {
+    border: 3px solid #d5a452 !important;
+}
+.mesa-jogo .area-mao .navegacao-mao .detalhes-carta {
+    z-index: 9999 !important;
+}

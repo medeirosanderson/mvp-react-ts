@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 162">
+  <defs>
+    <linearGradient id="folha" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#a8a773"/><stop offset=".56" stop-color="#667446"/><stop offset="1" stop-color="#424f2d"/>
+    </linearGradient>
+    <g id="flor" stroke="#9e5b29" stroke-width="1">
+      <path d="M0-3C-16-3-14-15-7-13-8-26 4-23 5-14 13-22 24-11 11-5 22 2 13 11 5 6-1 18-10 10-7 4-18 6-17-4 0-3Z" fill="#eab66b"/>
+      <path d="M-6-6q8 0 11 6m-3-9 3 9m7-4L5 0m-5 5 5-5" fill="none"/>
+      <circle cx="5" cy="0" r="3" fill="#ad6433"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#716343" stroke-width="2" stroke-linecap="round">
+    <path d="M132 153Q95 116 77 78 61 46 43 29m37 56q-1-33 21-56m-8 79q-24-15-54-12m27-38Q40 51 21 65"/>
+  </g>
+  <g fill="url(#folha)" stroke="#596138" stroke-width="1">
+    <path d="M82 89Q69 58 68 53 55 76 82 89Zm12 14q3-32 18-37 3 22-18 37ZM76 81Q52 61 42 74q13 15 34 7Zm31 40q-25-18-43-9 16 20 43 9Zm5 9q-4-26 15-37 2 19-15 37ZM62 56Q48 48 47 34q17 3 15 22Z"/>
+  </g>
+  <g fill="none" stroke="#d2c59c" opacity=".7"><path d="M64 77l-15-3m27 9-7-21m30 36 11-22m-10 43-26-6m42 11 8-23"/></g>
+  <use href="#flor" transform="translate(42 30) rotate(-27)"/>
+  <use href="#flor" transform="translate(101 28) scale(.8) rotate(28)"/>
+  <use href="#flor" transform="translate(20 67) scale(.62) rotate(-40)"/>
+  <use href="#flor" transform="translate(39 96) scale(.46) rotate(-15)"/>
+</svg>

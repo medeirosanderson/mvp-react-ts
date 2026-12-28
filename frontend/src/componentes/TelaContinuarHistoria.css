@@ -1,0 +1,123 @@
+.tela-historia.tela-lista-saves {
+    --largura-lista-campanhas: 1276px;
+    padding: clamp(26px, 5vh, 73px) clamp(16px, 4vw, 64px) 44px;
+    background: linear-gradient(180deg, #1c2b2166, #21312866 25%, #19281eed 100%),
+        #253728 url('/historia/serra-do-sapoti.webp') center / cover no-repeat fixed;
+}
+
+.tela-lista-saves .cabecalho-tela-historia,
+.tela-lista-saves .aviso-historia,
+.capas-campanhas,
+.espacos-livres-campanhas {
+    max-width: var(--largura-lista-campanhas);
+    margin-inline: auto;
+}
+
+.tela-lista-saves .cabecalho-tela-historia { margin-bottom: clamp(18px, 3vh, 29px); }
+.tela-lista-saves .cabecalho-tela-historia h1 {
+    margin: 3px 0 0;
+    color: #fff2d7;
+    font: 700 clamp(2rem, 5vw, 3.875rem)/1.05 var(--fonte-editorial);
+    text-shadow: 0 3px 12px #171c15;
+}
+.tela-lista-saves .sobretitulo-historia { color: #f4d29c; text-shadow: 0 2px 6px #171c15; }
+.tela-lista-saves .botao-voltar-historia img { width: 20px; height: 20px; }
+.aviso-carregar-campanhas { color: #fff4db; background: #243b2eed; }
+
+.capas-campanhas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+    margin-bottom: 22px;
+}
+.capa-campanha {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #cbb17d;
+    border-radius: 17px;
+    background: #f9efd8;
+    box-shadow: 0 14px 28px #111d1670;
+}
+.arte-capa-campanha {
+    display: block;
+    width: 100%;
+    height: clamp(132px, 22vh, 202px);
+    object-fit: cover;
+    object-position: 50% 48%;
+}
+.corpo-capa-campanha {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(16px, 2vw, 25px);
+}
+.titulo-capa-campanha {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 3px 8px;
+}
+.numero-slot-historia { color: #825b34; font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.titulo-capa-campanha h2,
+.espaco-livre-campanha h2 { margin: 0; color: #293e31; font: 700 clamp(1.3rem, 2.5vw, 1.95rem)/1.12 var(--fonte-editorial); overflow-wrap: anywhere; }
+.pontos-capa-campanha {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 5px 10px;
+    border: 1px solid #cdb47c;
+    border-radius: 7px;
+    color: #624525;
+    background: #eddfba;
+    font-size: .82rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.missao-capa-campanha { margin: 12px 0 0; font-weight: 600; }
+.data-capa-campanha { margin: 4px 0 0; color: #5e6455; font-size: .86rem; }
+.acoes-capa-campanha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 19px;
+}
+.acoes-capa-campanha .botao-principal-historia { min-width: min(100%, 150px); }
+.espacos-livres-campanhas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+}
+.espaco-livre-campanha {
+    display: flex;
+    min-height: 86px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 12px 16px;
+    border: 1px dashed #c3ac83;
+    border-radius: 12px;
+    background: #f6eedced;
+}
+.espaco-livre-campanha h2 { margin-top: 3px; font-size: 1.3rem; }
+.espaco-livre-campanha .botao-novo-save {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    color: #34513b;
+    background: #eef0e2;
+    font-size: .88rem;
+}
+.espaco-livre-campanha .botao-novo-save:hover { background: #e2e8d5; }
+.espaco-livre-campanha .botao-novo-save img { width: 21px; height: 21px; }
+
+@media (max-width: 720px) {
+    .capas-campanhas { grid-template-columns: minmax(0, 1fr); }
+    .espacos-livres-campanhas { grid-template-columns: minmax(0, 1fr); }
+    .tela-historia.tela-lista-saves { background-attachment: scroll; }
+}

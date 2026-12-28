@@ -1,0 +1,16 @@
+.alerta-emblema-raro-solo {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 4px 10px 14px;
+    color: #254229;
+    text-align: center;
+}
+.alerta-emblema-raro-solo .emblema-solo-arte { --emblema-base: 116px; }
+.alerta-emblema-raro-solo-chamada { margin: 0; color: #79512d; font-size: .78rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.alerta-emblema-raro-solo h3 { margin: 0; font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.15 Georgia, serif; }
+.alerta-emblema-raro-solo p { margin: 0; line-height: 1.5; }
+.alerta-emblema-raro-solo-destino { margin-top: 4px !important; padding: 10px 13px; border: 1px solid #b6c19b; border-radius: 10px; background: #e5ead6; }
+@media (max-width: 600px) { .alerta-emblema-raro-solo .emblema-solo-arte { --emblema-base: 92px; } }

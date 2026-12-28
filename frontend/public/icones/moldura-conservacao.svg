@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" fill="none">
+  <defs>
+    <g id="ramo" stroke="#54266F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 64C19 51 27 38 34 22 39 12 47 6 60 6"/>
+      <path d="M18 51C10 48 7 42 8 36c8 0 14 4 16 10M25 39c-1-8 2-14 7-17 6 6 7 12 4 18M33 25c2-8 7-12 13-13 3 7 1 13-4 17M45 14c5-6 11-8 17-6 0 7-4 12-10 14"/>
+    </g>
+  </defs>
+  <use href="#ramo" x="8" y="8"/>
+  <use href="#ramo" transform="translate(292 0) scale(-1 1)"/>
+  <use href="#ramo" transform="translate(0 442) scale(1 -1)"/>
+  <use href="#ramo" transform="translate(292 442) scale(-1 -1)"/>
+</svg>

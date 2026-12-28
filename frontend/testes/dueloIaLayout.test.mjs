@@ -1,0 +1,88 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { readFileSync } from 'node:fs'
+import { carregarComponente } from './auxiliares/carregarComponente.mjs'
+import { cartasCaatinga } from '../src/dados/cartasCaatinga.ts'
+import { iniciarDuelo, confirmarPreparacao } from '../src/dados/dueloIaPartida.mjs'
+
+const TelaDueloIA = await carregarComponente('/src/componentes/TelaDueloIA.tsx')
+
+test('duelo usa faixa e navegação da mão Solo, com clima consultável por clique', () => {
+    const inicial = iniciarDuelo(cartasCaatinga, () => .1)
+    const estado = confirmarPreparacao(inicial, inicial.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia), () => .1, {}, false)
+    estado.vez = 'jogador'
+    const chave = 'biosdeck.dueloIa.teste-layout'
+    const armazenamento = globalThis.localStorage
+    globalThis.localStorage = { getItem: nome => nome === chave ? JSON.stringify(estado) : null, setItem() {} }
+    try {
+        const html = renderToStaticMarkup(createElement(TelaDueloIA, { perfilId: 'teste-layout', aoVoltar() {} }))
+        assert.match(html, /class="cabecalho-mao"/)
+        assert.match(html, /class="indicadores-mao"/)
+        assert.match(html, /class="botoes-mao"/)
+        assert.match(html, /class="navegacao-mao(?: |")/)
+        assert.match(html, /class="fileira-mao" style="grid-template-columns:repeat\(6, minmax\(0, 1fr\)\)"/)
+        assert.match(html, /aria-controls="janela-detalhes-clima-duelo"/)
+        assert.match(html, /id="janela-detalhes-clima-duelo"/)
+        assert.match(html, /Efeito do clima/)
+        assert.match(html, /Clique para ver detalhes/)
+        assert.doesNotMatch(html, /Passe o mouse ou foque para ver detalhes/)
+        assert.doesNotMatch(html, /class="duelo-predador"/)
+        assert.doesNotMatch(html, /Descartar selecionada/)
+        const botaoTroca = html.match(/<button[^>]*class="[^"]*botao-trocar-cartas[^"]*"[^>]*>[\s\S]*?<\/button>/)?.[0]
+        assert.ok(botaoTroca, 'a troca aparece na faixa de ações da mão')
+        assert.match(botaoTroca, /Trocar 2 por 1/)
+        assert.doesNotMatch(botaoTroca, /<small>|Sem energia|renovável/)
+        const css = readFileSync(new URL('../src/componentes/TelaDueloIA.css', import.meta.url), 'utf8')
+        assert.doesNotMatch(css, /\.duelo-ia-em-jogo \.duelo-painel-jogador \.cabecalho-mao\{[^}]*border:/)
+        assert.match(css, /\.duelo-ia-em-jogo \.navegacao-mao\.modo-troca-mao \.detalhes-carta\{display:none\}/)
+        assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes \.detalhes-carta\{visibility:hidden;opacity:0;pointer-events:none\}/)
+        assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes:has\(> \.carta-visual:focus\) \.detalhes-carta/)
+        const componente = readFileSync(new URL('../src/componentes/TelaDueloIA.tsx', import.meta.url), 'utf8')
+        assert.match(componente, /carta-troca-escolhida/)
+        assert.match(componente, /marca-carta-troca/)
+        assert.match(componente, /trocaAtiva \? 'modo-troca-mao' : ''/)
+        assert.match(componente, /selecionada=\{trocaAtiva \? troca\.includes\(c\.idDaCopia\) : selecionada\?\.idDaCopia === c\.idDaCopia\}/)
+        assert.doesNotMatch(componente, /Escolha um espaço (vazio|de vegetação|de animal)/)
+        assert.doesNotMatch(componente, /Escolha duas cartas para trocar/)
+    } finally {
+        globalThis.localStorage = armazenamento
+    }
+})
+
+test('preparação e resultado do duelo ocupam a tela sem margem branca', () => {
+    const css = readFileSync(new URL('../src/componentes/TelaDueloIA.css', import.meta.url), 'utf8')
+    assert.match(css, /\.duelo-ia-tela:not\(\.duelo-ia-em-jogo\)\{[^}]*width:calc\(100% \+ 16px\);[^}]*margin:-8px;/)
+    assert.match(css, /\.duelo-preparacao-grid\{[^}]*grid-template-columns:/)
+    assert.match(css, /\.duelo-resultado-grid\{[^}]*grid-template-columns:/)
+})
+
+test('preparação usa duas colunas e resultado separa placar das estatísticas', () => {
+    const chave = 'biosdeck.dueloIa.teste-telas'
+    const armazenamento = globalThis.localStorage
+    let estado = iniciarDuelo(cartasCaatinga, () => .1)
+    globalThis.localStorage = { getItem: nome => nome === chave ? JSON.stringify(estado) : null, setItem() {} }
+    try {
+        const preparacao = renderToStaticMarkup(createElement(TelaDueloIA, { perfilId: 'teste-telas', aoVoltar() {} }))
+        assert.match(preparacao, /class="duelo-preparacao-grid"/)
+        assert.match(preparacao, /Sua mão inicial/)
+        assert.match(preparacao, /Opções da fileira/)
+        assert.match(preparacao, /Carta 1 de 5/)
+        estado = confirmarPreparacao(estado, estado.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia), () => .1, {}, false)
+        estado.fase = 'resultado'
+        estado.resultado = { vencedor: 'jogador', criterio: 'pontuação' }
+        estado.jogador.pontos = 68
+        estado.ia.pontos = 11
+        const resultado = renderToStaticMarkup(createElement(TelaDueloIA, { perfilId: 'teste-telas', aoVoltar() {} }))
+        assert.match(resultado, /class="duelo-resultado-grid"/)
+        assert.match(resultado, /Pontuação final/)
+        assert.match(resultado, /Habitat mais usado/)
+        assert.match(resultado, /Carta que mais pontuou/)
+        assert.match(resultado, /Desafios concluídos/)
+        assert.match(resultado, />68<|>68<!-- -->/)
+        assert.match(resultado, />11<|>11<!-- -->/)
+    } finally {
+        globalThis.localStorage = armazenamento
+    }
+})

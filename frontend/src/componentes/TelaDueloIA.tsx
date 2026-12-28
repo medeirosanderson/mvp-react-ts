@@ -1,0 +1,463 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal, flushSync } from 'react-dom'
+import type { DragEvent } from 'react'
+import { cartasCaatinga } from '../dados/cartasCaatinga'
+import type { DetalhamentoPontuacao } from '../dados/detalhamentoPontuacaoCarta'
+import { regrasPredacao } from '../dados/regrasPredacao'
+import { visuaisClimaticos } from '../dados/visuaisClimaticos'
+import { efeitosEventos } from '../dados/resumoEventoClimatico'
+import {
+    alimentarPredador, comprarCarta, confirmarPreparacao, descartarDaMao, energiaDeGrupos, escolherCartaHabitat, escolherDesafio, iniciarDuelo,
+    colocarCarta, jogarTurnoIA, moverCarta, passarTurno, pontuacaoAtual, pontosCarta, progressoObjetivo, removerCarta, resolverTrocaClima, resumoFinalParticipante, trocarCartas,
+    type CartaDueloCampo, type DueloEstado, type ParticipanteDuelo,
+} from '../dados/dueloIaPartida.mjs'
+import type { CartaDoBaralho } from '../tipos/Carta'
+import { CartaVisual, calcularBonusDoClima } from './TelaJogoSolo'
+import { EscolhaObjetivoSolo, ProgressoObjetivoSolo } from './ObjetivosPartidaSolo'
+import ReacaoHabitat from './ReacaoHabitat'
+import ReacaoPredacao from './ReacaoPredacao'
+import { capturarVooDaMao, executarVooDaMao } from '../dados/vooCartaMao'
+import { DURACAO_AVISO_PARTIDA } from '../dados/avisosBonusCampo'
+import './TelaDueloIA.css'
+import AvisoDeTurno from './AvisoDeTurno'
+import { avisosDaTransicaoDuelo } from '../dados/avisosDuelo'
+import type { AvisoBlocoSolo } from '../dados/blocosModoSolo'
+
+const ROTULOS_CLIMA: Record<string, string> = {
+    SECA_FORTE: 'Seca Forte', TEMPO_SECO: 'Tempo Seco', TEMPORAL: 'Temporal', CHEIA: 'Cheia',
+    CALOR_ESCALDANTE: 'Calor Escaldante', PRIMEIRAS_CHUVAS: 'Primeiras Chuvas',
+    CHUVA_FORA_DE_EPOCA: 'Chuva Fora de Época', VENTO_FORTE: 'Vento Forte', CALOR: 'Calor',
+}
+
+type FaixaBonusDuelo = { chave: string; tipo: 'energia' | 'pontos' | 'colocacao'; ganho: string; origem: string }
+type FaixaBonusDueloTemporaria = FaixaBonusDuelo & { expiraEm: number }
+type FonteEnergiaDuelo = { chave: string; origem: string; valor: number; cartas: string[] }
+
+function fontesEnergiaDuelo(participante: ParticipanteDuelo): FonteEnergiaDuelo[] {
+    const cartas = [...participante.vegetacao, ...participante.animais].filter((entrada): entrada is CartaDueloCampo => !!entrada)
+    const fontes: FonteEnergiaDuelo[] = []
+    const combo = (chave: string, origem: string, valor: number, ids: string[]) => {
+        if (ids.every(id => cartas.some(entrada => entrada.carta.id === id))) {
+            fontes.push({ chave, origem, valor, cartas: ids })
+        }
+    }
+    combo('marmeleiro-jurema', 'Marmeleiro + Jurema', 1, ['marmeleiro-preto', 'jurema-preta'])
+    combo('juazeiro-barauna', 'Juazeiro + Baraúna', 1, ['juazeiro', 'barauna'])
+    combo('pereiro-faveleira', 'Pereiro + Faveleira', 2, ['pereiro', 'faveleira'])
+    const idsPeixes = ['curimata-pacu', 'piau', 'traira', 'pira-tamandua']
+    const peixes = cartas.filter(entrada => idsPeixes.includes(entrada.carta.id)).map(entrada => entrada.carta.id)
+    if (peixes.length && cartas.some(entrada => entrada.carta.id === 'lontra-neotropical')) {
+        fontes.push({ chave: 'lontra-peixes', origem: 'Lontra-neotropical + peixes', valor: 1, cartas: ['lontra-neotropical', ...peixes] })
+    }
+    const habitats = new Map<string, string[]>()
+    for (const entrada of cartas) {
+        const habitat = entrada.carta.habitatPrincipal
+        if (habitat) habitats.set(habitat, [...(habitats.get(habitat) ?? []), entrada.carta.id])
+    }
+    for (const [habitat, ids] of habitats) {
+        if (ids.length >= 2) fontes.push({ chave: `grupo-${habitat}`, origem: `${habitat} · grupo`, valor: ids.length >= 5 ? 2 : 1, cartas: ids })
+    }
+    return fontes
+}
+
+function avisosBonusAposJogadaDuelo(anterior: ParticipanteDuelo, atual: ParticipanteDuelo, clima: string): Record<string, FaixaBonusDuelo[]> {
+    const avisos: Record<string, FaixaBonusDuelo[]> = {}
+    const incluir = (id: string, faixa: FaixaBonusDuelo) => (avisos[id] ??= []).push(faixa)
+    const antesPorId = new Map([...anterior.vegetacao, ...anterior.animais].filter((entrada): entrada is CartaDueloCampo => !!entrada).map(entrada => [entrada.carta.id, entrada]))
+    const cartasAtuais = [...atual.vegetacao, ...atual.animais].filter((entrada): entrada is CartaDueloCampo => !!entrada)
+    for (const entrada of cartasAtuais) {
+        const antes = antesPorId.get(entrada.carta.id)
+        const bonusAtual = pontosCarta(atual, entrada, clima) - entrada.carta.pontosBase * entrada.copias.length
+        const bonusAntes = antes ? pontosCarta(anterior, antes, clima) - antes.carta.pontosBase * antes.copias.length : 0
+        const ganho = bonusAtual - bonusAntes
+        if (ganho > 0) incluir(entrada.carta.id, { chave: 'bonus-pontos', tipo: 'pontos', ganho: `+${ganho} ${ganho === 1 ? 'ponto' : 'pontos'}`, origem: 'Bônus do ecossistema' })
+    }
+    const fontesAntes = new Map(fontesEnergiaDuelo(anterior).map(fonte => [fonte.chave, fonte]))
+    for (const fonte of fontesEnergiaDuelo(atual)) {
+        const antes = fontesAntes.get(fonte.chave)
+        for (const id of fonte.cartas) {
+            const jaParticipava = antes?.cartas.includes(id)
+            const ganho = fonte.valor - (jaParticipava ? antes?.valor ?? 0 : 0)
+            if (ganho > 0) incluir(id, { chave: fonte.chave, tipo: 'energia', ganho: `+${ganho} energia por turno`, origem: fonte.origem })
+        }
+    }
+    return avisos
+}
+
+function detalharPontuacaoDuelo(participante: ParticipanteDuelo, entrada: CartaDueloCampo, clima: string): DetalhamentoPontuacao {
+    const cartas = [...participante.vegetacao, ...participante.animais].filter((carta): carta is CartaDueloCampo => !!carta)
+    const quantidadeHabitat = entrada.carta.habitatPrincipal
+        ? cartas.filter(carta => carta.carta.habitatPrincipal === entrada.carta.habitatPrincipal).length : 0
+    const bonusHabitat = quantidadeHabitat >= 6 ? 2 : quantidadeHabitat >= 4 ? 1 : 0
+    const pontosBase = entrada.carta.pontosBase * entrada.copias.length
+    const campo = entrada.carta.tipo === 'Vegetação' ? participante.vegetacao : participante.animais
+    const posicao = campo.indexOf(entrada)
+    const afetada = (entrada.carta.tipo === 'Vegetação' ? participante.campos.vegetacao : participante.campos.animais).includes(posicao)
+    const bonusClima = afetada ? calcularBonusDoClima(entrada.carta, clima, pontosBase) : 0
+    const total = pontosCarta(participante, entrada, clima)
+    const parcelas: DetalhamentoPontuacao['parcelas'] = [{
+        descricao: entrada.copias.length > 1 ? `Valor base (${entrada.copias.length} cópias)` : 'Valor base',
+        pontos: pontosBase,
+    }]
+    if (bonusClima) parcelas.push({ descricao: `Clima: ${ROTULOS_CLIMA[clima] ?? clima}`, pontos: bonusClima })
+    if (entrada.bonus) parcelas.push({
+        descricao: entrada.alimentacoes > 0 ? `Predações (${entrada.alimentacoes})` : 'Bônus registrado',
+        pontos: entrada.bonus,
+    })
+    if (bonusHabitat) parcelas.push({ descricao: `Grupo ${entrada.carta.habitatPrincipal} (${quantidadeHabitat} cartas)`, pontos: bonusHabitat })
+    const outrosBonus = total - pontosBase - bonusClima - entrada.bonus - bonusHabitat
+    if (outrosBonus) parcelas.push({ descricao: 'Combos e outros bônus', pontos: outrosBonus })
+    return { parcelas, total, bonusHabitat }
+}
+
+function climaFavoravelDuelo(participante: ParticipanteDuelo, entrada: CartaDueloCampo, clima: string): boolean {
+    const campo = entrada.carta.tipo === 'Vegetação' ? participante.vegetacao : participante.animais
+    const posicao = campo.indexOf(entrada)
+    const camposAfetados = entrada.carta.tipo === 'Vegetação' ? participante.campos.vegetacao : participante.campos.animais
+    return camposAfetados.includes(posicao) && calcularBonusDoClima(entrada.carta, clima, entrada.carta.pontosBase * entrada.copias.length) > 0
+}
+
+function estadoInicial(chave: string): DueloEstado {
+    try {
+        const salvo = JSON.parse(localStorage.getItem(chave) ?? 'null') as DueloEstado | null
+        if (salvo && ['preparacao', 'jogo', 'resultado'].includes(salvo.fase) && salvo.clima && salvo.primeiro) return salvo
+    } catch { /* nova partida após armazenamento inválido */ }
+    return iniciarDuelo(cartasCaatinga)
+}
+
+function CartaDoDuelo({ copia, selecionada, aoClicar, pontos, aoArrastar }: {
+    copia: CartaDoBaralho; selecionada?: boolean; aoClicar?: () => void; pontos?: number; aoArrastar?: (evento: DragEvent<HTMLButtonElement>) => void
+}) {
+    return <div className="duelo-carta"><CartaVisual carta={copia.carta} pontos={pontos ?? copia.carta.pontosBase}
+        custo={copia.carta.custo} selecionada={selecionada} somenteLeitura={!aoClicar && !aoArrastar} aoSelecionar={aoClicar} aoIniciarArraste={aoArrastar} /></div>
+}
+
+function Ecossistema({ titulo, participante, clima, ativo, editavel = false, selecionada, movimento, efeitoColocacao, efeitoPredacao, faixasBonus, aguardandoAvisos = false, avisoEnergia, aoEspaco, aoRemover, aoMover, aoSoltar }: {
+    titulo: string; participante: ParticipanteDuelo; clima: string; ativo: boolean; editavel?: boolean; selecionada: CartaDoBaralho | null
+    movimento?: { tipo: 'Vegetação' | 'Animal'; origem: number } | null
+    efeitoColocacao?: { id: string; momento: number } | null; efeitoPredacao?: { id: string; momento: number } | null
+    faixasBonus?: Record<string, FaixaBonusDueloTemporaria[]>
+    aguardandoAvisos?: boolean
+    avisoEnergia?: { tipo: 'Vegetação' | 'Animal'; posicao: number; custo: number } | null
+    aoEspaco?: (posicao: number) => void; aoRemover?: (entrada: CartaDueloCampo) => void
+    aoMover?: (tipo: 'Vegetação' | 'Animal', origem: number, destino?: number) => void
+    aoSoltar?: (tipo: 'Vegetação' | 'Animal', posicao: number, idCopia: string) => void
+}) {
+    const tipoSelecionado = selecionada?.carta.tipo
+    const fileira = (tituloFileira: string, campo: (CartaDueloCampo | null)[], tipo: 'Vegetação' | 'Animal') =>
+        <section className={`zona-cartas ${tipo === 'Vegetação' ? 'zona-vegetacao' : 'zona-animais'}`}><div className={`rotulo-zona ${tipo === 'Vegetação' ? 'rotulo-vegetacao' : 'rotulo-animais'}`}><img className="simbolo-titulo-zona" src={tipo === 'Vegetação' ? '/icones/nicho-vegetacao.svg' : '/icones/nicho-fauna.svg'} alt="" /><span>{tituloFileira}</span><small>{campo.filter(Boolean).length}/{campo.length}</small></div>
+            <div className="fileira-campo">{campo.map((entrada, indice) => <div data-posicao-campo={indice} data-tipo-campo={tipo} className={`campo-slot-conteudo duelo-slot ${(tipo === 'Vegetação' ? participante.campos.vegetacao : participante.campos.animais).includes(indice) ? 'duelo-slot-afetado slot-clima-afetado' : ''}`} key={`${tipo}-${indice}`} onDragOver={evento => { if (ativo) evento.preventDefault() }} onDrop={evento => { evento.preventDefault(); if (ativo) aoSoltar?.(tipo, indice, evento.dataTransfer.getData('text/plain')) }}>
+                {entrada ? <>
+                    <div className={`slot-carta-com-bonus ${movimento?.tipo === tipo && movimento.origem === indice ? 'slot-carta-selecionada' : ''} ${efeitoColocacao?.id === entrada.carta.id ? 'slot-encaixando' : ''}`}><CartaVisual carta={entrada.carta} pontos={pontosCarta(participante, entrada, clima)} pontosBase={entrada.carta.pontosBase * entrada.copias.length} bonusPontos={pontosCarta(participante, entrada, clima) - entrada.carta.pontosBase * entrada.copias.length} detalhamentoPontuacao={detalharPontuacaoDuelo(participante, entrada, clima)} custo={entrada.carta.custo} climaFavoravel={climaFavoravelDuelo(participante, entrada, clima)} nomeClimaAtual={ROTULOS_CLIMA[clima] ?? clima} quantidadeDeCopias={entrada.copias.length} somenteLeitura={!editavel} selecionada={movimento?.tipo === tipo && movimento.origem === indice}
+                        aoSelecionarCampo={editavel ? () => movimento?.tipo === tipo ? movimento.origem === indice ? aoMover?.(tipo, indice) : aoMover?.(tipo, movimento.origem, indice) : aoMover?.(tipo, indice) : undefined} acaoIndisponivel={!editavel} aoRemoverCampo={editavel ? () => aoRemover?.(entrada) : undefined} remocaoIndisponivel={!editavel}
+                        aoAdicionarCopiaCampo={editavel && selecionada?.carta.id === entrada.carta.id ? () => aoEspaco?.(indice) : undefined} adicionarCopiaIndisponivel={!ativo} />
+                    {efeitoColocacao?.id === entrada.carta.id && !aguardandoAvisos && <ReacaoHabitat key={efeitoColocacao.momento} habitat={entrada.carta.habitatPrincipal} />}
+                    {efeitoPredacao?.id === entrada.carta.id && <ReacaoPredacao key={efeitoPredacao.momento} idPredador={entrada.carta.id} aoTerminar={() => {}} />}</div>
+                    {!efeitoPredacao?.id && !!faixasBonus?.[entrada.carta.id]?.length && <div className="faixas-bonus-carta" role="status">
+                        {faixasBonus[entrada.carta.id].map(faixa => <div className={`faixa-bonus-carta faixa-bonus-${faixa.tipo}`} key={faixa.chave}>
+                            {faixa.tipo === 'energia' && <img src="/icones/energia-raio-xilogravura.png" alt="" />}
+                            <span><strong>{faixa.ganho}</strong><small>{faixa.origem}</small></span>
+                        </div>)}
+                    </div>}
+                </> : <button className={`espaco-vazio ${(tipo === 'Vegetação' ? participante.campos.vegetacao : participante.campos.animais).includes(indice) ? 'slot-clima-afetado' : ''} ${(ativo && tipoSelecionado === tipo) || movimento?.tipo === tipo ? 'espaco-vazio-acao' : ''}`} type="button" disabled={!(movimento?.tipo === tipo || (ativo && tipoSelecionado === tipo))} onClick={() => movimento?.tipo === tipo ? aoMover?.(tipo, movimento.origem, indice) : aoEspaco?.(indice)}
+                    aria-label={`Colocar ${tipo.toLowerCase()} no espaço ${indice + 1}`}><img className="simbolo-vazio-campo" src={tipo === 'Vegetação' ? '/icones/nicho-vegetacao.svg' : '/icones/nicho-fauna.svg'} alt="" /></button>}
+                {avisoEnergia?.tipo === tipo && avisoEnergia.posicao === indice && <span className="aviso-energia-slot" role="alert">Energia insuficiente · precisa de {avisoEnergia.custo}</span>}
+            </div>)}</div>
+        </section>
+    return <section className="area-principal" aria-label={titulo}><div className="tabuleiro-ecossistema"><div className="zonas-ecossistema">{fileira('Vegetação', participante.vegetacao, 'Vegetação')}{fileira('Animais', participante.animais, 'Animal')}</div></div>
+    </section>
+}
+
+function ResultadoDuelo({ estado, jogador, ia, aoJogarNovamente, aoVoltar }: {
+    estado: DueloEstado; jogador: ParticipanteDuelo; ia: ParticipanteDuelo; aoJogarNovamente: () => void; aoVoltar: () => void
+}) {
+    const resumo = resumoFinalParticipante(jogador, estado.clima)
+    const vencedor = estado.resultado?.vencedor
+    const entradaMaisValiosa = [...jogador.vegetacao, ...jogador.animais].find(entrada => entrada && entrada.carta.nome === resumo.cartaMaisValiosa?.nome && pontosCarta(jogador, entrada, estado.clima) === resumo.cartaMaisValiosa?.pontos)
+    return <section className="duelo-resultado diario-campo" aria-labelledby="duelo-resultado-titulo">
+        <header className="diario-placa-titulo"><b>Diário de Campo</b><span><i aria-hidden="true" /> EXPEDIÇÃO NA CAATINGA <i aria-hidden="true" /></span></header>
+        <div className="diario-paginas">
+            <section className="diario-pagina diario-pagina-esquerda" aria-label="Resultado e pontuação">
+                <header className="diario-vitoria-cabecalho"><span>PARTIDA ENCERRADA</span><h2 id="duelo-resultado-titulo">{vencedor === 'jogador' ? 'Vitória!' : vencedor === 'ia' ? 'Vitória da SábIA' : 'Empate!'}</h2><img className="diario-sublinhado" src="/duelo/diario-sublinhado-vitoria.png" alt="" /><p>{vencedor === 'jogador' ? 'Confira o placar e os destaques da sua expedição pela Caatinga.' : vencedor === 'ia' ? 'Confira os destaques desta expedição pela Caatinga.' : 'Confira o placar e os destaques da expedição.'}</p><img className="diario-esboco-arvore" src="/duelo/diario-esboco-arvore.png" alt="" /></header>
+                <div className="diario-placar">
+                    <h3><img src="/duelo/diario-faixa-ecossistema.png" alt="" /><img className="diario-placar-icone" src="/duelo/icone-ramo-composicao.png" alt="" /><span>Pontuação final</span></h3>
+                    <div className="diario-placar-final">
+                        <div className={vencedor === 'jogador' ? 'diario-placar-vencedor' : ''}><span>Você</span><strong>{jogador.pontos}</strong><small>pontos</small></div>
+                        <div className={vencedor === 'ia' ? 'diario-placar-vencedor' : ''}><span>SábIA</span><strong>{ia.pontos}</strong><small>pontos</small></div>
+                    </div>
+                    <p className="diario-criterio"><span>Critério decisivo</span><b>{estado.resultado?.criterio ?? 'Pontuação'}</b></p>
+                </div>
+            </section>
+            <section className="diario-pagina diario-pagina-direita" aria-label="Resumo do ecossistema do jogador">
+                <header className="diario-resumo-cabecalho"><div><span>ANOTAÇÕES DA EXPEDIÇÃO</span><h3><img src="/duelo/diario-faixa-ecossistema.png" alt="" /><strong>Seu ecossistema</strong></h3></div><b>{resumo.totalCartas} cartas<br />em campo</b></header>
+                <dl className="diario-lista-estatisticas">
+                    <div className="diario-detalhe diario-habitat"><span className="diario-icone" aria-hidden="true"><img src="/duelo/icone-habitat-campo.png" alt="" /></span><div><dt>Habitat mais usado</dt><dd>{resumo.habitatPredominante}</dd><small>{resumo.cartasNoHabitat} {resumo.cartasNoHabitat === 1 ? 'carta no grupo' : 'cartas no grupo'}</small></div></div>
+                    <div className="diario-detalhe diario-carta-destaque"><span className="diario-icone" aria-hidden="true"><img src="/duelo/icone-cartas-anotacao.png" alt="" /></span><div><dt>Carta que mais pontuou</dt><dd>{resumo.cartaMaisValiosa?.nome ?? 'Nenhuma'}</dd><small>{resumo.cartaMaisValiosa ? `${resumo.cartaMaisValiosa.pontos} pontos no ecossistema final` : 'Nenhuma carta em campo'}</small></div></div>
+                    <div className="diario-detalhe diario-predacoes"><span className="diario-icone diario-icone-pata" aria-hidden="true"><img src="/duelo/icone-pata-predacao.png" alt="" /></span><div><dt>Predações</dt><dd>{resumo.predacoes}</dd><small>{resumo.predacoes === 1 ? 'caçada realizada' : 'caçadas realizadas'}</small></div></div>
+                    <div className="diario-detalhe diario-composicao"><span className="diario-icone diario-icone-composicao" aria-hidden="true"><img src="/duelo/icone-ramo-composicao.png" alt="" /></span><div><dt>Composição</dt><dd>{resumo.vegetacoes} vegetações · {resumo.animais} animais</dd><small>Cartas no ecossistema final</small></div></div>
+                    <div className="diario-detalhe diario-desafios"><span className="diario-icone diario-icone-desafio" aria-hidden="true"><img src="/duelo/icone-bandeira-desafio.png" alt="" /></span><div><dt>Desafios concluídos</dt><dd>{resumo.desafiosConcluidos} de {resumo.desafiosDisputados}</dd><small>Saldo: {resumo.saldoDesafios > 0 ? '+' : ''}{resumo.saldoDesafios} pontos</small></div></div>
+                </dl>
+                <aside className="diario-carta-ilustrada" aria-label={`Carta que mais pontuou: ${resumo.cartaMaisValiosa?.nome ?? 'Nenhuma'}`}>
+                    {entradaMaisValiosa ? <img className="diario-carta-foto" src={`/cartas/guache/${entradaMaisValiosa.carta.id}.webp`} alt="" /> : <span aria-hidden="true">▧</span>}
+                    <img className="diario-carta-moldura" src="/duelo/diario-carta-moldura.png" alt="" />
+                    <b>{resumo.cartaMaisValiosa?.pontos ?? 0}</b><strong>{resumo.cartaMaisValiosa?.nome ?? 'Sem carta'}</strong>
+                </aside>
+            </section>
+        </div>
+        <img className="diario-esboco-base" src="/duelo/diario-esboco-caatinga.png" alt="" />
+        <footer className="diario-rodape"><button className="diario-jogar-novamente" type="button" onClick={aoJogarNovamente}><img src="/duelo/icone-jogar-novamente.png" alt="" /> Jogar novamente</button><button className="diario-voltar-menu" type="button" onClick={aoVoltar}><img src="/duelo/icone-modos-camadas.png" alt="" /> Modos de jogo</button></footer>
+    </section>
+}
+
+export default function TelaDueloIA({ perfilId, aoVoltar }: { perfilId: string; aoVoltar: () => void }) {
+    const raiz = useRef<HTMLElement>(null)
+    const janelaClima = useRef<HTMLDialogElement>(null)
+    const chave = `biosdeck.dueloIa.${perfilId}`
+    const [estado, setEstado] = useState<DueloEstado>(() => estadoInicial(chave))
+    const [escolhidas, setEscolhidas] = useState<string[]>([])
+    const [indiceOferta, setIndiceOferta] = useState(0)
+    const [selecionada, setSelecionada] = useState<CartaDoBaralho | null>(null)
+    const [troca, setTroca] = useState<string[]>([])
+    const [trocaAtiva, setTrocaAtiva] = useState(false)
+    const [trocaClimaAtiva, setTrocaClimaAtiva] = useState(false)
+    const [movimento, setMovimento] = useState<{ tipo: 'Vegetação' | 'Animal'; origem: number } | null>(null)
+    const [erro, setErro] = useState('')
+    const [avisoEnergia, setAvisoEnergia] = useState<{ tipo: 'Vegetação' | 'Animal'; posicao: number; custo: number } | null>(null)
+    const [avisoIa, setAvisoIa] = useState<string | null>(null)
+    const [avisoNovoClima, setAvisoNovoClima] = useState<string | null>(null)
+    const [avisoBloco, setAvisoBloco] = useState<AvisoBlocoSolo | null>(null)
+    const momentoAnterior = useRef(estado)
+    useEffect(() => {
+        const avisos = avisosDaTransicaoDuelo(momentoAnterior.current, estado)
+        momentoAnterior.current = estado
+        if (estado.fase !== 'jogo') { setAvisoNovoClima(null); setAvisoBloco(null); setAvisoIa(null); return }
+        if (avisos.novoClima) { setAvisoNovoClima(avisos.novoClima); setAvisoBloco(null) }
+        if (avisos.prazo) setAvisoBloco(avisos.prazo)
+    }, [estado])
+    useEffect(() => {
+        if (!avisoBloco || avisoIa || avisoNovoClima) return
+        const tempo = window.setTimeout(() => setAvisoBloco(null), DURACAO_AVISO_PARTIDA)
+        return () => window.clearTimeout(tempo)
+    }, [avisoBloco, avisoIa, avisoNovoClima])
+    const [efeitoColocacao, setEfeitoColocacao] = useState<{ id: string; momento: number } | null>(null)
+    const [efeitoPredacao, setEfeitoPredacao] = useState<{ id: string; momento: number } | null>(null)
+    const [faixasPorCarta, setFaixasPorCarta] = useState<Record<string, FaixaBonusDueloTemporaria[]>>({})
+    const [faixasAguardando, setFaixasAguardando] = useState<Record<string, FaixaBonusDuelo[]>>({})
+    const [colocando, setColocando] = useState(false)
+    useEffect(() => {
+        if (!avisoEnergia) return
+        const tempo = window.setTimeout(() => setAvisoEnergia(null), 3200)
+        return () => window.clearTimeout(tempo)
+    }, [avisoEnergia])
+    useEffect(() => {
+        if (!Object.keys(faixasPorCarta).length) return
+        const tempo = window.setInterval(() => {
+            const agora = Date.now()
+            setFaixasPorCarta(atual => {
+                let mudou = false
+                const proximo = Object.fromEntries(Object.entries(atual).flatMap(([id, faixas]) => {
+                    const restantes = faixas.filter(faixa => faixa.expiraEm > agora)
+                    if (restantes.length !== faixas.length) mudou = true
+                    return restantes.length ? [[id, restantes]] : []
+                }))
+                return mudou ? proximo : atual
+            })
+        }, 250)
+        return () => window.clearInterval(tempo)
+    }, [faixasPorCarta])
+    useEffect(() => {
+        if (!Object.keys(faixasAguardando).length || estado.jogador?.ofertaHabitat.length || estado.jogador?.climaTrocaPendente) return
+        setFaixasPorCarta(atual => {
+            const proximo = { ...atual }
+            for (const [id, faixas] of Object.entries(faixasAguardando)) {
+                const novas = faixas.map(faixa => ({ ...faixa, expiraEm: Date.now() + DURACAO_AVISO_PARTIDA }))
+                proximo[id] = [...(proximo[id] ?? []).filter(faixa => !novas.some(nova => nova.chave === faixa.chave)), ...novas]
+            }
+            return proximo
+        })
+        setFaixasAguardando({})
+    }, [faixasAguardando, estado.jogador?.ofertaHabitat.length, estado.jogador?.climaTrocaPendente])
+    useEffect(() => { localStorage.setItem(chave, JSON.stringify(estado)) }, [chave, estado])
+    useEffect(() => {
+        if (estado.fase !== 'jogo' || estado.vez !== 'ia' || avisoNovoClima || avisoIa) return
+        const espera = window.setTimeout(() => {
+            const proximo = jogarTurnoIA(estado, Math.random, regrasPredacao)
+            setEstado(proximo)
+            setAvisoIa('passagem')
+        }, 2400)
+        return () => window.clearTimeout(espera)
+    }, [estado.fase, estado.vez, estado.bloco, estado.rodada, avisoNovoClima, avisoIa])
+    function executar(acao: () => DueloEstado) {
+        try { setEstado(acao()); setErro(''); setAvisoEnergia(null); setSelecionada(null); setMovimento(null); setTroca([]); setTrocaAtiva(false); setTrocaClimaAtiva(false) }
+        catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível realizar a ação.') }
+    }
+    async function baixarCopia(copia: CartaDoBaralho, posicao: number) {
+        if (colocando || !raiz.current || !estado.jogador) return
+        if (estado.jogador.energia < copia.carta.custo) {
+            setAvisoEnergia({ tipo: copia.carta.tipo, posicao, custo: copia.carta.custo })
+            setErro('')
+            return
+        }
+        setAvisoEnergia(null)
+        setColocando(true)
+        try {
+            const voo = capturarVooDaMao(raiz.current, copia.idDaCopia, copia.carta.tipo, posicao)
+            if (voo) await executarVooDaMao(voo)
+            const proximo = colocarCarta(estado, 'jogador', copia.idDaCopia, posicao)
+            if (!proximo.jogador) throw new Error('A partida não encontrou o ecossistema do jogador.')
+            const avisos = avisosBonusAposJogadaDuelo(estado.jogador, proximo.jogador, estado.clima)
+            if (proximo.jogador.acoes >= estado.jogador.acoes) {
+                ;(avisos[copia.carta.id] ??= []).push({ chave: 'colocacao', tipo: 'colocacao', ganho: '+1 ação', origem: copia.carta.nome })
+            }
+            setFaixasAguardando(avisos)
+            setEstado(proximo)
+            setErro('')
+            setSelecionada(null)
+            setMovimento(null)
+            setTroca([])
+            setTrocaAtiva(false)
+            setTrocaClimaAtiva(false)
+            setEfeitoColocacao({ id: copia.carta.id, momento: Date.now() })
+        } catch (falha) {
+            setErro(falha instanceof Error ? falha.message : 'Não foi possível colocar a carta.')
+        } finally { setColocando(false) }
+    }
+    useEffect(() => {
+        if (!efeitoColocacao) return
+        const tempo = window.setTimeout(() => setEfeitoColocacao(null), 3200)
+        return () => window.clearTimeout(tempo)
+    }, [efeitoColocacao])
+    useEffect(() => {
+        if (!efeitoPredacao) return
+        const tempo = window.setTimeout(() => setEfeitoPredacao(null), 3200)
+        return () => window.clearTimeout(tempo)
+    }, [efeitoPredacao])
+    const jogador = estado.jogador
+    const ia = estado.ia
+    const partidaAtiva = estado.fase === 'jogo' && jogador && ia
+    const imagemClima = visuaisClimaticos[estado.clima]?.imagem
+    const ofertaPreparacao = estado.preparacao?.ofertaJogador ?? []
+    const indiceOfertaVisivel = Math.min(indiceOferta, Math.max(0, ofertaPreparacao.length - 1))
+    const cartaEmFoco = ofertaPreparacao[indiceOfertaVisivel]
+    return <main ref={raiz} inert={!!jogador?.ofertaHabitat.length || !!avisoNovoClima} className={`duelo-ia-tela ${partidaAtiva ? 'duelo-ia-em-jogo mesa-jogo' : ''} ${estado.fase === 'resultado' ? 'duelo-ia-resultado' : ''}`} style={!partidaAtiva && estado.fase !== 'resultado' && imagemClima ? { backgroundImage: `linear-gradient(#18251a33,#18251a55), url('${imagemClima}')` } : undefined} onClick={(evento) => {
+        if (!partidaAtiva || trocaAtiva) return
+        const alvo = evento.target
+        if (alvo instanceof Element && alvo.closest('.carta-com-detalhes')) return
+        setSelecionada(null)
+        setMovimento(null)
+    }}>
+        {partidaAtiva && <div key={estado.clima} className="paisagem-fundo clima-fundo-transicao" aria-hidden="true"><img src={imagemClima} alt="" /></div>}
+        <div className={`duelo-ia-conteudo ${partidaAtiva ? 'caderno-jogo' : ''}`}>
+            <header className="duelo-ia-topo"><div><p>PARTIDA LIVRE · SEM RANKING</p><h1>Duelo contra SábIA</h1></div>
+                <div className="duelo-ia-topo-acoes"><button type="button" onClick={aoVoltar}>← Modos de jogo</button>
+                    {estado.fase !== 'resultado' && <button type="button" onClick={() => { setEstado(iniciarDuelo(cartasCaatinga)); setEscolhidas([]); setIndiceOferta(0); setSelecionada(null); setFaixasPorCarta({}); setFaixasAguardando({}); setErro('') }}>Nova partida</button>}</div></header>
+            {erro && <div className="modal-alerta-efeito-campo duelo-aviso-ia duelo-aviso-erro"><section className="dialogo-alerta-efeito-campo" role="alertdialog" aria-modal="true" aria-labelledby="duelo-titulo-aviso-erro"><div className="duelo-aviso-miolo"><span className="duelo-aviso-selo" aria-hidden="true">!</span><div className="duelo-aviso-texto"><span className="sobretitulo-alerta-efeito-campo">AÇÃO INDISPONÍVEL</span><h2 id="duelo-titulo-aviso-erro">Não foi possível fazer a jogada</h2><p>{erro}</p></div></div><footer className="duelo-aviso-rodape"><button className="botao-continuar-alerta-efeito" type="button" onClick={() => setErro('')}>Entendi</button></footer></section></div>}
+
+            {estado.fase === 'preparacao' && estado.preparacao && <section className="duelo-preparacao" aria-labelledby="duelo-titulo-preparacao">
+                <header className="duelo-preparacao-cabecalho"><div><span>PREPARAÇÃO INICIAL</span><h2 id="duelo-titulo-preparacao">Escolha suas cartas</h2></div>
+                    <div className="duelo-preparacao-acoes"><p aria-live="polite"><b>{escolhidas.length}/3</b> escolhidas · faltam {3 - escolhidas.length}</p><button className="duelo-acao-principal" type="button" disabled={escolhidas.length !== 3} onClick={() => executar(() => confirmarPreparacao(estado, escolhidas, Math.random, regrasPredacao, false))}>Começar duelo →</button></div>
+                </header>
+                <div className="duelo-preparacao-grid">
+                    <section className="duelo-preparacao-inicial" aria-label="Cartas iniciais recebidas"><h3>Sua mão inicial</h3>
+                        <div className="duelo-cartas">{estado.preparacao.maoJogador.map(c => <CartaDoDuelo key={c.idDaCopia} copia={c} />)}</div>
+                        <aside className="duelo-preparacao-resumo"><h4>Mão para a partida</h4><p>{estado.preparacao.maoJogador.length} cartas recebidas</p><p>+ {escolhidas.length} {escolhidas.length === 1 ? 'carta escolhida' : 'cartas escolhidas'}</p>
+                            {escolhidas.length > 0 && <small>{estado.preparacao.ofertaJogador.filter(c => escolhidas.includes(c.idDaCopia)).map(c => c.carta.nome).join(' · ')}</small>}</aside>
+                    </section>
+                    <section className="duelo-preparacao-opcoes" aria-label="Escolha três cartas da fileira"><h3>Opções da fileira</h3>
+                        {cartaEmFoco && <><div className="duelo-oferta-contador">Carta {indiceOfertaVisivel + 1} de {ofertaPreparacao.length}{escolhidas.includes(cartaEmFoco.idDaCopia) && <b>✓ Selecionada</b>}</div>
+                            <div className="duelo-oferta-corpo"><div className={`duelo-oferta-navegacao ${escolhidas.includes(cartaEmFoco.idDaCopia) ? 'duelo-oferta-ativa' : ''}`}><button type="button" aria-label="Carta anterior" disabled={indiceOfertaVisivel === 0} onClick={() => setIndiceOferta(indice => Math.max(0, indice - 1))}>‹</button><CartaDoDuelo copia={cartaEmFoco} selecionada={escolhidas.includes(cartaEmFoco.idDaCopia)} /><button type="button" aria-label="Próxima carta" disabled={indiceOfertaVisivel >= ofertaPreparacao.length - 1} onClick={() => setIndiceOferta(indice => Math.min(ofertaPreparacao.length - 1, indice + 1))}>›</button></div>
+                                <div className="duelo-oferta-painel"><div className="duelo-oferta-detalhes"><h4>{cartaEmFoco.carta.nome}</h4>{regrasPredacao[cartaEmFoco.carta.id] && <p className="detalhes-predador"><b>Predador</b> · {regrasPredacao[cartaEmFoco.carta.id].resumo}</p>}<p>{cartaEmFoco.carta.tipo} · {cartaEmFoco.carta.biomaNatural}</p><dl><div><dt>Custo</dt><dd>{cartaEmFoco.carta.custo} energia</dd></div><div><dt>Pontuação</dt><dd>{cartaEmFoco.carta.pontosBase} {cartaEmFoco.carta.pontosBase === 1 ? 'ponto' : 'pontos'}</dd></div>{cartaEmFoco.carta.tamanhoMedioCm > 0 && <div><dt>Tamanho médio</dt><dd>{cartaEmFoco.carta.tamanhoMedioCm} cm</dd></div>}<div><dt>Habitat principal</dt><dd>{cartaEmFoco.carta.habitatPrincipal ?? 'Não informado'}</dd></div><div><dt>Clima</dt><dd>{cartaEmFoco.carta.climas.join(' · ') || 'Sem afinidade'}</dd></div></dl>{!regrasPredacao[cartaEmFoco.carta.id] && <p className="duelo-oferta-efeito"><b>Efeito e combos:</b> {cartaEmFoco.carta.efeito || 'Sem efeito especial registrado.'}</p>}</div>
+                                    <button className={`duelo-oferta-selecionar ${escolhidas.includes(cartaEmFoco.idDaCopia) ? 'duelo-oferta-selecionada' : ''}`} type="button" aria-pressed={escolhidas.includes(cartaEmFoco.idDaCopia)} disabled={!escolhidas.includes(cartaEmFoco.idDaCopia) && escolhidas.length >= 3} onClick={() => setEscolhidas(atual => atual.includes(cartaEmFoco.idDaCopia) ? atual.filter(id => id !== cartaEmFoco.idDaCopia) : [...atual, cartaEmFoco.idDaCopia])}>{escolhidas.includes(cartaEmFoco.idDaCopia) ? '✓ Selecionada · remover' : '✓ Selecionar carta'}</button></div></div></>}
+                    </section>
+                </div>
+            </section>}
+
+            {partidaAtiva && <>
+                <div className="duelo-estado-partida"><strong>{estado.vez === 'jogador' ? 'Seu turno' : 'Turno da SábIA'}</strong><span>Pilha compartilhada: {estado.pilha?.length ?? 0} cartas</span></div>
+                <div className="duelo-cabecalho-partida">
+                    <div className="duelo-placar-oponente" aria-label={`SábIA: ${pontuacaoAtual(ia, estado.clima)} pontos`}><span>SábIA</span><strong>{pontuacaoAtual(ia, estado.clima)} pontos</strong></div>
+                    <div className="duelo-botoes-topo-partida"><button type="button" onClick={aoVoltar}>← Modos de jogo</button><button type="button" onClick={() => { setEstado(iniciarDuelo(cartasCaatinga)); setEscolhidas([]); setIndiceOferta(0); setAvisoIa(null); setFaixasPorCarta({}); setFaixasAguardando({}) }}>Nova partida</button></div>
+                </div>
+                {estado.vez === 'ia' ? <>
+                    <Ecossistema titulo="Ecossistema da SábIA" participante={ia} clima={estado.clima} ativo={false} selecionada={null} />
+                    <section className="duelo-espera-ia" role="status"><strong>Vez da SábIA</strong><span>SábIA está escolhendo sua jogada…</span></section>
+                </> : <>
+                <Ecossistema titulo="Seu ecossistema" participante={jogador} clima={estado.clima} ativo={jogador.acoes > 0 && !colocando && !jogador.climaTrocaPendente && !jogador.ofertaHabitat.length} editavel selecionada={selecionada} movimento={movimento} efeitoColocacao={efeitoColocacao} efeitoPredacao={efeitoPredacao} faixasBonus={faixasPorCarta} aguardandoAvisos={!!jogador.ofertaHabitat.length || !!jogador.climaTrocaPendente} avisoEnergia={avisoEnergia}
+                    aoEspaco={posicao => selecionada && void baixarCopia(selecionada, posicao)}
+                    aoSoltar={(tipo, posicao, idCopia) => { const copia = jogador.mao.find(c => c.idDaCopia === idCopia && c.carta.tipo === tipo); if (copia) void baixarCopia(copia, posicao) }}
+                    aoRemover={entrada => executar(() => removerCarta(estado, 'jogador', entrada.copia.idDaCopia))}
+                    aoMover={(tipo, origem, destino) => destino === undefined ? (setMovimento(atual => atual?.tipo === tipo && atual.origem === origem ? null : { tipo, origem }), setSelecionada(null)) : executar(() => moverCarta(estado, 'jogador', tipo, origem, destino))} />
+                <section className="duelo-painel-jogador area-mao">
+                    <div className="cabecalho-mao"><div className="acoes-cabecalho-mao">
+                        <div className="indicadores-mao">
+                            <div className="resumo-partida-mao"><div className="resumo-turno-mao"><span><small>BLOCO</small><b>{estado.bloco}<i>/3</i></b></span><span className="indicador-turno-com-progresso"><small>TURNO</small><b>{estado.rodada}<i>/12</i></b><progress className="barra-progresso-turno-mao" aria-label="Progresso do turno" value={estado.rodada} max={12} /></span></div></div>
+                            <div className="evento-climatico clima-na-mao"><button type="button" className="clima-na-mao-trigger" aria-haspopup="dialog" aria-controls="janela-detalhes-clima-duelo" onClick={() => janelaClima.current?.showModal()}><span className="clima-na-mao-arte" aria-hidden="true"><img src={imagemClima} alt="" /></span><span className="clima-na-mao-texto"><small>Clima atual</small><b>{ROTULOS_CLIMA[estado.clima]}</b></span><span className="clima-na-mao-seta" aria-hidden="true">ⓘ</span></button></div>
+                            <div className="resumo-energia-mao"><img className="icone-energia-mao" src="/icones/energia-raio-xilogravura.png" alt="" /><span className="valores-energia-mao"><small>Energia</small><b>{jogador.energia}<i>/12</i></b><small className="bonus-energia-turno">+{energiaDeGrupos(jogador)} por turno</small></span></div>
+                            <div className="resumo-pontuacao-mao"><span>✦ Geral <b>{jogador.pontos}</b></span><span>❧ Parcial <b>{pontuacaoAtual(jogador, estado.clima) - jogador.pontos}</b></span></div>
+                        </div>
+                        <div className="botoes-mao" aria-label="Objetivos e ações da mão"><ProgressoObjetivoSolo desafio={{ oferta: [], escolhido: jogador.desafio, progresso: jogador.desafio ? progressoObjetivo(jogador, estado.clima) : 0, cumprido: !!jogador.desafio && progressoObjetivo(jogador, estado.clima) >= jogador.desafio.meta, resultados: jogador.resultadosDesafios.map(r => ({ ...r, cumprido: r.ajuste > 0 })) }} limite={12} /><button className="botao botao-comprar" type="button" disabled={jogador.acoes < 1 || jogador.energia < 1 || jogador.mao.length >= 8 || !estado.pilha?.length} onClick={() => executar(() => comprarCarta(estado, 'jogador'))}><span className="icone-comprar-carta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4h10a2 2 0 0 1 2 2v12" /><rect x="4" y="7" width="13" height="14" rx="2" /><path d="M10.5 11v6m-3-3h6" /></svg></span><span className="texto-comprar-carta"><b>Comprar carta</b><small>1 energia</small></span></button>
+                            <button className={`botao botao-trocar-cartas ${trocaAtiva ? 'troca-manual-ativa' : ''}`} type="button" aria-label={trocaAtiva ? troca.length === 2 ? 'Confirmar troca de duas cartas por uma' : 'Cancelar seleção da troca' : 'Trocar duas cartas por uma'} disabled={!trocaAtiva && (jogador.trocaUsada || jogador.acoes < 1 || jogador.mao.length < 2 || !estado.pilha?.length)} onClick={() => trocaAtiva ? troca.length === 2 ? executar(() => trocarCartas(estado, 'jogador', troca)) : (setTrocaAtiva(false), setTroca([])) : (setTrocaAtiva(true), setTroca([]), setSelecionada(null))}><span aria-hidden="true">⇄</span><span className="texto-troca-manual"><b>{trocaAtiva ? troca.length === 2 ? 'Confirmar troca' : 'Cancelar troca' : 'Trocar 2 por 1'}</b></span></button>
+                            <button className="botao botao-passar" type="button" disabled={!!jogador.ofertaDesafios.length || !!jogador.ofertaHabitat.length || !!jogador.climaTrocaPendente || trocaAtiva} onClick={() => executar(() => passarTurno(estado, 'jogador', Math.random, regrasPredacao, false))}><span className="icone-passar-turno" aria-hidden="true"><span>➜</span></span><span>{jogador.acoes ? 'Passar turno' : 'Encerrar turno'}</span></button></div>
+                    </div></div>
+                    <dialog ref={janelaClima} id="janela-detalhes-clima-duelo" className="dialogo-alerta-efeito-campo dialogo-clima-partida" aria-labelledby="titulo-detalhes-clima-duelo"><button type="button" className="fechar-alerta-efeito-campo botao-fechar-padronizado" aria-label="Fechar detalhes do clima" onClick={() => janelaClima.current?.close()}>×</button><span className="sobretitulo-alerta-efeito-campo">CLIMA ATUAL · BLOCO {estado.bloco}</span><div className="cartaz-climatico"><figure className="cartaz-climatico-arte"><img src={imagemClima ?? '/caatinga-entardecer.webp'} alt={`Paisagem da Caatinga durante ${ROTULOS_CLIMA[estado.clima]}`} /><figcaption>{ROTULOS_CLIMA[estado.clima]}</figcaption></figure><section className="cartaz-climatico-regra"><span className="cartaz-climatico-selo">Efeito do clima</span><h2 id="titulo-detalhes-clima-duelo">O que acontece</h2><p>{efeitosEventos[estado.clima] ?? 'Evento climático ativo neste período.'}</p></section></div></dialog>
+                    {jogador.ofertaDesafios.length > 0 && !avisoIa && !avisoNovoClima && <EscolhaObjetivoSolo bloco={estado.bloco} oferta={jogador.ofertaDesafios} ocupada={false} erro={erro} aoEscolher={id => executar(() => escolherDesafio(estado, 'jogador', id))} />}
+                    {jogador.climaTrocaPendente > 0 && <p className="duelo-instrucao">Chuva fora de época: sua mão está cheia. Você pode trocar duas cartas sem gastar energia ou recusar.</p>}
+                    <div className={`navegacao-mao ${trocaAtiva ? 'modo-troca-mao' : ''}`}><div className="fileira-mao">{jogador.mao.map(c => <div key={c.idDaCopia} data-id-copia-mao={c.idDaCopia} className={`carta-mao-com-acoes ${trocaAtiva ? troca.includes(c.idDaCopia) ? 'carta-troca-escolhida' : 'carta-troca-disponivel' : ''}`}><CartaDoDuelo copia={c} selecionada={trocaAtiva ? troca.includes(c.idDaCopia) : selecionada?.idDaCopia === c.idDaCopia} aoArrastar={jogador.acoes > 0 && !trocaAtiva ? evento => evento.dataTransfer.setData('text/plain', c.idDaCopia) : undefined} aoClicar={jogador.ofertaHabitat.length || (jogador.climaTrocaPendente && !trocaAtiva) || (!jogador.climaTrocaPendente && jogador.acoes < 1) ? undefined : () => {
+                        if (trocaAtiva) { flushSync(() => setTroca(atual => atual.includes(c.idDaCopia) ? atual.filter(id => id !== c.idDaCopia) : atual.length < 2 ? [...atual, c.idDaCopia] : atual)); return }
+                        setAvisoEnergia(null); setMovimento(null); setSelecionada(atual => atual?.idDaCopia === c.idDaCopia ? null : c)
+                    }} />{trocaAtiva && troca.includes(c.idDaCopia) && <span className="marca-carta-troca" title={`Carta ${troca.indexOf(c.idDaCopia) + 1} da troca · ${troca.length} de 2 selecionadas`}><span aria-hidden="true">✓</span> Troca · {troca.length}/2</span>}{selecionada?.idDaCopia === c.idDaCopia && !trocaAtiva && jogador.acoes > 0 && <div className="acoes-carta-mao" aria-label={`Ações para ${c.carta.nome}`}><button className="botao botao-descartar" type="button" onClick={() => executar(() => descartarDaMao(estado, 'jogador', c.idDaCopia))}>⌫ Descartar · +1 energia no fim do turno</button>{jogador.animais.filter((entrada): entrada is CartaDueloCampo => !!entrada && !!regrasPredacao[entrada.carta.id]?.presas.includes(c.carta.id)).map(entrada => <button className="botao botao-predacao" type="button" key={entrada.copia.idDaCopia} onClick={() => { executar(() => alimentarPredador(estado, 'jogador', entrada.copia.idDaCopia, c.idDaCopia, regrasPredacao)); setEfeitoPredacao({ id: entrada.carta.id, momento: Date.now() }) }}>Alimentar {entrada.carta.nome}</button>)}</div>}</div>)}</div></div>
+                    <div className="duelo-acoes duelo-acoes-secundarias">{jogador.ofertaHabitat.length > 0 ? <span>Escolha uma carta gratuita da oferta acima para continuar.</span> : jogador.climaTrocaPendente > 0 ? <>
+                        {!trocaClimaAtiva ? <button type="button" disabled={!estado.pilha?.length} onClick={() => { setTrocaClimaAtiva(true); setTrocaAtiva(true); setTroca([]) }}>Trocar duas cartas</button>
+                            : <><button type="button" disabled={troca.length !== 2} onClick={() => executar(() => resolverTrocaClima(estado, 'jogador', troca))}>Confirmar troca climática</button><button type="button" onClick={() => { setTrocaClimaAtiva(false); setTrocaAtiva(false); setTroca([]) }}>Cancelar seleção</button></>}
+                        <button type="button" onClick={() => executar(() => resolverTrocaClima(estado, 'jogador'))}>Recusar troca</button>
+                    </> : null}</div>
+                </section>
+                </>}
+                {avisoIa && <div className="modal-alerta-efeito-campo duelo-aviso-ia"><section className="dialogo-alerta-efeito-campo" role="dialog" aria-modal="true" aria-labelledby="duelo-titulo-aviso-ia">
+                    <img className="duelo-aviso-paisagem" src="/duelo/aviso-passagem-turno.png" alt="" aria-hidden="true" />
+                    <div className="duelo-aviso-texto"><h2 id="duelo-titulo-aviso-ia">Sua vez</h2><p>A SábIA passou o turno.</p></div>
+                    <button className="botao-continuar-alerta-efeito" type="button" autoFocus onClick={() => setAvisoIa(null)}>Continuar <span aria-hidden="true">›</span></button>
+                </section></div>}
+            </>}
+
+            {jogador?.ofertaHabitat.length && !avisoNovoClima ? createPortal(
+                <div className="modal-escolha-habitat" role="presentation">
+                    <section className="dialogo-escolha-habitat" role="dialog" aria-modal="true" aria-labelledby="titulo-escolha-habitat-duelo" aria-describedby="descricao-escolha-habitat-duelo">
+                        <span className="sobretitulo-escolha-habitat">SINERGIA DE HABITAT</span>
+                        <h2 id="titulo-escolha-habitat-duelo">Uma nova descoberta</h2>
+                        <p id="descricao-escolha-habitat-duelo">
+                            Você reuniu três cartas de habitat principal <strong>{jogador.habitatPendente}</strong>.
+                            Escolha uma das cartas reveladas para acrescentar à sua mão. As outras voltarão ao monte, que será embaralhado.
+                        </p>
+                        <div className="opcoes-escolha-habitat" aria-label="Escolha uma carta">
+                            {jogador.ofertaHabitat.map(copia => <div className="opcao-escolha-habitat" key={copia.idDaCopia}>
+                                <CartaVisual carta={copia.carta} custo={copia.carta.custo} pontos={copia.carta.pontosBase}
+                                    aoSelecionar={() => executar(() => escolherCartaHabitat(estado, 'jogador', copia.idDaCopia))} />
+                            </div>)}
+                        </div>
+                        <p className="nota-escolha-habitat">Esta escolha acontece uma vez por habitat durante a partida.</p>
+                    </section>
+                </div>, document.body,
+            ) : null}
+
+            {partidaAtiva && avisoBloco && !avisoIa && !avisoNovoClima && createPortal(
+                <AvisoDeTurno aviso={avisoBloco} imagem={imagemClima} rotulo="Duelo contra SábIA · Fim do bloco" />, document.body,
+            )}
+            {partidaAtiva && avisoNovoClima && createPortal(
+                <section className="aviso-novo-clima" role="dialog" aria-modal="true" aria-labelledby="titulo-novo-clima-duelo"
+                    style={{ zIndex: 3000, backgroundImage: `linear-gradient(90deg, rgba(12,24,19,.78), rgba(12,24,19,.34) 66%, rgba(12,24,19,.54)), linear-gradient(0deg, rgba(12,24,19,.58), transparent 62%), url('${visuaisClimaticos[avisoNovoClima]?.imagem ?? '/caatinga-entardecer.webp'}')`, backgroundPosition: `center, center, ${visuaisClimaticos[avisoNovoClima]?.posicao ?? 'center'}` }}>
+                    <div className="aviso-clima-conteudo">
+                        <header className="aviso-clima-cabecalho"><span className="sobretitulo">NOVO BLOCO · BLOCO {estado.bloco}</span><h2 id="titulo-novo-clima-duelo">{ROTULOS_CLIMA[avisoNovoClima] ?? avisoNovoClima}</h2></header>
+                        <div className="aviso-clima-informacoes">
+                            <article className="aviso-clima-cartao"><h3>Efeitos nas cartas</h3><p>{efeitosEventos[avisoNovoClima] ?? 'Um novo evento climático está ativo neste bloco.'}</p></article>
+                            <article className="aviso-clima-cartao"><h3>Espaços afetados</h3><p>No seu ecossistema: {jogador.campos.vegetacao.length} de vegetação e {jogador.campos.animais.length} de animais. Os espaços afetados estão destacados no tabuleiro.</p></article>
+                        </div>
+                        <button className="botao botao-ambar aviso-clima-continuar" type="button" autoFocus onClick={() => { setAvisoNovoClima(null); setAvisoIa(null) }}>Começar novo turno</button>
+                    </div>
+                </section>, document.body,
+            )}
+
+            {estado.fase === 'resultado' && jogador && ia && <ResultadoDuelo estado={estado} jogador={jogador} ia={ia} aoVoltar={aoVoltar} aoJogarNovamente={() => { setEstado(iniciarDuelo(cartasCaatinga)); setEscolhidas([]); setIndiceOferta(0); setFaixasPorCarta({}); setFaixasAguardando({}) }} />}
+        </div>
+    </main>
+}

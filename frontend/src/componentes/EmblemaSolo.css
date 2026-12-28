@@ -1,0 +1,30 @@
+.emblema-solo-arte {
+    --emblema-base: 74px;
+    --crescimento-aro: 0px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: calc(var(--emblema-base) + var(--crescimento-aro));
+    height: calc(var(--emblema-base) + var(--crescimento-aro));
+    vertical-align: middle;
+}
+.emblema-solo-base {
+    position: absolute;
+    z-index: 2;
+    width: var(--emblema-base);
+    height: var(--emblema-base);
+    max-width: none;
+    object-fit: contain;
+}
+.emblema-solo-aro {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+}
+.emblema-solo-aro-novo { border: 3px double #c58a3b; border-radius: 50%; box-shadow: 0 0 0 2px #75401f, inset 0 0 0 3px #f6e3b1; }
+.emblema-solo-pequeno { --emblema-base: 50px; }
+.emblema-solo-bloqueado { opacity: .57; filter: grayscale(1); }

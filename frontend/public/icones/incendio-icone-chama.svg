@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="chama" x2=".2" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffd98b"/><stop offset=".57" stop-color="#f58442"/><stop offset="1" stop-color="#c34c27"/>
+    </linearGradient>
+  </defs>
+  <path d="M33 4c-1 9 4 14 8 19 4 5 8 10 7 16 5-2 7-5 8-9 8 13 0 29-17 31C22 65 9 56 8 43c-1-8 4-16 11-20-1 6 0 10 3 13 4-6 0-14 3-22 2-5 5-8 8-10z" fill="url(#chama)" stroke="#682c21" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M33 30c2 7 8 9 9 16 1 7-4 12-10 12-7 0-12-5-11-11 1-4 4-7 6-9 0 4 1 5 3 6 2-4 2-9 3-14z" fill="#ffe8a5"/>
+</svg>

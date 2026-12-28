@@ -1,0 +1,16 @@
+Como iniciar o backend Spring com PostgreSQL no PowerShell
+
+Abra o PowerShell e execute estas linhas na ordem:
+
+cd "C:\Repositorio GIT\JogoCartas\mvp-react-ts\backend"
+
+$senhaSegura = Read-Host "Senha do ecossistemas_app" -AsSecureString
+$env:ECOSSISTEMAS_DB_PASSWORD = [System.Net.NetworkCredential]::new("", $senhaSegura).Password
+
+mvn spring-boot:run
+
+O PowerShell pedirá a senha do usuário ecossistemas_app. A senha não fica gravada
+neste arquivo. A variável de ambiente vale apenas para essa janela do PowerShell;
+se fechar a janela, execute novamente os comandos.
+
+Para parar o servidor, pressione Ctrl+C nessa janela.

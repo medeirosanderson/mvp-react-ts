@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" preserveAspectRatio="xMidYMax meet">
+  <style>
+  .labareda { transform-origin: 120px 112px; }
+  .externa { animation: labareda-externa 1.8s ease-in-out infinite; }
+  .interna { animation: labareda-interna 1.8s ease-in-out infinite; }
+  .centro { animation: labareda-centro .9s ease-in-out infinite; }
+  .particulas { animation: subir-brasas 1.8s linear infinite; }
+  @keyframes labareda-externa {
+    0%, 100% { transform: skewX(-3deg) scale(.97,.88); }
+    26% { transform: skewX(3deg) scale(.99,1.04); }
+    58% { transform: skewX(-2deg) scale(1.02,.92); }
+    81% { transform: skewX(2deg) scale(.98,1.01); }
+  }
+  @keyframes labareda-interna {
+    0%, 100% { transform: skewX(2deg) scale(.99,.99); }
+    28% { transform: skewX(-5deg) scale(.96,.89); }
+    59% { transform: skewX(4deg) scale(1.02,1.06); }
+    83% { transform: skewX(-2deg) scale(.95,.92); }
+  }
+  @keyframes labareda-centro {
+    0%, 100% { transform: translateX(-2px) scale(.97,.93); }
+    50% { transform: translateX(3px) scale(1.02,1.05); }
+  }
+  @keyframes subir-brasas {
+    0% { transform: translate(1px,9px); opacity: 0; }
+    24% { opacity: .9; }
+    64% { opacity: .65; }
+    100% { transform: translate(7px,-13px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .labareda, .particulas { animation: none; }
+  }
+</style><defs>
+    <linearGradient id="corpo" x2=".15" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f97440"/><stop offset=".53" stop-color="#d94b21"/><stop offset="1" stop-color="#712413"/>
+    </linearGradient>
+    <linearGradient id="calor" x2=".13" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff6bc"/><stop offset=".5" stop-color="#ffd274"/><stop offset="1" stop-color="#ee702c"/>
+    </linearGradient>
+    <radialGradient id="claridade">
+      <stop stop-color="#d95622" stop-opacity=".62"/><stop offset="1" stop-color="#da571e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="120" cy="104" rx="119" ry="45" fill="url(#claridade)"/>
+  <path d="M12 113c1-12 12-17 17-24s3-12 1-17c13 5 17 14 18 23 11-15 5-28 9-41 3-10 8-17 16-20-5 11-1 20 3 25 9 10 14 17 15 28 16-19 4-35 10-55 3-10 11-20 22-26-3 9-5 17-1 27 5 12 23 20 25 39 1 6-1 11-2 17 12-7 18-18 16-30-1-6 0-13 5-19 1 10 8 16 15 23 7 8 9 19 7 31 8-5 13-11 15-20 9 8 12 15 11 25 8-4 15-10 16-17 8 12 5 22-3 31z" class="labareda externa" fill="url(#corpo)"/>
+  <path d="M37 111c4-8 13-13 16-19 6-9 7-18 5-27 9 4 14 13 13 24-1 6 0 11 3 17 9-7 15-12 21-19 8-10 11-20 9-34-1-8 0-16 5-24 1 11 7 20 14 27 11 10 19 23 14 37 10-4 23-14 28-26 10 10 13 22 9 33 8-1 18-7 20-13 6 7 9 15 6 24z" class="labareda interna" fill="url(#calor)"/>
+  <path d="M88 111c2-7 11-14 17-24 4-6 6-12 6-18 9 9 9 17 7 23-2 6 0 11 5 15 11-4 17-13 19-17 6 6 6 14 3 21z" class="labareda centro" fill="#fff1b5" opacity=".89"/>
+  <path d="M13 113c32-5 56 2 91 0s53-6 85-3c11 1 23 1 41-1M44 117h25m71 0h54" fill="none" stroke="#fbb367" stroke-linecap="round" stroke-width="1.6" opacity=".75"/>
+  <g class="particulas" fill="#ffd280">
+    <path d="m44 56 2-6 2 6-2 3zm42-25 2-6 2 6-2 3zm65 14 2-6 2 6-2 3zm38 6 1-5 3 4-2 4zm20 17 2-5 1 5-2 3z"/>
+    <circle cx="29" cy="60" r="1.6"/><circle cx="73" cy="16" r="1.3"/><circle cx="141" cy="24" r="1.6"/><circle cx="181" cy="28" r="1.4"/><circle cx="224" cy="63" r="1.5"/>
+  </g>
+</svg>

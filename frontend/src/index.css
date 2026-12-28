@@ -1,0 +1,25 @@
+
+:root {
+    --fonte-editorial: Georgia, 'Times New Roman', serif;
+    --fonte-interface: 'Segoe UI', system-ui, Arial, sans-serif;
+    --proporcao-carta: 2 / 3;
+    --largura-carta: 220px;
+}
+
+html,
+body,
+#root,
+button,
+input,
+select,
+textarea {
+    font-family: var(--fonte-interface);
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 164">
+  <defs>
+    <linearGradient id="folha" x2="0" y2="1">
+      <stop stop-color="#a2a26b"/>
+      <stop offset="1" stop-color="#6b7444"/>
+    </linearGradient>
+    <radialGradient id="petala">
+      <stop stop-color="#e9ab57"/>
+      <stop offset="1" stop-color="#ffda91"/>
+    </radialGradient>
+    <g id="flor">
+      <path d="M0-5C-6-17-16-11-11-3C-22-3-17 9-8 7C-12 17 0 19 3 9C10 17 18 9 12 3C22-1 13-12 6-6C7-16-3-16 0-5Z" fill="url(#petala)" stroke="#c5874c" stroke-width="1.15"/>
+      <path d="M-4-6 0-1M-8 2l6 0M-3 9l2-5M7 6 3 3M8-4 3-1" fill="none" stroke="#ce924f" stroke-width=".85"/>
+      <circle r="3.1" fill="#ba7c42"/>
+      <circle cx="1" cy="-1" r=".9" fill="#f9cc76"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#70754b" stroke-linecap="round">
+    <path d="M16 158C33 131 44 109 49 85S63 42 76 19" stroke-width="2.8"/>
+    <path d="M49 84Q41 54 30 40M45 104Q64 86 85 68M34 126Q52 119 71 113M24 144Q39 140 55 144M39 115Q30 96 18 94" stroke-width="1.7"/>
+  </g>
+  <g fill="url(#folha)" stroke="#72774a" stroke-width="1">
+    <path d="M43 95C30 76 16 68 4 74C19 82 23 94 43 95Z"/>
+    <path d="M35 134C30 114 23 105 4 97C6 115 15 127 35 134Z"/>
+    <path d="M53 120C63 104 80 96 101 104C87 118 72 125 53 120Z"/>
+    <path d="M37 142C52 130 67 135 76 151C62 147 48 155 37 142Z"/>
+  </g>
+  <path d="M10 75Q28 78 43 95M7 101Q22 113 35 134M53 120Q77 108 95 106M37 142Q56 143 71 149" fill="none" stroke="#71774a" stroke-width=".9" stroke-linecap="round"/>
+  <use href="#flor" transform="translate(76 19) rotate(16) scale(.98)"/>
+  <use href="#flor" transform="translate(30 40) rotate(-12) scale(.85)"/>
+  <use href="#flor" transform="translate(85 68) rotate(30) scale(.88)"/>
+</svg>

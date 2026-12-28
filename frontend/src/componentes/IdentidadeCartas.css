@@ -1,0 +1,317 @@
+/* Espaço consistente entre custo de energia e pontuação em todas as cartas. */
+.carta-rodape {
+    column-gap: 10px;
+}
+
+.rodape-cartao-campanha {
+    gap: 10px;
+}
+
+.preco-mini-loja > span:first-child {
+    display: flex;
+    gap: 10px;
+}
+
+.carta-detalhe-loja footer {
+    gap: 12px;
+}
+
+.ilustracao-habitat-carta {
+    display: block;
+    width: clamp(34px, 14cqw, 48px);
+    height: clamp(34px, 14cqw, 48px);
+    flex: 0 0 auto;
+    object-fit: contain;
+    object-position: center;
+}
+.ilustracao-habitat-carta.habitat-arvores,
+.ilustracao-habitat-carta.habitat-campo-aberto { transform: translateY(-2px); }
+.ilustracao-habitat-carta.habitat-indefinido { border-bottom: 2px solid #9c8259; }
+
+.indicadores-carta-horizontal {
+    position: absolute;
+    z-index: 3;
+    right: clamp(8px, 2.5cqw, 16px);
+    bottom: clamp(45px, 19cqw, 64px);
+    left: clamp(8px, 2.5cqw, 16px);
+    display: flex;
+    align-items: center;
+    gap: clamp(5px, 1.8cqw, 10px);
+    width: auto;
+}
+.indicadores-carta-horizontal .indicador-redondo-carta {
+    display: grid;
+    width: clamp(34px, 14cqw, 46px);
+    aspect-ratio: 1;
+    place-content: center;
+    justify-items: center;
+    gap: 0;
+    border: 1.5px solid #92682e;
+    border-radius: 50%;
+    color: #34271a;
+    background: #e4b44c;
+    box-shadow: 0 2px 5px #2e211b40, inset 0 0 0 2px #fff1c66b;
+    font-family: var(--fonte-interface);
+    line-height: 1;
+}
+.indicadores-carta-horizontal .indicador-redondo-carta > span { font-size: clamp(9px, 3.2cqw, 13px); }
+.indicadores-carta-horizontal .indicador-redondo-carta b { font-size: clamp(11px, 4.1cqw, 17px); font-weight: 900; }
+.indicadores-carta-horizontal .indicador-custo-carta { display:flex; align-items:center; justify-content:center; gap:clamp(3px,1cqw,5px); width:auto; aspect-ratio:auto; padding:0; border:0; border-radius:0; color:#fffaf0; background:transparent; box-shadow:none; }
+.indicadores-carta-horizontal .icone-energia-carta { display:block; width:clamp(17px,7.2cqw,28px); height:clamp(17px,7.2cqw,28px); object-fit:contain; flex:0 0 auto; filter:drop-shadow(0 1px 1px #51351f80); }
+.indicadores-carta-horizontal .indicador-custo-carta b { color:#ffe9b5; font-size:clamp(18px,7.5cqw,29px); font-weight:900; line-height:1; -webkit-text-stroke:1.8px #51351f; paint-order:stroke fill; text-shadow:none; }
+.indicadores-carta-horizontal .indicador-pontos-carta { width:auto; min-width:clamp(32px,11.5cqw,46px); aspect-ratio:auto; flex:0 0 auto; align-self:center; margin-left:auto; padding:0; border:0; border-radius:0; color:#234a36; background:transparent; box-shadow:none; font-family:'Bookman Old Style', 'Palatino Linotype', Georgia, serif; font-size:clamp(32px,11.5cqw,46px); font-weight:800; letter-spacing:-.045em; line-height:1; text-align:right; -webkit-text-stroke:.55px #f5e6c7; paint-order:stroke fill; text-shadow:0 1px 1px #f5e6c7a6; }
+.indicadores-carta-horizontal .indicador-pontos-carta b { font-size:inherit; font-weight:inherit; }
+
+/* Tons de habitat mais profundos, mantendo contraste no rodapé das cartas. */
+.carta-visual, .carta-preparacao, .loja-solo-carta, .baralhos-solo-carta-grade,
+.cartao-gerenciador-campanha, .mini-carta-loja, .carta-detalhe-loja {
+    --fundo-habitat-carta: #f3efdf;
+    --borda-habitat-carta: #6d8052;
+    --texto-habitat-carta: #344c35;
+}
+.carta-visual.habitat-agua, .carta-preparacao.habitat-agua, .loja-solo-carta.habitat-agua,
+.baralhos-solo-carta-grade.habitat-agua, .cartao-gerenciador-campanha.habitat-agua,
+.mini-carta-loja.habitat-agua, .carta-detalhe-loja.habitat-agua { --fundo-habitat-carta:#a9d0da; --borda-habitat-carta:#2f687c; --texto-habitat-carta:#204f60; }
+.carta-visual.habitat-arbustos, .carta-preparacao.habitat-arbustos, .loja-solo-carta.habitat-arbustos,
+.baralhos-solo-carta-grade.habitat-arbustos, .cartao-gerenciador-campanha.habitat-arbustos,
+.mini-carta-loja.habitat-arbustos, .carta-detalhe-loja.habitat-arbustos { --fundo-habitat-carta:#c4d793; --borda-habitat-carta:#5c752c; --texto-habitat-carta:#3e5628; }
+.carta-visual.habitat-arvores, .carta-preparacao.habitat-arvores, .loja-solo-carta.habitat-arvores,
+.baralhos-solo-carta-grade.habitat-arvores, .cartao-gerenciador-campanha.habitat-arvores,
+.mini-carta-loja.habitat-arvores, .carta-detalhe-loja.habitat-arvores { --fundo-habitat-carta:#afcea8; --borda-habitat-carta:#386441; --texto-habitat-carta:#285334; }
+.carta-visual.habitat-campo-aberto, .carta-preparacao.habitat-campo-aberto, .loja-solo-carta.habitat-campo-aberto,
+.baralhos-solo-carta-grade.habitat-campo-aberto, .cartao-gerenciador-campanha.habitat-campo-aberto,
+.mini-carta-loja.habitat-campo-aberto, .carta-detalhe-loja.habitat-campo-aberto { --fundo-habitat-carta:#dfbb7c; --borda-habitat-carta:#925523; --texto-habitat-carta:#70431f; }
+.carta-visual.habitat-rocha, .carta-preparacao.habitat-rocha, .loja-solo-carta.habitat-rocha,
+.baralhos-solo-carta-grade.habitat-rocha, .cartao-gerenciador-campanha.habitat-rocha,
+.mini-carta-loja.habitat-rocha, .carta-detalhe-loja.habitat-rocha { --fundo-habitat-carta:#bac9ce; --borda-habitat-carta:#536b74; --texto-habitat-carta:#3d5359; }
+
+.carta-visual:not(.carta-predadora):not(.carta-rara-conservacao),
+.carta-preparacao:not(.carta-predadora):not(.carta-rara-conservacao),
+.loja-solo-carta:not(.predadora):not(.rara), .baralhos-solo-carta-grade:not(.predadora):not(.rara),
+.cartao-gerenciador-campanha:not(.carta-predadora):not(.carta-rara-conservacao),
+.mini-carta-loja:not(.carta-predadora):not(.carta-rara-conservacao),
+.carta-detalhe-loja:not(.carta-predadora):not(.carta-rara-conservacao) {
+    border-color: var(--borda-habitat-carta) !important;
+    background-color: var(--fundo-habitat-carta) !important;
+    color: var(--texto-habitat-carta);
+}
+.nome-destaque-carta {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: #34271d;
+    font-family: 'Bookman Old Style', 'Palatino Linotype', Georgia, serif;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.08;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px #fff7e5a8;
+}
+.carta-rodape-nome {
+    position: absolute;
+    z-index: 3;
+    right: clamp(48px, 19cqw, 64px);
+    bottom: clamp(8px, 2cqw, 15px);
+    left: clamp(8px, 2.5cqw, 16px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    min-height: 14%;
+    align-items: flex-start;
+}
+.carta-rodape-nome .nome-destaque-carta { font-size: clamp(14px, 7cqw, 28px); }
+.indicadores-carta-horizontal.indicadores-com-preco-carta { bottom:clamp(36px,15cqw,52px); gap:clamp(3px,1.2cqw,7px); }
+.indicador-preco-carta { display:inline-flex; flex:0 1 auto; align-items:center; gap:clamp(4px,1.3cqw,6px); min-width:0; margin-left:clamp(6px,2.4cqw,12px); color:#234a36; white-space:nowrap; }
+.indicador-preco-carta img { display:block; width:clamp(24px,8cqw,30px); height:clamp(24px,8cqw,30px); flex:0 0 auto; object-fit:contain; }
+.indicador-preco-carta b { color:inherit; font:800 clamp(27px,10cqw,38px)/1 'Bookman Old Style', 'Palatino Linotype', Georgia, serif; font-variant-numeric:tabular-nums; }
+.carta-visual.carta-predadora .nome-destaque-carta,
+.carta-preparacao.carta-predadora .nome-destaque-carta,
+.loja-solo-carta.predadora .nome-destaque-carta,
+.baralhos-solo-carta-grade.predadora .nome-destaque-carta,
+.cartao-gerenciador-campanha.carta-predadora .nome-destaque-carta,
+.mini-carta-loja.carta-predadora .nome-destaque-carta,
+.carta-detalhe-loja.carta-predadora .nome-destaque-carta { color:#681f26; }
+.carta-visual.carta-rara-conservacao .nome-destaque-carta,
+.carta-preparacao.carta-rara-conservacao .nome-destaque-carta,
+.loja-solo-carta.rara .nome-destaque-carta,
+.baralhos-solo-carta-grade.rara .nome-destaque-carta,
+.cartao-gerenciador-campanha.carta-rara-conservacao .nome-destaque-carta,
+.mini-carta-loja.carta-rara-conservacao .nome-destaque-carta,
+.carta-detalhe-loja.carta-rara-conservacao .nome-destaque-carta { color:#512b69; }
+
+/* Moldura comum: o nome e os três indicadores ocupam o mesmo lugar em todas as telas. */
+.carta-visual,
+.carta-preparacao,
+.loja-solo-carta,
+.baralhos-solo-carta-resumo,
+.cartao-resumo-campanha,
+.mini-carta-loja,
+.carta-detalhe-loja {
+    position: relative;
+    container-type: inline-size;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 0;
+}
+.carta-visual:not(.carta-predadora):not(.carta-rara-conservacao)::after,
+.carta-preparacao:not(.carta-predadora):not(.carta-rara-conservacao)::after,
+.loja-solo-carta:not(.predadora):not(.rara)::after,
+.baralhos-solo-carta-resumo::after,
+.cartao-resumo-campanha:not(.carta-predadora):not(.carta-rara-conservacao)::after,
+.mini-carta-loja:not(.carta-predadora):not(.carta-rara-conservacao)::after,
+.carta-detalhe-loja:not(.carta-predadora):not(.carta-rara-conservacao)::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, transparent 48%, color-mix(in srgb, var(--fundo-habitat-carta, #f3efdf) 20%, transparent) 61%, color-mix(in srgb, var(--fundo-habitat-carta, #f3efdf) 88%, transparent) 79%, var(--fundo-habitat-carta, #f3efdf) 94%);
+    content: '';
+    pointer-events: none;
+}
+.carta-preparacao .imagem-carta-preparacao,
+.loja-solo-carta .loja-solo-arte,
+.baralhos-solo-carta-resumo .baralhos-solo-arte-carta,
+.cartao-resumo-campanha > img,
+.mini-carta-loja > img,
+.carta-detalhe-loja > img {
+    position: absolute;
+    z-index: 0;
+    inset: 0 0 8%;
+    display: block;
+    width: 100%;
+    height: 92%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+}
+.carta-preparacao .imagem-carta-preparacao img,
+.loja-solo-carta .loja-solo-arte img,
+.baralhos-solo-carta-resumo .baralhos-solo-arte-carta img,
+.cartao-resumo-campanha > img,
+.mini-carta-loja > img,
+.carta-detalhe-loja > img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: inherit;
+    object-fit: cover;
+    object-position: center 35%;
+}
+.cartao-resumo-campanha > img,
+.mini-carta-loja > img,
+.carta-detalhe-loja > img { height: 92%; }
+.carta-rodape-nome { right: clamp(8px, 2.5cqw, 16px); bottom: clamp(6px, 1.8cqw, 10px); left: clamp(9px, 2.8cqw, 18px); }
+.indicadores-carta-horizontal { right:clamp(8px,2.5cqw,16px); bottom:clamp(28px,12cqw,40px); left:clamp(8px,2.5cqw,16px); }
+.cartao-resumo-campanha .carta-rodape-nome { text-align: left; }
+.mini-carta-loja .carta-rodape-nome,
+.carta-detalhe-loja .carta-rodape-nome { text-align: left; }
+.carta-visual.carta-predadora::after,
+.carta-preparacao.carta-predadora::after,
+.loja-solo-carta.predadora::after,
+.baralhos-solo-carta-grade.predadora .baralhos-solo-carta-resumo::after,
+.cartao-gerenciador-campanha.carta-predadora .cartao-resumo-campanha::after,
+.mini-carta-loja.carta-predadora::after,
+.carta-detalhe-loja.carta-predadora::after {
+    background: linear-gradient(to bottom, transparent 48%, #dfa39c2e 61%, #dfa39cdf 79%, #dfa39c 94%);
+}
+.carta-visual.carta-rara-conservacao::after,
+.carta-preparacao.carta-rara-conservacao::after,
+.loja-solo-carta.rara::after,
+.baralhos-solo-carta-grade.rara .baralhos-solo-carta-resumo::after,
+.cartao-gerenciador-campanha.carta-rara-conservacao .cartao-resumo-campanha::after,
+.mini-carta-loja.carta-rara-conservacao::after,
+.carta-detalhe-loja.carta-rara-conservacao::after {
+    background: linear-gradient(to bottom, transparent 48%, #c7a5da2e 61%, #c7a5dadf 79%, #c7a5da 94%);
+}
+.carta-preparacao .carta-rodape-nome,
+.baralhos-solo-carta-resumo .carta-rodape-nome,
+.cartao-resumo-campanha .carta-rodape-nome,
+.mini-carta-loja .carta-rodape-nome,
+.carta-detalhe-loja .carta-rodape-nome { z-index: 2; }
+.carta-preparacao .indicadores-carta-horizontal,
+.baralhos-solo-carta-resumo .indicadores-carta-horizontal,
+.cartao-resumo-campanha .indicadores-carta-horizontal,
+.mini-carta-loja .indicadores-carta-horizontal,
+.carta-detalhe-loja .indicadores-carta-horizontal { z-index: 3; }
+.cartao-resumo-campanha .carta-rodape-nome { bottom: 10px; }
+.carta-detalhe-loja { flex: 0 0 auto; }
+.carta-detalhe-loja .carta-rodape-nome { bottom: 12px; }
+.baralhos-solo-carta-modal-card { width: min(100%, 260px); flex: 0 0 auto; aspect-ratio: 2/3; align-self: center; border: 1px solid var(--borda-habitat-carta,#6d8052); border-radius: 14px; box-shadow: 0 8px 18px #49351a2b; }
+.baralhos-solo-carta-modal-card .baralhos-solo-arte-carta { position:absolute; z-index:0; inset:0 0 8%; width:100%; height:auto; aspect-ratio:auto; border:0; border-radius:inherit; }
+.baralhos-solo-carta-modal-card .carta-rodape-nome { bottom:10px; }
+.baralhos-solo-carta-modal-card .indicadores-carta-horizontal { z-index:3; }
+.baralhos-solo-carta-modal-card.predadora::after { background:linear-gradient(to bottom, transparent 48%, #dfa39c2e 61%, #dfa39cdf 79%, #dfa39c 94%); }
+.baralhos-solo-carta-modal-card.rara::after { background:linear-gradient(to bottom, transparent 48%, #c7a5da2e 61%, #c7a5dadf 79%, #c7a5da 94%); }
+
+@media (max-width: 560px) {
+    .indicadores-carta-horizontal { bottom:clamp(26px,12cqw,36px); gap:4px; }
+    .indicadores-carta-horizontal .ilustracao-habitat-carta { width:clamp(34px,14cqw,48px); height:clamp(34px,14cqw,48px); }
+    .indicadores-carta-horizontal .indicador-custo-carta { width:auto; }
+    .indicadores-carta-horizontal .indicador-pontos-carta { width:auto; font-size:clamp(32px,11.5cqw,46px); }
+    .indicadores-carta-horizontal.indicadores-com-preco-carta { bottom:clamp(34px,14cqw,46px); gap:2px; }
+    .indicadores-com-preco-carta .ilustracao-habitat-carta { width:clamp(28px,12cqw,36px); height:clamp(28px,12cqw,36px); }
+    .indicadores-com-preco-carta .icone-energia-carta { width:clamp(15px,6cqw,20px); height:clamp(15px,6cqw,20px); }
+    .indicadores-com-preco-carta .indicador-custo-carta { gap:2px; }
+    .indicadores-com-preco-carta .indicador-custo-carta b { font-size:clamp(16px,5.8cqw,22px); }
+    .indicadores-com-preco-carta .indicador-preco-carta { margin-left:5px; gap:3px; }
+    .indicadores-com-preco-carta .indicador-preco-carta img { width:clamp(22px,7.5cqw,27px); height:clamp(22px,7.5cqw,27px); }
+    .indicadores-com-preco-carta .indicador-preco-carta b { font-size:clamp(25px,9cqw,33px); }
+    .indicadores-com-preco-carta .indicador-pontos-carta { min-width:clamp(26px,9cqw,34px); font-size:clamp(26px,9cqw,34px); }
+    .carta-rodape-nome { right: clamp(8px, 2.5cqw, 14px); bottom:clamp(5px,1.6cqw,8px); }
+}
+
+/* Identidade visual das cartas predadoras. */
+.carta-predadora {
+    color: #581b25;
+    border-color: #7f2633 !important;
+    background: linear-gradient(145deg, #dfa39c, #ca827b) !important;
+    box-shadow: 0 5px 12px rgba(46, 39, 26, .14), inset 0 0 0 3px rgba(255, 238, 236, .92), inset 0 0 0 5px rgba(127, 38, 51, .76) !important;
+}
+
+.carta-predadora .carta-titulo,
+.carta-predadora .nome-cartao-campanha,
+.carta-predadora h2 {
+    color: #581b25;
+}
+
+.carta-predadora .selo-habitat,
+.carta-predadora .selo-habitat-carta {
+    color: #fff8f6;
+    border-color: rgba(255, 255, 255, .7);
+    background: #7f2633;
+}
+
+.carta-predadora .carta-rodape,
+.carta-predadora .rodape-cartao-campanha,
+.carta-predadora footer,
+.carta-predadora .carta-rodape > span:first-child,
+.carta-predadora .rodape-cartao-campanha > span:first-child,
+.carta-predadora footer > span:first-child,
+.carta-predadora .custo-energia-mini,
+.carta-predadora .total-pontos-carta,
+.carta-predadora .resumo-pontos-carta,
+.carta-predadora .rodape-cartao-campanha > span:last-child,
+.carta-predadora footer > span:last-child,
+.carta-predadora .pontos-mini,
+.carta-predadora .preco-mini-loja > b,
+.carta-detalhe-loja.carta-predadora ~ .compra-rodape-loja .linha-preco-compra strong {
+    color: #7f2633;
+}
+
+.cartao-gerenciador-campanha.carta-predadora,
+.cartao-rara-conservacao .cartao-resumo-campanha.carta-predadora,
+.mini-carta-loja.carta-predadora,
+.carta-detalhe-loja.carta-predadora {
+    border-color: #7f2633;
+    background: linear-gradient(145deg, #dfa39c, #ca827b);
+}

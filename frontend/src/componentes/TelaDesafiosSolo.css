@@ -1,0 +1,124 @@
+.desafios-solo-cena {
+    --creme: #ffebc5;
+    --verde: #254229;
+    --marrom: #69482b;
+    --terracota: #943e22;
+    min-height: 100dvh;
+    padding-bottom: clamp(54px, 10vh, 90px);
+    color: var(--verde);
+    font-family: var(--fonte-interface);
+    margin: -8px;
+    width: calc(100% + 16px);
+}
+.desafios-solo-cena, .desafios-solo-cena * { box-sizing: border-box; }
+.desafios-solo-pagina {
+    position: relative;
+    width: min(94%, 1580px);
+    margin: clamp(12px, 1.8vh, 20px) auto 0;
+    padding: clamp(20px, 2vw, 32px);
+    border: 3px solid #a64a21;
+    border-radius: 24px;
+    box-shadow: inset 0 0 0 4px #ffefd0, inset 0 0 0 6px #c66e39, 0 5px 0 #843918;
+    background: var(--creme) url('/perfis-solo/papel.svg') center / 334px 242px repeat;
+}
+.desafios-solo-titulo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 22px; }
+.desafios-solo-sobretitulo { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 7px; margin: 0; color: #80572d; font-size: 1rem; font-weight: 850; letter-spacing: .13em; }
+.desafios-solo-sobretitulo img { width: 25px; height: 25px; border-radius: 50%; object-fit: cover; }
+.desafios-solo-titulo h1 { grid-column: 2; grid-row: 1; justify-self: center; margin: 0; text-align: center; font: 700 clamp(2rem, 3vw, 3.2rem) / 1.05 Georgia, serif; }
+.desafios-solo-abas { display:flex; align-items:stretch; gap:7px; margin:0 0 16px; padding:4px 3px 8px; overflow-x:auto; border-bottom:2px solid #bd875a; scrollbar-color:#a96a3d transparent; }
+.desafios-solo-abas button { flex:0 0 auto; min-height:40px; padding:8px 14px; border:1px solid #b78354; border-radius:10px; color:#69482b; background:#fff0d5c7; font:800 .88rem var(--fonte-interface); white-space:nowrap; cursor:pointer; transition:color .15s,background .15s,box-shadow .15s; }
+.desafios-solo-abas button:hover { background:#f3dfb9; box-shadow:0 2px 5px #56351e2b; }
+.desafios-solo-abas button.ativa { border-color:#315737; color:#fff4dc; background:#315737; box-shadow:0 2px 0 #1e3825; }
+.desafios-solo-abas button:focus-visible { outline:3px solid #16748a; outline-offset:2px; }
+.desafios-solo-painel-emblemas { min-height:clamp(330px, 54vh, 660px); padding:14px 4px 10px; }
+.desafios-solo-painel-emblemas > header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; padding-bottom:9px; border-bottom:1px solid #bd875a80; }
+.desafios-solo-painel-emblemas > header h2 { margin:0; font:700 clamp(1.15rem,1.6vw,1.5rem)/1.15 Georgia,serif; }
+.desafios-solo-painel-emblemas > header span { color:#765232; font-size:.78rem; font-weight:800; white-space:nowrap; }
+.desafios-solo-colecao-aba { display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); align-content:start; gap:12px 8px; }
+.desafios-solo-vazio { margin:30px auto; color:#715336; text-align:center; font-size:.9rem; }
+.desafios-solo-emblema {
+    display: flex;
+    min-width: 0;
+    min-height: 118px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 3px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--verde);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+.desafios-solo-emblema:focus-visible { outline: 2px solid #16748a; outline-offset: 2px; }
+.desafios-solo-emblema > span:first-child { transition: outline .14s ease; }
+.desafios-solo-emblema:hover .emblema-solo-arte img { filter: drop-shadow(0 3px 3px #543a3455); }
+.desafios-solo-emblema[aria-pressed="true"] .emblema-solo-arte { outline: 2px solid #a64a21; outline-offset: 3px; border-radius: 50%; }
+.desafios-solo-emblema strong { max-width: 100%; text-align: center; font: 700 .91rem / 1.18 Georgia, serif; }
+.desafios-solo-emblema .emblema-solo-arte { --emblema-base: 72px; }
+.desafios-solo-emblema .emblema-solo-bloqueado { opacity: 1; }
+.desafios-solo-emblema .emblema-solo-bloqueado img { filter: grayscale(1); opacity: .58; }
+
+.desafios-solo-detalhes {
+    position: fixed;
+    z-index: 20;
+    width: min(355px, calc(100vw - 24px));
+    padding: 16px;
+    border: 1.5px solid #a64a21;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px #39231842, inset 0 0 0 3px #ffefd0;
+    color: var(--verde);
+    background: #fff3d9 url('/perfis-solo/papel.svg') center / 334px 242px repeat;
+}
+.desafios-solo-fechar { position: absolute; top: 7px; right: 8px; width: 29px; height: 29px; border: 1px solid #bd875a; border-radius: 50%; color: var(--marrom); background: #ffefd1; font: 1.15rem / 1 'Segoe UI', sans-serif; cursor: pointer; }
+.desafios-solo-fechar:focus-visible { outline: 3px solid #16748a; outline-offset: 2px; }
+.desafios-solo-detalhes-cabecalho { display: flex; align-items: center; gap: 10px; padding: 0 22px 11px 0; border-bottom: 1px solid #b784547f; }
+.desafios-solo-detalhes-cabecalho .emblema-solo-arte { --emblema-base: 65px; }
+.desafios-solo-etapa { margin: 0; color: #7c4726; font-size: .74rem; font-weight: 850; }
+.desafios-solo-detalhes h2 { margin: 2px 0 3px; font: 700 1.22rem / 1.1 Georgia, serif; }
+.desafios-solo-descricao { margin: 0; color: var(--marrom); font-size: .8rem; line-height: 1.3; }
+.desafios-solo-progresso-titulo { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 10px 0 7px; }
+.desafios-solo-progresso-titulo h3 { margin: 0; font-size: .88rem; }
+.desafios-solo-progresso-titulo span { padding: 4px 7px; border-radius: 8px; color: #29462b; background: #e1e5bd; font-size: .73rem; font-weight: 850; white-space: nowrap; }
+.desafios-solo-trilha { position: relative; display: grid; grid-template-columns: repeat(var(--etapas), 1fr); gap: 3px; margin: 7px 0 9px; }
+.desafios-solo-trilha::before { position: absolute; top: 10px; right: 8%; left: 8%; height: 3px; background: #d5c3a0; content: ''; }
+.desafios-solo-marco { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; color: #6b543b; font-size: .67rem; font-weight: 750; }
+.desafios-solo-marco i { display: grid; place-items: center; width: 21px; height: 21px; border: 1.5px solid #b7996f; border-radius: 50%; color: #fff; background: #eadbc0; font-style: normal; }
+.desafios-solo-marco.conquistado i { border-color: #6e8a61; background: #3c593b; }
+.desafios-solo-marco.proximo { color: #984d25; }
+.desafios-solo-marco.proximo i { border: 2px solid #9b542d; background: #ce9556; box-shadow: inset 0 0 0 3px #fff3d3; }
+.desafios-solo-alvo { margin-top: 9px; padding: 9px 10px; border: 1px solid #c49566; border-radius: 10px; background: #fff0d1; }
+.desafios-solo-alvo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.desafios-solo-alvo-linha > span { display: grid; }
+.desafios-solo-alvo small { color: var(--marrom); font-size: .76rem; }
+.desafios-solo-alvo strong { font-size: .98rem; }
+.desafios-solo-alvo-linha > b { font-size: .8rem; }
+.desafios-solo-alvo progress { appearance: none; display: block; width: 100%; height: 9px; margin: 8px 0 4px; overflow: hidden; border: 0; border-radius: 999px; background: #243f2a; }
+.desafios-solo-alvo progress::-webkit-progress-bar { background: #243f2a; }
+.desafios-solo-alvo progress::-webkit-progress-value { border-radius: inherit; background: linear-gradient(#8ab533, #5a841e); }
+.desafios-solo-alvo progress::-moz-progress-bar { background: #6f9b25; }
+.desafios-solo-status { display: flex; justify-content: space-between; gap: 6px; margin: 0; color: var(--marrom); font-size: .75rem; }
+.desafios-solo-status strong { color: var(--verde); }
+.desafios-solo-alvo > p { margin: 5px 0 0; color: var(--marrom); font-size: .8rem; }
+.desafios-solo-rodape { margin: 8px 0 0; color: var(--marrom); font-size: .72rem; }
+
+@media (max-width: 1120px) {
+}
+@media (max-width: 620px) {
+    .desafios-solo-titulo { grid-template-columns: 1fr; gap: 5px; }
+    .desafios-solo-sobretitulo { grid-column: 1; grid-row: 1; font-size: .72rem; }
+    .desafios-solo-sobretitulo img { width: 27px; height: 27px; }
+    .desafios-solo-titulo h1 { grid-column: 1; grid-row: 2; justify-self: center; }
+    .desafios-solo-abas { gap:5px; margin-bottom:10px; padding:4px 3px 8px; }
+    .desafios-solo-abas button { min-height:37px; padding:7px 10px; font-size:.78rem; }
+    .desafios-solo-painel-emblemas { min-height:55vh; padding:10px 0; }
+    .desafios-solo-colecao-aba { grid-template-columns:repeat(auto-fill,minmax(82px,1fr)); gap:7px 3px; }
+    .desafios-solo-emblema { min-height: 105px; }
+    .desafios-solo-emblema .emblema-solo-arte { --emblema-base: 60px; }
+    .desafios-solo-emblema strong { font-size: .8rem; }
+    .desafios-solo-detalhes { width: min(330px, calc(100vw - 24px)); }
+}
+
+

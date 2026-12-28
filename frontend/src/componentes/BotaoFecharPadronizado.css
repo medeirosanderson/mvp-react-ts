@@ -1,0 +1,40 @@
+.botao-fechar-padronizado {
+    box-sizing: border-box !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border: 2px solid #f2d6a4 !important;
+    border-radius: 50% !important;
+    color: #fff4dd !important;
+    background: linear-gradient(145deg, #c25631, #96321f) !important;
+    box-shadow: inset 0 1px 0 #fff1c866, 0 2px 0 #6d281c, 0 4px 8px #24180f55 !important;
+    font: 800 24px/1 Arial, sans-serif !important;
+    text-align: center !important;
+    cursor: pointer;
+    transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
+}
+
+.botao-fechar-padronizado:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 #fff1c888, 0 3px 0 #6d281c, 0 6px 10px #24180f66 !important;
+}
+
+.botao-fechar-padronizado:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.botao-fechar-padronizado:focus-visible {
+    outline: 3px solid #16748a !important;
+    outline-offset: 3px;
+}
+
+.botao-fechar-padronizado:disabled {
+    cursor: progress;
+    opacity: .65;
+}

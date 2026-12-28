@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>BiOsDeck · Prévia dos efeitos guache</title>
+<style>
+body{margin:0;padding:28px;color:#fff2d4;font-family:Georgia,serif;background:#3c432d}h1{font-size:27px}button{padding:10px 20px;cursor:pointer;border:1px solid #e2c17d;border-radius:10px;background:#fff0d5;color:#2f4935;font-weight:bold}.grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin:30px 0 120px}.slot-carta-com-bonus{position:relative;min-width:0;--espera-encaixe:0ms}.slot-carta-com-bonus>img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;box-shadow:0 7px 18px #0006}.slot-carta-com-bonus>p{position:absolute;top:0;left:8px;padding:5px 8px;border-radius:8px;background:#243b2c;z-index:7}@media(max-width:750px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><h1>Prévia dos cinco efeitos em guache</h1><p>Reprodução isolada com o mesmo componente usado na partida.</p><div id="root"></div>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import ReacaoHabitat,{prepararArtesHabitat} from '/src/componentes/ReacaoHabitat.tsx';
+const cartas=[['Árvores','sagui'],['Arbustos','tatu-bola'],['Água','acara'],['Campo aberto','prea'],['Rocha','moco']];
+prepararArtesHabitat();
+function Previa(){const [rodada,setRodada]=React.useState(0);return React.createElement(React.Fragment,null,
+React.createElement('button',{onClick:()=>setRodada(v=>v+1)},'Reproduzir efeitos'),
+React.createElement('div',{className:'grade'},cartas.map(([habitat,id])=>React.createElement('div',{className:'slot-carta-com-bonus',key:id},React.createElement('img',{src:`/cartas/guache/${id}.webp`,alt:id}),React.createElement('p',null,habitat),rodada>0&&React.createElement(ReacaoHabitat,{key:rodada,habitat})))));}
+createRoot(document.getElementById('root')).render(React.createElement(Previa));
+</script></html>

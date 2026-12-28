@@ -1,0 +1,212 @@
+.hub-tela {
+    margin: -8px;
+    width: calc(100% + 16px);
+    height: 100dvh;
+    overflow: hidden;
+    background: #29281c;
+    color: #fff1cb;
+}
+.hub-atlas {
+    position: relative;
+    isolation: isolate;
+    height: 100%;
+    background:
+        linear-gradient(180deg, #20180c42, transparent 19%, transparent 60%, #241a1266),
+        url('/hub/regiao-inicial/atlas-vale-do-sapoti-placa-menor.webp') center / cover;
+}
+.hub-palco, .hub-ilustracao { position: absolute; inset: 0; }
+.hub-ilustracao > img { display: block; width: 100%; height: 100%; }
+.hub-titulo-acessivel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.hub-cabecalho {
+    position: absolute;
+    z-index: 1;
+    inset: clamp(8px, 1.65vh, 19px) clamp(9px, 1.8vw, 34px) auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+}
+.hub-marca {
+    font: 700 clamp(22px, 2.25vw, 44px)/1 Georgia, serif;
+    text-shadow: 0 2px 3px #211509, 0 0 12px #211509;
+}
+.hub-acoes {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    align-items: center;
+    justify-items: stretch;
+    gap: 4px 6px;
+}
+.hub-nome-campanha {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+    max-width: 100%;
+    font-size: .75rem;
+    line-height: 1.2;
+    text-shadow: 0 1px 3px #211509, 0 0 9px #211509;
+    overflow-wrap: anywhere;
+}
+.hub-saldo {
+    align-content: center;
+    padding: 4px 8px;
+    border: 1px solid #e5c481;
+    border-radius: 7px;
+    background: #72421eea;
+    color: #fff2cc;
+    font-weight: 800;
+    font-size: .85rem;
+    white-space: nowrap;
+}
+.hub-tela button {
+    border: 1px solid #d1ad70;
+    border-radius: 7px;
+    padding: 5px 8px;
+    background: #3b3023dc;
+    color: #fff1cb;
+    font: 600 .82rem var(--fonte-interface);
+    cursor: pointer;
+}
+.hub-acoes button { pointer-events: auto; white-space: nowrap; }
+.hub-tela button:hover { background: #594529; }
+.hub-tela button:focus-visible { outline: 2px solid #ffce75; outline-offset: 2px; }
+.hub-tela button:disabled { cursor: default; }
+.hub-tela .hub-pin {
+    position: absolute;
+    display: grid;
+    place-items: start center;
+    width: clamp(28px, 3.5vw, 48px);
+    height: clamp(30px, 3.8vw, 52px);
+    padding: 0;
+    transform: translate(-50%, -100%);
+    background: transparent;
+    border: 0;
+}
+.hub-tela .hub-pin:is(:hover, :active, :focus-visible) {
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+}
+.hub-emblema {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    border: 1.5px solid #f3cf89;
+    border-radius: 50%;
+    color: #ffe6ae;
+}
+.hub-emblema svg { width: 66%; height: 66%; }
+.hub-pin .hub-emblema {
+    width: 78%;
+    position: relative;
+    box-shadow: 0 2px 5px #1b140bc9;
+}
+.hub-pin .hub-emblema::after {
+    content: '';
+    position: absolute;
+    top: 99%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top: 7px solid #f3cf89;
+}
+.hub-pin:hover .hub-emblema, .hub-pin:focus-visible .hub-emblema, .hub-pin.em-destaque .hub-emblema {
+    box-shadow: 0 0 0 2px #fff1ca, 0 0 14px #ffcd6b;
+}
+.hub-legenda {
+    position: absolute;
+    right: clamp(9px, 1.8vw, 34px);
+    bottom: clamp(9px, 3vh, 32px);
+    display: grid;
+    gap: 3px;
+}
+.hub-tela .hub-legenda button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 31px;
+    padding: 3px 10px 3px 4px;
+    border-color: transparent;
+    background: linear-gradient(90deg, #211a12e6, #211a12bd 85%, #211a1200);
+    text-align: left;
+}
+.hub-tela .hub-legenda button:hover, .hub-tela .hub-legenda button:focus-visible {
+    background: linear-gradient(90deg, #533d23, #36291be6);
+    border-color: #c4a05c;
+}
+.hub-legenda .hub-emblema { width: 23px; flex: 0 0 auto; }
+.hub-controles { position: absolute; left: 13px; bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.hub-controles [role="status"] { text-shadow: 0 1px 4px #211509; }
+.hub-tela .hub-som { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+@media (max-width: 1100px) and (min-aspect-ratio: 6/5) {
+    .hub-cabecalho { align-items: center; }
+    .hub-acoes { margin-top: clamp(34px, 9vh, 74px); }
+}
+@media (max-aspect-ratio: 6/5) {
+    .hub-atlas {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        background-image: linear-gradient(#261d11b8, #251b0c75 35%, #211a10b8), url('/hub/regiao-inicial/atlas-vale-do-sapoti.webp');
+    }
+    .hub-cabecalho {
+        position: relative;
+        inset: auto;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 8px 10px;
+    }
+    .hub-palco {
+        position: relative;
+        display: grid;
+        place-items: center;
+        container-type: size;
+    }
+    .hub-ilustracao {
+        position: relative;
+        inset: auto;
+        width: min(100cqw, calc(100cqh * 1671 / 941));
+        aspect-ratio: 1671 / 941;
+    }
+    .hub-legenda {
+        position: relative;
+        inset: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 6px 8px 52px;
+    }
+    .hub-nome-campanha { justify-self: start; }
+}
+@media (max-height: 420px) and (min-aspect-ratio: 6/5) {
+    .hub-legenda { gap: 1px; }
+    .hub-tela .hub-legenda button { min-height: 24px; padding-block: 1px; font-size: .75rem; }
+    .hub-legenda .hub-emblema { width: 18px; }
+}
+.hub-painel {
+    margin: -8px;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: linear-gradient(#202b21aa, #202b21aa), url('/hub/regiao-inicial/atlas-vale-do-sapoti.webp') center / cover;
+}
+.hub-painel article {
+    width: min(540px, 100%);
+    box-sizing: border-box;
+    background: #f2e2be;
+    color: #283b2c;
+    border: 3px solid #ad8754;
+    border-radius: 18px;
+    padding: clamp(20px, 4vw, 36px);
+    box-shadow: 0 14px 40px #21180c55;
+}
+.hub-painel h1 { font: 700 32px Georgia, serif; margin: 0 0 12px; }
+.hub-painel-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }

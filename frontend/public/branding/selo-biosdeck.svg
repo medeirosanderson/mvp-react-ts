@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="papel" x1="14" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8e6"/><stop offset="1" stop-color="#e8d5a8"/></linearGradient>
+    <linearGradient id="verde" x1="18" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#476742"/><stop offset="1" stop-color="#203b2b"/></linearGradient>
+  </defs>
+  <path d="M12 15.5 42 10l8 38-30 5.5-8-38Z" fill="url(#papel)" stroke="#805d37" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="m18 10 30 5 2 39-30-5-2-39Z" fill="url(#papel)" stroke="#31533b" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M24 42c8-10 11-18 18-25m-12 17c-6 0-9-4-9-9 6 0 9 3 9 9Zm6-8c0-6 3-9 9-10 1 6-2 9-9 11Z" stroke="url(#verde)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 41c-1-5 3-9 8-9 5 0 9 4 9 9 0 4-3 7-7 7-2 0-4-1-5-2-2 2-5 2-7 0-3-3-1-7 2-8Z" fill="#d7b45d" stroke="#805d37" stroke-width="1.5"/>
+  <circle cx="37" cy="39" r="1.45" fill="#fff2d1"/><circle cx="42" cy="36.5" r="1.45" fill="#fff2d1"/><circle cx="47" cy="39" r="1.45" fill="#fff2d1"/><circle cx="40" cy="43.5" r="1.35" fill="#fff2d1"/><circle cx="45" cy="44" r="1.35" fill="#fff2d1"/>
+</svg>
