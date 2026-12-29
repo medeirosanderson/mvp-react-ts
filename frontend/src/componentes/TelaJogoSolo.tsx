@@ -1,3 +1,4 @@
+import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
 import { EscolhaObjetivoSolo, ProgressoObjetivoSolo } from './ObjetivosPartidaSolo'
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
@@ -588,6 +589,7 @@ export default function TelaJogoSolo({
     configuracaoHistoria,
     imagemFundoHistoria,
 }: PropriedadesTelaJogoSolo) {
+    useAnteciparCartas([...(estado.cartasOfertaHabitat ?? []), ...estado.baralhoRestante.slice(0, 4)].map(c => c.carta.id))
     const [idCartaSelecionada, setIdCartaSelecionada] = useState<string | null>(null)
     const [idCartaCampoSelecionada, setIdCartaCampoSelecionada] = useState<string | null>(null)
     const [cartasParaTroca, setCartasParaTroca] = useState<string[]>([])

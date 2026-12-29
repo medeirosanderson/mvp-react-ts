@@ -1,8 +1,53 @@
 /* O build injeta versão e lista de recursos. Nunca armazene respostas de conta/API. */
 const CACHE = 'biosdeck-pwa-__VERSION__';
 const RECURSOS = __RECURSOS__;
+const REVISOES = __REVISOES__;
+const META = '/__biosdeck_revisoes__';
+async function instalarRecursos() {
+    const cache = await caches.open(CACHE);
+    const anteriores = [];
+    for (const nome of (await caches.keys()).filter(n => n.startsWith('biosdeck-pwa-') && n !== CACHE).reverse()) {
+        const antigo = await caches.open(nome);
+        let revisoes = {};
+        try { revisoes = await (await antigo.match(META))?.json() || {}; } catch { /* versão anterior sem metadados */ }
+        anteriores.push({ cache: antigo, revisoes });
+    }
+    let indice = 0;
+    let falha;
+    async function carregar() {
+        while (indice < RECURSOS.length && !falha) {
+            const caminho = RECURSOS[indice++];
+            try {
+                let resposta;
+                if (/\.(?:png|webp|svg|jpe?g)$/.test(caminho)) {
+                    for (const antigo of anteriores) {
+                        const candidata = await antigo.cache.match(caminho);
+                        if (!candidata) continue;
+                        let igual = antigo.revisoes[caminho] === REVISOES[caminho];
+                        // Migração: as versões já instaladas ainda não guardavam as revisões.
+                        if (!igual && !antigo.revisoes[caminho] && REVISOES[caminho]) {
+                            const bytes = await candidata.clone().arrayBuffer();
+                            const digest = await crypto.subtle.digest('SHA-256', bytes);
+                            const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+                            igual = hash === REVISOES[caminho];
+                        }
+                        if (igual) { resposta = candidata; break; }
+                    }
+                }
+                if (!resposta) resposta = await fetch(caminho, { cache: 'reload' });
+                if (!resposta.ok) throw new Error(`Falha ao preparar recurso: ${caminho}`);
+                if (caminho !== '/index.html' && resposta.headers.get('content-type')?.includes('text/html')) throw new Error(`Recurso inválido: ${caminho}`);
+                await cache.put(caminho, resposta);
+            } catch (erro) { falha = erro; }
+        }
+    }
+    // Espera todas as tarefas antes de apagar um cache incompleto.
+    await Promise.all(Array.from({ length: 3 }, carregar));
+    if (falha) { await caches.delete(CACHE); throw falha; }
+    await cache.put(META, new Response(JSON.stringify(REVISOES), { headers: { 'Content-Type': 'application/json' } }));
+}
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(RECURSOS)));
+    event.waitUntil(instalarRecursos());
 });
 self.addEventListener('activate', event => {
     event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('biosdeck-pwa-') && key !== CACHE).map(key => caches.delete(key)))));

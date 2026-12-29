@@ -1,3 +1,4 @@
+import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
 import { registrarResultadoIa } from '../servicos/resultadosIa'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
@@ -215,6 +216,10 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar }: { perfilId:
     const janelaClima = useRef<HTMLDialogElement>(null)
     const chave = `biosdeck.dueloIa.${contaId}.${perfilId}`
     const [estado, setEstado] = useState<DueloEstado>(() => estadoInicial(chave))
+    useAnteciparCartas([
+        ...(estado.preparacao?.ofertaJogador ?? []), ...(estado.preparacao?.maoJogador ?? []),
+        ...(estado.jogador?.ofertaHabitat ?? []), ...(estado.preparacao?.pilha ?? estado.pilha ?? []).slice(0, 4),
+    ].map(c => c.carta.id))
     const [escolhidas, setEscolhidas] = useState<string[]>([])
     const [indiceOferta, setIndiceOferta] = useState(0)
     const [selecionada, setSelecionada] = useState<CartaDoBaralho | null>(null)

@@ -1,3 +1,4 @@
+import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
 import { useEffect, useRef, useState } from 'react'
 import {
     buscarEstadoJogoSoloApi,
@@ -149,6 +150,7 @@ export default function TelaPreparacao({
     const [presetSoloSelecionadoId, setPresetSoloSelecionadoId] = useState(perfilSolo?.presetAtivoId ?? 'preset-1')
     const [iniciandoPartidaSolo, setIniciandoPartidaSolo] = useState(false)
     const [estadoJogo, setEstadoJogo] = useState<EstadoJogoSolo | null>(null)
+    useAnteciparCartas([...(visaoJogador?.fileira ?? []), ...(visaoJogador?.maoInicial ?? [])].map(c => c.carta.id))
     const conclusaoEnviada = useRef(false)
     const oncaJaEsteveNoEcossistema = useRef(false)
     const quantidadeEscolhas = configuracaoHistoria

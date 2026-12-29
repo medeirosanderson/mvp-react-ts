@@ -5,7 +5,7 @@ import vm from 'node:vm'
 const source = readFileSync(new URL('../pwa-worker.js', import.meta.url), 'utf8')
 function worker() {
     const eventos = {}
-    vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]'), {
+    vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]').replace('__REVISOES__', '{}'), {
         self: { location: { origin: 'https://jogo.test' }, addEventListener: (nome, fn) => eventos[nome] = fn }, URL,
     })
     return eventos
@@ -30,7 +30,7 @@ test('navegação offline usa a versão instalada e atualização aguarda autori
     const eventos = {}, removidos = [], pedidos = []
     let pulou = false, rede = 0
     const cache = { match: async caminho => caminho === '/index.html' ? new Response('jogo local') : undefined }
-    vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]'), {
+    vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]').replace('__REVISOES__', '{}'), {
         self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f, skipWaiting: () => pulou = true }, URL,
         caches: { open: async () => cache, keys: async () => ['biosdeck-pwa-antiga', 'biosdeck-pwa-teste', 'outro-app'], delete: async k => removidos.push(k) },
         fetch: async () => { rede++; throw new Error('offline') },
