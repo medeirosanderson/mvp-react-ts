@@ -36,7 +36,7 @@
     justify-items: start;
     padding: clamp(20px, 3.5vw, 64px);
     overflow: auto;
-    background: linear-gradient(90deg, rgba(31, 41, 27, .24), transparent 58%), url('/branding/menu-inicial-caatinga-cartas-tatu-ajustado.webp') center / cover no-repeat;
+    background: #1c2639 url('/branding/tela-perfil-caatinga.png') center / cover no-repeat;
 }
 
 .painel-entrada-historia {

@@ -3983,7 +3983,7 @@ button.carta-visual {
     overflow: auto;
     padding: clamp(20px, 4vw, 42px);
     border-radius: 0;
-    background: linear-gradient(rgba(18, 32, 25, .38), rgba(18, 32, 25, .58)), url('/branding/menu-inicial-caatinga-cartas.webp') center / cover no-repeat;
+    background: #1c2639 url('/branding/tela-perfil-caatinga.png') center / cover no-repeat;
 }
 .ficha-resultado-solo {
     position: relative;

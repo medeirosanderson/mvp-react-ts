@@ -1,4 +1,5 @@
 .tela-acesso-conta {
+    position: relative;
     display: grid;
     box-sizing: border-box;
     width: 100%;
@@ -6,26 +7,33 @@
     min-height: 100dvh;
     overflow: hidden;
     place-items: center end;
+    padding: 8dvh clamp(44px, 5vw, 92px) 7dvh 0;
     color: #26392b;
     background: #596d4d url('/branding/tela-entrada-biosdeck-fundo.png') center / cover no-repeat;
     font-family: var(--fonte-interface, 'Segoe UI', system-ui, Arial, sans-serif);
 }
 
 .painel-acesso-conta {
+    position: relative;
     box-sizing: border-box;
     display: flex;
-    width: min(36vw, 680px);
-    height: 100%;
-    min-height: 0;
+    width: min(29.5vw, 570px);
+    height: auto;
+    min-height: 66dvh;
+    max-height: 85dvh;
+    overflow-y: auto;
     flex-direction: column;
     justify-content: center;
     margin: 0;
-    padding: clamp(24px, 4vh, 48px) clamp(96px, 7vw, 132px) clamp(24px, 4vh, 48px) clamp(28px, 2vw, 40px);
-    transform: translateX(12px);
+    padding: clamp(26px, 3vh, 38px) clamp(24px, 2.6vw, 44px);
 }
 
-.logo-acesso-conta { display: block; width: min(72%, 250px); height: auto; margin: 0 auto 12px; object-fit: contain; }
+.logo-acesso-conta { position: absolute; z-index: 1; top: clamp(14px, 2.8dvh, 32px); left: 50%; display: block; width: clamp(270px, 27vw, 420px); height: auto; transform: translateX(-50%); object-fit: contain; }
 .painel-acesso-conta h1 { margin: 0; color: #283d2d; font: 700 clamp(1.65rem, 2.1vw, 2.15rem)/1.12 Georgia, 'Times New Roman', serif; text-align: center; }
+.painel-acesso-login h1 { text-shadow: 0 2px 3px rgba(49, 38, 23, .28); }
+.ornamento-acesso { position: absolute; z-index: 0; width: 42px; height: 42px; object-fit: contain; pointer-events: none; }
+.ornamento-acesso-superior { top: 14px; right: 14px; }
+.ornamento-acesso-inferior { bottom: 13px; left: 14px; }
 .descricao-acesso-conta { margin: 8px 0 19px; color: #594938; font-size: .94rem; line-height: 1.4; text-align: center; }
 .formulario-acesso-conta { display: grid; width: min(100%, 400px); gap: 8px; margin-inline: auto; }
 .formulario-acesso-conta label { margin-top: 4px; color: #314631; font-size: .88rem; font-weight: 750; }
@@ -45,7 +53,6 @@
 .alternar-modo-acesso { align-self: center; margin-top: 12px; padding: 5px 10px; border: 0; color: #2b5035; background: transparent; font: 700 .9rem var(--fonte-interface, 'Segoe UI', system-ui, Arial, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .alternar-modo-acesso:disabled { opacity: .62; cursor: wait; }
 
-.painel-acesso-cadastro .logo-acesso-conta { width: min(58%, 205px); margin-bottom: 7px; }
 .painel-acesso-cadastro h1 { font-size: clamp(1.45rem, 1.9vw, 1.9rem); }
 .painel-acesso-cadastro .descricao-acesso-conta { margin: 5px 0 10px; font-size: .86rem; }
 .painel-acesso-cadastro .formulario-acesso-conta { gap: 5px; }
@@ -56,20 +63,23 @@
 .painel-acesso-cadastro .botao-google-conta { min-height: 38px; }
 .painel-acesso-cadastro .nota-acesso-conta { margin-top: 7px; font-size: .7rem; line-height: 1.3; }
 .painel-acesso-cadastro .alternar-modo-acesso { margin-top: 5px; font-size: .82rem; }
-.painel-acesso-login { transform: translate(12px, -18px); }
-.painel-acesso-cadastro { transform: translate(12px, -14px); }
+.requisitos-senha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; margin: -1px 0 3px; padding: 0; color: #665947; font-size: .72rem; line-height: 1.3; list-style: none; }
+.requisitos-senha li { display: flex; min-width: 0; align-items: baseline; gap: 4px; }
+.requisitos-senha li span { flex: none; color: #9a6432; font-weight: 800; }
+.requisitos-senha .requisito-senha-ok { color: #28533a; font-weight: 700; }
+.requisitos-senha .requisito-senha-ok span { color: #28533a; }
 
 @media (max-width: 760px) {
-    .tela-acesso-conta { height: auto; min-height: 100dvh; overflow: auto; place-items: center; padding: 12px; background-position: 38% center; }
-    .painel-acesso-conta { width: min(100%, 530px); height: auto; min-height: min(88dvh, 720px); margin: 0; padding: 26px 22px; transform: translateX(6px); }
-    .painel-acesso-login { transform: translate(6px, -14px); }
-    .painel-acesso-cadastro { transform: translate(6px, -10px); }
-    .logo-acesso-conta { width: min(65%, 205px); }
+    .tela-acesso-conta { height: auto; min-height: 100dvh; overflow: auto; place-items: center; padding: 90px 12px 20px; background-position: 62% center; }
+    .painel-acesso-conta { width: min(100%, 500px); height: auto; min-height: 0; margin: 0; padding: 26px 22px; }
+    .logo-acesso-conta { top: 13px; width: clamp(220px, 48vw, 310px); }
+    .ornamento-acesso { width: 34px; height: 34px; }
 }
 
 @media (max-height: 720px) {
-    .painel-acesso-conta { min-height: 0; padding-block: 15px; }
-    .logo-acesso-conta { width: min(58%, 180px); margin-bottom: 8px; }
+    .tela-acesso-conta { padding-block: 72px 5dvh; }
+    .painel-acesso-conta { min-height: 0; padding-block: 18px; }
+    .logo-acesso-conta { width: clamp(250px, 24vw, 350px); }
     .descricao-acesso-conta { margin-bottom: 10px; }
     .divisor-acesso-conta { margin-block: 8px; }
 }

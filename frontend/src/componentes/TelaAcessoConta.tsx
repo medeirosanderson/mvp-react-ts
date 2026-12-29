@@ -7,6 +7,7 @@ import {
     type ContaSessao,
 } from '../servicos/contasApi'
 import { carregarGoogleIdentity } from '../servicos/googleIdentity'
+import { avaliarPoliticaSenha } from '../servicos/politicaSenhaConta.mjs'
 import './TelaAcessoConta.css'
 
 type ModoAcesso = 'entrar' | 'cadastro'
@@ -16,6 +17,7 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
     const [nick, setNick] = useState('')
     const [senha, setSenha] = useState('')
     const [confirmarSenha, setConfirmarSenha] = useState('')
+    const requisitosSenha = avaliarPoliticaSenha(senha)
     const [idTokenGoogle, setIdTokenGoogle] = useState<string | null>(null)
     const [mensagem, setMensagem] = useState('')
     const [erro, setErro] = useState('')
@@ -84,6 +86,7 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
                 return
             }
             if (!idTokenGoogle) throw new Error('Continue com o Google para vincular sua conta antes de finalizar o cadastro.')
+            if (!requisitosSenha.valida) throw new Error('A senha precisa cumprir todos os requisitos exibidos antes de criar a conta.')
             if (senha !== confirmarSenha) throw new Error('As senhas não conferem.')
             aoAutenticar(await cadastrarContaApi(nick, senha, idTokenGoogle))
         } catch (falha) {
@@ -103,8 +106,10 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
     }
 
     return <main className="tela-acesso-conta">
+        <img className="logo-acesso-conta" src="/branding/biosdeck-logo-perfil.png" alt="BiOsDeck" />
         <section className={`painel-acesso-conta ${modo === 'cadastro' ? 'painel-acesso-cadastro' : 'painel-acesso-login'}`} aria-labelledby="titulo-acesso-conta">
-            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-menu-inicial.png" alt="BiOsDeck" />
+            <img className="ornamento-acesso ornamento-acesso-superior" src="/duelo/icone-ramo-composicao.png" alt="" aria-hidden="true" />
+            <img className="ornamento-acesso ornamento-acesso-inferior" src="/duelo/icone-ramo-composicao.png" alt="" aria-hidden="true" />
             <h1 id="titulo-acesso-conta">{modo === 'entrar' ? 'Entrar na sua conta' : 'Criar sua conta'}</h1>
             <p className="descricao-acesso-conta">{modo === 'entrar'
                 ? 'Entre para jogar e continuar seu progresso.'
@@ -124,10 +129,16 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
                     autoComplete="username" minLength={3} maxLength={24} required />
                 <label htmlFor="cadastro-senha">Criar senha</label>
                 <input id="cadastro-senha" name="senha" type="password" value={senha} onChange={evento => setSenha(evento.target.value)}
-                    autoComplete="new-password" minLength={12} maxLength={128} required />
+                    autoComplete="new-password" minLength={8} maxLength={128} required aria-describedby="requisitos-senha" />
+                <ul className="requisitos-senha" id="requisitos-senha" aria-label="Requisitos da senha">
+                    <li className={requisitosSenha.tamanho ? 'requisito-senha-ok' : ''}><span aria-hidden="true">{requisitosSenha.tamanho ? '✓' : '•'}</span> Pelo menos 8 caracteres</li>
+                    <li className={requisitosSenha.maiuscula ? 'requisito-senha-ok' : ''}><span aria-hidden="true">{requisitosSenha.maiuscula ? '✓' : '•'}</span> 1 letra maiúscula</li>
+                    <li className={requisitosSenha.numero ? 'requisito-senha-ok' : ''}><span aria-hidden="true">{requisitosSenha.numero ? '✓' : '•'}</span> 1 número</li>
+                    <li className={requisitosSenha.especial ? 'requisito-senha-ok' : ''}><span aria-hidden="true">{requisitosSenha.especial ? '✓' : '•'}</span> 1 caractere especial</li>
+                </ul>
                 <label htmlFor="cadastro-confirmar-senha">Confirmar senha</label>
                 <input id="cadastro-confirmar-senha" name="confirmarSenha" type="password" value={confirmarSenha}
-                    onChange={evento => setConfirmarSenha(evento.target.value)} autoComplete="new-password" minLength={12} maxLength={128} required />
+                    onChange={evento => setConfirmarSenha(evento.target.value)} autoComplete="new-password" minLength={8} maxLength={128} required />
                 <button className="botao-entrar-conta" type="submit" disabled={ocupado || !idTokenGoogle}>
                     {ocupado ? 'Criando conta…' : 'Criar conta'}
                 </button>

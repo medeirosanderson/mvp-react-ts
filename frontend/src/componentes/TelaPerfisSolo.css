@@ -25,12 +25,15 @@
 .tela-perfis-conta .cabecalho-perfil-solo { background: transparent; }
 .tela-perfis-conta .selecao-perfis-solo { visibility: hidden; }
 .tela-perfis-conta .dialogo-perfil-solo {
-    --fundo-dialogo-perfil: transparent;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
+    --fundo-dialogo-perfil: #fff0d4;
+    width: min(800px, calc(100% - 40px));
+    max-height: 84dvh;
+    padding: clamp(20px, 2.4vw, 34px);
+    border: 3px solid #963c18;
+    background: #fff0d4 url('/perfis-solo/papel.svg') 0 0 / 334px 242px repeat;
+    box-shadow: 0 5px 0 #8a3919, 0 18px 60px #25160880;
 }
-.tela-perfis-conta .dialogo-perfil-solo::backdrop { background: #18251a66; }
+.tela-perfis-conta .dialogo-perfil-solo::backdrop { background: #18251a88; }
 
 .tela-perfis-solo img { display: block; max-width: 100%; }
 

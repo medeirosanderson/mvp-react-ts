@@ -13,3 +13,9 @@ test('ações do perfil têm o mesmo tamanho, ficam empilhadas e usam o rótulo 
     assert.match(componente, /className="botao-acao-perfil excluir"[\s\S]*?<span>Excluir<\/span>/)
     assert.doesNotMatch(componente, /<Arte nome="renomear" rotulo="Renomear"/)
 })
+
+test('a criação do perfil de conta fica contida em um painel de papel com rolagem interna', () => {
+    assert.match(css, /\.tela-perfis-conta \.dialogo-perfil-solo\s*\{[^}]*width:\s*min\(800px,[^}]*max-height:\s*84dvh;[^}]*border:\s*3px solid #963c18;[^}]*background:\s*#fff0d4 url\('\/perfis-solo\/papel\.svg'\)[^}]*box-shadow:/s)
+    assert.match(css, /\.dialogo-perfil-solo\s*\{[^}]*overflow:\s*auto/s)
+    assert.doesNotMatch(css, /\.tela-perfis-conta \.dialogo-perfil-solo\s*\{[^}]*background:\s*transparent/s)
+})
