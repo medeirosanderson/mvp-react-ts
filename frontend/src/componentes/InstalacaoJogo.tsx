@@ -1,6 +1,6 @@
-import { solicitarTelaCheia } from '../servicos/telaCheia.mjs'
+import { precisaAcaoTelaCheia, solicitarTelaCheia } from '../servicos/telaCheia.mjs'
 import { observarAtualizacoes } from '../servicos/observarAtualizacoes.mjs'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type ConviteInstalacao = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
 export default function InstalacaoJogo() {
@@ -8,10 +8,20 @@ export default function InstalacaoJogo() {
     const [atualizacao, setAtualizacao] = useState<ServiceWorker | null>(null)
     const [erro, setErro] = useState('')
     const [oferecerTelaCheia, setOferecerTelaCheia] = useState(false)
+    const jaEntrouEmTelaCheia = useRef(false)
     useEffect(() => {
         const janelaPropria = window.matchMedia('(display-mode: standalone)')
         const telaCheia = window.matchMedia('(display-mode: fullscreen)')
-        const atualizar = () => setOferecerTelaCheia(janelaPropria.matches && !telaCheia.matches && !document.fullscreenElement && document.fullscreenEnabled)
+        const atualizar = () => {
+            const fullscreen = telaCheia.matches || Boolean(document.fullscreenElement)
+            if (fullscreen) jaEntrouEmTelaCheia.current = true
+            setOferecerTelaCheia(!jaEntrouEmTelaCheia.current && precisaAcaoTelaCheia({
+                standalone: janelaPropria.matches,
+                fullscreen,
+                fullscreenElement: document.fullscreenElement,
+                fullscreenEnabled: document.fullscreenEnabled
+            }))
+        }
         atualizar()
         janelaPropria.addEventListener('change', atualizar)
         telaCheia.addEventListener('change', atualizar)
@@ -59,11 +69,27 @@ export default function InstalacaoJogo() {
         navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
         atualizacao?.postMessage('ATIVAR_ATUALIZACAO')
     }
+    async function entrarEmTelaCheia() {
+        const ok = await solicitarTelaCheia(document)
+        if (ok) {
+            jaEntrouEmTelaCheia.current = true
+            setOferecerTelaCheia(false)
+        } else {
+            setErro('Não foi possível remover a moldura automaticamente. Tente pressionar F11.')
+        }
+    }
     if (!convite && !atualizacao && !erro && !oferecerTelaCheia) return null
     return <aside aria-label="Instalação do BiOsDeck" style={{ position: 'fixed', bottom: 12, left: 12, zIndex: 10000, maxWidth: '90vw' }}>
-        {oferecerTelaCheia && <button className="botao" type="button" onClick={() => { void solicitarTelaCheia(document).then(ok => { if (!ok) setErro('Use F11 para abrir o jogo em tela cheia.') }) }}>Tela cheia</button>}
         {convite && <button className="botao" type="button" onClick={() => void instalar()}>Instalar BiOsDeck</button>}
         {atualizacao && <button className="botao" type="button" onClick={atualizar}>Atualização disponível · Reabrir</button>}
-        {erro && <p role="status">{erro}</p>}
+        {erro && !oferecerTelaCheia && <p role="status">{erro}</p>}
+        {oferecerTelaCheia && <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 11000, display: 'grid', placeItems: 'center', padding: 24, background: 'rgba(13, 26, 18, 0.78)' }}>
+            <section role="dialog" aria-modal="true" aria-labelledby="titulo-tela-cheia" style={{ width: 'min(100%, 520px)', boxSizing: 'border-box', padding: '28px 32px', border: '2px solid #a95c31', borderRadius: 20, background: '#f6e9ca', color: '#214a34', textAlign: 'center', boxShadow: '0 18px 50px rgba(0,0,0,.35)' }}>
+                <h2 id="titulo-tela-cheia" style={{ margin: '0 0 12px' }}>Abrir BiOsDeck em tela cheia</h2>
+                <p style={{ margin: '0 0 22px', lineHeight: 1.5 }}>Para remover a moldura da janela, o navegador precisa que você confirme com um clique.</p>
+                {erro && <p role="status" style={{ margin: '0 0 16px' }}>{erro}</p>}
+                <button className="botao" type="button" onClick={() => void entrarEmTelaCheia()}>Entrar em tela cheia</button>
+            </section>
+        </div>}
     </aside>
 }

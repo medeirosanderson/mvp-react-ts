@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { solicitarTelaCheia } from '../src/servicos/telaCheia.mjs'
+import { precisaAcaoTelaCheia, solicitarTelaCheia } from '../src/servicos/telaCheia.mjs'
+
+test('só pede clique para abrir a PWA instalada quando o navegador oferece tela cheia', () => {
+    assert.equal(precisaAcaoTelaCheia({ standalone: true, fullscreen: false, fullscreenElement: null, fullscreenEnabled: true }), true)
+    assert.equal(precisaAcaoTelaCheia({ standalone: false, fullscreen: false, fullscreenElement: null, fullscreenEnabled: true }), false)
+    assert.equal(precisaAcaoTelaCheia({ standalone: true, fullscreen: true, fullscreenElement: null, fullscreenEnabled: true }), false)
+    assert.equal(precisaAcaoTelaCheia({ standalone: true, fullscreen: false, fullscreenElement: null, fullscreenEnabled: false }), false)
+})
 
 test('solicita tela cheia no elemento raiz quando o jogador aciona o comando', async () => {
     let chamadas = 0
