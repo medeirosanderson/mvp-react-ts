@@ -1,4 +1,5 @@
 {
+  // Git builds use the same adapter command configured on the Amplify app.
   "name": "biosdeck",
   "deploy": {
     "install": "npm ci",
