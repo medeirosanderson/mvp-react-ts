@@ -1,0 +1,9 @@
+{
+  "name": "biosdeck",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint api-proxy.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
+  },
+  "spa_fallback": "/index.html"
+}
