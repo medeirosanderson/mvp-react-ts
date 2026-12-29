@@ -25,10 +25,11 @@
     flex-direction: column;
     justify-content: center;
     margin: 0;
-    padding: clamp(26px, 3vh, 38px) clamp(24px, 2.6vw, 44px);
+    padding: clamp(30px, 4vh, 48px) clamp(24px, 2.6vw, 44px) clamp(30px, 3.5vh, 44px);
+    transform: translateY(-4dvh);
 }
 
-.logo-acesso-conta { position: absolute; z-index: 1; top: clamp(14px, 2.8dvh, 32px); left: 50%; display: block; width: clamp(270px, 27vw, 420px); height: auto; transform: translateX(-50%); object-fit: contain; }
+.logo-acesso-conta { position: relative; z-index: 1; display: block; width: clamp(190px, 16vw, 250px); height: auto; flex: none; align-self: center; margin: 0 auto 12px; object-fit: contain; }
 .painel-acesso-conta h1 { margin: 0; color: #283d2d; font: 700 clamp(1.65rem, 2.1vw, 2.15rem)/1.12 Georgia, 'Times New Roman', serif; text-align: center; }
 .painel-acesso-login h1 { text-shadow: 0 2px 3px rgba(49, 38, 23, .28); }
 .ornamento-acesso { position: absolute; z-index: 0; width: 42px; height: 42px; object-fit: contain; pointer-events: none; }
@@ -70,16 +71,16 @@
 .requisitos-senha .requisito-senha-ok span { color: #28533a; }
 
 @media (max-width: 760px) {
-    .tela-acesso-conta { height: auto; min-height: 100dvh; overflow: auto; place-items: center; padding: 90px 12px 20px; background-position: 62% center; }
-    .painel-acesso-conta { width: min(100%, 500px); height: auto; min-height: 0; margin: 0; padding: 26px 22px; }
-    .logo-acesso-conta { top: 13px; width: clamp(220px, 48vw, 310px); }
+    .tela-acesso-conta { height: auto; min-height: 100dvh; overflow: auto; place-items: center; padding: 20px 12px; background-position: 62% center; }
+    .painel-acesso-conta { width: min(100%, 500px); height: auto; min-height: 0; margin: 0; padding: 28px 22px 24px; transform: none; }
+    .logo-acesso-conta { width: clamp(180px, 40vw, 220px); margin-bottom: 10px; }
     .ornamento-acesso { width: 34px; height: 34px; }
 }
 
 @media (max-height: 720px) {
     .tela-acesso-conta { padding-block: 72px 5dvh; }
-    .painel-acesso-conta { min-height: 0; padding-block: 18px; }
-    .logo-acesso-conta { width: clamp(250px, 24vw, 350px); }
+    .painel-acesso-conta { min-height: 0; padding-block: 28px 18px; }
+    .logo-acesso-conta { width: clamp(170px, 16vw, 220px); }
     .descricao-acesso-conta { margin-bottom: 10px; }
     .divisor-acesso-conta { margin-block: 8px; }
 }

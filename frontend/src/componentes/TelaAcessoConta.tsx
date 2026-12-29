@@ -106,8 +106,8 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
     }
 
     return <main className="tela-acesso-conta">
-        <img className="logo-acesso-conta" src="/branding/biosdeck-logo-perfil.png" alt="BiOsDeck" />
         <section className={`painel-acesso-conta ${modo === 'cadastro' ? 'painel-acesso-cadastro' : 'painel-acesso-login'}`} aria-labelledby="titulo-acesso-conta">
+            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-perfil.png" alt="BiOsDeck" />
             <img className="ornamento-acesso ornamento-acesso-superior" src="/duelo/icone-ramo-composicao.png" alt="" aria-hidden="true" />
             <img className="ornamento-acesso ornamento-acesso-inferior" src="/duelo/icone-ramo-composicao.png" alt="" aria-hidden="true" />
             <h1 id="titulo-acesso-conta">{modo === 'entrar' ? 'Entrar na sua conta' : 'Criar sua conta'}</h1>

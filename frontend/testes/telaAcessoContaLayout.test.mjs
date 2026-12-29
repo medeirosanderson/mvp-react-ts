@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
-test('login e cadastro usam uma única logo central no topo, fora do pergaminho', async () => {
+test('login e cadastro usam uma única logo maior no alto e dentro do pergaminho', async () => {
     const componente = await readFile(new URL('../src/componentes/TelaAcessoConta.tsx', import.meta.url), 'utf8')
     const estilos = await readFile(new URL('../src/componentes/TelaAcessoConta.css', import.meta.url), 'utf8')
-    assert.match(componente, /<main className="tela-acesso-conta">\s*<img className="logo-acesso-conta" src="\/branding\/biosdeck-logo-perfil\.png"/)
+    assert.match(componente, /<section className=\{`painel-acesso-conta[^\n]+>\s*<img className="logo-acesso-conta" src="\/branding\/biosdeck-logo-perfil\.png"/)
     assert.equal((componente.match(/className="logo-acesso-conta"/g) ?? []).length, 1)
-    assert.match(estilos, /\.logo-acesso-conta\s*\{[^}]*left:\s*50%[^}]*transform:\s*translateX\(-50%\)/s)
+    assert.match(estilos, /\.logo-acesso-conta\s*\{[^}]*width:\s*clamp\(190px, 16vw, 250px\)/s)
+    assert.match(estilos, /\.painel-acesso-conta\s*\{[^}]*transform:\s*translateY\(-4dvh\)/s)
     assert.match(estilos, /\.painel-acesso-conta\s*\{[^}]*width:\s*min\(29\.5vw, 570px\)/s)
 })
 
@@ -31,4 +32,11 @@ test('o pergaminho reutiliza o ramo ilustrado e só o título de login recebe so
     assert.match(componente, /ornamento-acesso[^>]*aria-hidden="true"/)
     assert.match(estilos, /\.painel-acesso-login h1\s*\{[^}]*text-shadow:/)
     assert.doesNotMatch(estilos, /\.painel-acesso-cadastro h1\s*\{[^}]*text-shadow:/)
+})
+
+test('o login Google usa somente o botão oficial e mantém seleção automática desligada', async () => {
+    const componente = await readFile(new URL('../src/componentes/TelaAcessoConta.tsx', import.meta.url), 'utf8')
+    assert.match(componente, /auto_select:\s*false/)
+    assert.match(componente, /renderButton\(destino/)
+    assert.doesNotMatch(componente, /identidade\.prompt\(/)
 })
