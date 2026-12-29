@@ -6,7 +6,7 @@
   "description": "Construa seu ecossistema da Caatinga.",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#f6e9ca",
   "theme_color": "#214a34",
   "icons": [
@@ -22,5 +22,9 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }

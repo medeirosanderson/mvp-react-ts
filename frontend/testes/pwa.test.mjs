@@ -20,7 +20,8 @@ test('service worker deixa API, Google e gravações fora do cache', () => {
 test('manifest instala com identidade estável e janela própria', () => {
     const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'))
     assert.equal(manifest.id, '/')
-    assert.equal(manifest.display, 'standalone')
+    assert.equal(manifest.display, 'fullscreen')
+    assert.deepEqual(manifest.display_override, ['fullscreen', 'standalone'])
     for (const size of [192, 512]) assert.ok(manifest.icons.some(icon => icon.sizes === `${size}x${size}`))
 })
 
