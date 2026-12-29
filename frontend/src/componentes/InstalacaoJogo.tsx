@@ -1,4 +1,5 @@
 import { solicitarTelaCheia } from '../servicos/telaCheia.mjs'
+import { observarAtualizacoes } from '../servicos/observarAtualizacoes.mjs'
 import { useEffect, useState } from 'react'
 
 type ConviteInstalacao = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
@@ -26,8 +27,11 @@ export default function InstalacaoJogo() {
         const instalado = () => setConvite(null)
         window.addEventListener('beforeinstallprompt', instalar)
         window.addEventListener('appinstalled', instalado)
+        let ativo = true
+        let pararVerificacao: (() => void) | undefined
         if ('serviceWorker' in navigator && import.meta.env.PROD) {
             void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(registro => {
+                if (!ativo) return
                 if (registro.waiting) setAtualizacao(registro.waiting)
                 registro.addEventListener('updatefound', () => {
                     const novo = registro.installing
@@ -35,9 +39,12 @@ export default function InstalacaoJogo() {
                         if (novo.state === 'installed' && navigator.serviceWorker.controller) setAtualizacao(novo)
                     })
                 })
+                pararVerificacao = observarAtualizacoes(registro, document)
             }).catch(() => setErro('Não foi possível preparar a instalação. Tente novamente com conexão.'))
         }
         return () => {
+            ativo = false
+            pararVerificacao?.()
             window.removeEventListener('beforeinstallprompt', instalar)
             window.removeEventListener('appinstalled', instalado)
         }
