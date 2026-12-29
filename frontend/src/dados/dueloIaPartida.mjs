@@ -75,7 +75,7 @@ function participante(mao, clima, usados, aleatorio) {
 export function iniciarDuelo(cartas, aleatorio = Math.random) {
     const preparacao = criarPreparacaoDuelo(cartas, aleatorio)
     const clima = CLIMAS_DUELO[Math.floor(aleatorio() * CLIMAS_DUELO.length)]
-    return { fase: 'preparacao', preparacao, jogador: null, ia: null, primeiro: aleatorio() < .5 ? 'jogador' : 'ia',
+    return { idLocal: globalThis.crypto.randomUUID(), fase: 'preparacao', preparacao, jogador: null, ia: null, primeiro: aleatorio() < .5 ? 'jogador' : 'ia',
         vez: null, clima, bloco: 1, rodada: 1, pilha: null, descarte: [], historico: [], resultado: null }
 }
 export function confirmarPreparacao(estado, idsEscolhidos, aleatorio = Math.random, regras = {}, automatizarIa = true) {

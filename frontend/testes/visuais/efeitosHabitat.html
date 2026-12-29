@@ -10,6 +10,6 @@ const cartas=[['Árvores','sagui'],['Arbustos','tatu-bola'],['Água','acara'],['
 prepararArtesHabitat();
 function Previa(){const [rodada,setRodada]=React.useState(0);return React.createElement(React.Fragment,null,
 React.createElement('button',{onClick:()=>setRodada(v=>v+1)},'Reproduzir efeitos'),
-React.createElement('div',{className:'grade'},cartas.map(([habitat,id])=>React.createElement('div',{className:'slot-carta-com-bonus',key:id},React.createElement('img',{src:`/cartas/guache/${id}.webp`,alt:id}),React.createElement('p',null,habitat),rodada>0&&React.createElement(ReacaoHabitat,{key:rodada,habitat})))));}
+React.createElement('div',{className:'grade'},cartas.map(([habitat,id])=>React.createElement('div',{className:'slot-carta-com-bonus',key:id},React.createElement('img',{src:`/cartas/guache-otimizada/${id}.webp`,alt:id}),React.createElement('p',null,habitat),rodada>0&&React.createElement(ReacaoHabitat,{key:rodada,habitat})))));}
 createRoot(document.getElementById('root')).render(React.createElement(Previa));
 </script></html>

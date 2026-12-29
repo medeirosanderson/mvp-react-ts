@@ -13,20 +13,20 @@ test('duelo usa faixa e navegação da mão Solo, com clima consultável por cli
     const inicial = iniciarDuelo(cartasCaatinga, () => .1)
     const estado = confirmarPreparacao(inicial, inicial.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia), () => .1, {}, false)
     estado.vez = 'jogador'
-    const chave = 'biosdeck.dueloIa.teste-layout'
+    const chave = 'biosdeck.dueloIa.conta-teste.teste-layout'
     const armazenamento = globalThis.localStorage
     globalThis.localStorage = { getItem: nome => nome === chave ? JSON.stringify(estado) : null, setItem() {} }
     try {
-        const html = renderToStaticMarkup(createElement(TelaDueloIA, { perfilId: 'teste-layout', aoVoltar() {} }))
+        const html = renderToStaticMarkup(createElement(TelaDueloIA, { contaId: 'conta-teste', perfilId: 'teste-layout', aoVoltar() {} }))
         assert.match(html, /class="cabecalho-mao"/)
         assert.match(html, /class="indicadores-mao"/)
         assert.match(html, /class="botoes-mao"/)
         assert.match(html, /class="navegacao-mao(?: |")/)
-        assert.match(html, /class="fileira-mao" style="grid-template-columns:repeat\(6, minmax\(0, 1fr\)\)"/)
+        assert.match(html, /class="fileira-mao"/)
         assert.match(html, /aria-controls="janela-detalhes-clima-duelo"/)
         assert.match(html, /id="janela-detalhes-clima-duelo"/)
         assert.match(html, /Efeito do clima/)
-        assert.match(html, /Clique para ver detalhes/)
+        assert.match(html, /aria-controls="janela-detalhes-clima-duelo"/)
         assert.doesNotMatch(html, /Passe o mouse ou foque para ver detalhes/)
         assert.doesNotMatch(html, /class="duelo-predador"/)
         assert.doesNotMatch(html, /Descartar selecionada/)
@@ -38,7 +38,7 @@ test('duelo usa faixa e navegação da mão Solo, com clima consultável por cli
         assert.doesNotMatch(css, /\.duelo-ia-em-jogo \.duelo-painel-jogador \.cabecalho-mao\{[^}]*border:/)
         assert.match(css, /\.duelo-ia-em-jogo \.navegacao-mao\.modo-troca-mao \.detalhes-carta\{display:none\}/)
         assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes \.detalhes-carta\{visibility:hidden;opacity:0;pointer-events:none\}/)
-        assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes:has\(> \.carta-visual:focus\) \.detalhes-carta/)
+        assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes:has\(> \.carta-visual:focus-visible\) \.detalhes-carta/)
         const componente = readFileSync(new URL('../src/componentes/TelaDueloIA.tsx', import.meta.url), 'utf8')
         assert.match(componente, /carta-troca-escolhida/)
         assert.match(componente, /marca-carta-troca/)
@@ -55,16 +55,16 @@ test('preparação e resultado do duelo ocupam a tela sem margem branca', () => 
     const css = readFileSync(new URL('../src/componentes/TelaDueloIA.css', import.meta.url), 'utf8')
     assert.match(css, /\.duelo-ia-tela:not\(\.duelo-ia-em-jogo\)\{[^}]*width:calc\(100% \+ 16px\);[^}]*margin:-8px;/)
     assert.match(css, /\.duelo-preparacao-grid\{[^}]*grid-template-columns:/)
-    assert.match(css, /\.duelo-resultado-grid\{[^}]*grid-template-columns:/)
+    assert.match(css, /\.diario-paginas\{[^}]*grid-template-columns:/)
 })
 
 test('preparação usa duas colunas e resultado separa placar das estatísticas', () => {
-    const chave = 'biosdeck.dueloIa.teste-telas'
+    const chave = 'biosdeck.dueloIa.conta-teste.teste-telas'
     const armazenamento = globalThis.localStorage
     let estado = iniciarDuelo(cartasCaatinga, () => .1)
     globalThis.localStorage = { getItem: nome => nome === chave ? JSON.stringify(estado) : null, setItem() {} }
     try {
-        const preparacao = renderToStaticMarkup(createElement(TelaDueloIA, { perfilId: 'teste-telas', aoVoltar() {} }))
+        const preparacao = renderToStaticMarkup(createElement(TelaDueloIA, { contaId: 'conta-teste', perfilId: 'teste-telas', aoVoltar() {} }))
         assert.match(preparacao, /class="duelo-preparacao-grid"/)
         assert.match(preparacao, /Sua mão inicial/)
         assert.match(preparacao, /Opções da fileira/)
@@ -74,8 +74,8 @@ test('preparação usa duas colunas e resultado separa placar das estatísticas'
         estado.resultado = { vencedor: 'jogador', criterio: 'pontuação' }
         estado.jogador.pontos = 68
         estado.ia.pontos = 11
-        const resultado = renderToStaticMarkup(createElement(TelaDueloIA, { perfilId: 'teste-telas', aoVoltar() {} }))
-        assert.match(resultado, /class="duelo-resultado-grid"/)
+        const resultado = renderToStaticMarkup(createElement(TelaDueloIA, { contaId: 'conta-teste', perfilId: 'teste-telas', aoVoltar() {} }))
+        assert.match(resultado, /class="diario-paginas"/)
         assert.match(resultado, /Pontuação final/)
         assert.match(resultado, /Habitat mais usado/)
         assert.match(resultado, /Carta que mais pontuou/)

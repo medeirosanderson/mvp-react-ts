@@ -164,6 +164,7 @@
 .duelo-ia-tela .duelo-carta:has(.carta-com-detalhes:hover),.duelo-ia-tela .duelo-carta:has(.carta-selecionada){position:relative;z-index:120}
 .duelo-ia-tela .carta-com-detalhes:hover,.duelo-ia-tela .carta-com-detalhes:has(> .carta-visual:focus-visible){z-index:130}
 .duelo-ia-tela .carta-com-detalhes:has(.carta-selecionada){transform:translateY(-9px)}
+.duelo-ia-tela .carta-com-detalhes:has(> .carta-visual:focus-visible) .detalhes-carta,
 .duelo-ia-tela .carta-com-detalhes:hover .detalhes-carta{z-index:150;visibility:visible;opacity:1;pointer-events:none;transform:translate(0,-50%)}
 .duelo-ia-em-jogo .carta-mao-com-acoes .acoes-carta-mao{z-index:170}
 .duelo-ia-em-jogo .dialogo-clima-partida{z-index:2000}

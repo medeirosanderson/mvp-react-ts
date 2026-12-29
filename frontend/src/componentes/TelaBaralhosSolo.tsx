@@ -58,7 +58,7 @@ function CartaComposicao({ id, origem, aoAdicionar, aoRemover, maximo, seleciona
     return <article className={classes}>
         <button type="button" className="baralhos-solo-carta-resumo" onClick={aoSelecionar} aria-haspopup="dialog" aria-label={`Detalhes de ${nomeCarta(id)}`}>
             <span className="baralhos-solo-arte-carta">
-                {carta && !imagemFalhou ? <img src={`/cartas/guache/${id}.webp`} alt={`Ilustração de ${carta.nome}`} loading="lazy" onError={() => setImagemFalhou(true)} />
+                {carta && !imagemFalhou ? <img src={`/cartas/guache-otimizada/${id}.webp`} alt={`Ilustração de ${carta.nome}`} loading="lazy" onError={() => setImagemFalhou(true)} />
                     : <span aria-hidden="true">{tipoCarta(id) === 'Vegetação' ? '❧' : '✧'}</span>}
             </span>
             <span className="carta-rodape-nome"><span className="nome-destaque-carta">{nomeCarta(id)}</span></span>
@@ -227,7 +227,7 @@ export default function TelaBaralhosSolo({ perfil, aoVoltar, aoAtualizarPerfil, 
         {cartaEmFoco && <JanelaSolo titulo={nomeCarta(cartaEmFoco)} aoFechar={() => setCartaEmFoco(null)}>
             <div className="baralhos-solo-ficha-modal">
                 <article className={`baralhos-solo-carta-grade baralhos-solo-carta-resumo baralhos-solo-carta-modal-card ${tipoCarta(cartaEmFoco) === 'Vegetação' ? 'vegetacao' : 'animal'} ${cartaDetalhe ? classeSeloHabitat(cartaDetalhe.habitatPrincipal) : ''} ${raridadeConservacaoCarta(cartaEmFoco) ? 'rara' : ''} ${regrasPredacao[cartaEmFoco] ? 'predadora' : ''}`} aria-label={`Carta ${nomeCarta(cartaEmFoco)}`}>
-                    <span className="baralhos-solo-arte-carta"><img src={`/cartas/guache/${cartaEmFoco}.webp`} alt={`Ilustração de ${nomeCarta(cartaEmFoco)}`} /></span>
+                    <span className="baralhos-solo-arte-carta"><img src={`/cartas/guache-otimizada/${cartaEmFoco}.webp`} alt={`Ilustração de ${nomeCarta(cartaEmFoco)}`} /></span>
                     <span className="carta-rodape-nome"><span className="nome-destaque-carta">{nomeCarta(cartaEmFoco)}</span></span>
                     <IndicadoresCarta habitat={cartaDetalhe?.habitatPrincipal} energia={cartaDetalhe?.custo ?? '—'} pontos={cartaDetalhe?.pontosBase ?? '—'} />
                 </article>

@@ -1,3 +1,4 @@
+import { registrarResultadoIa } from '../servicos/resultadosIa'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import type { DragEvent } from 'react'
@@ -198,7 +199,7 @@ function ResultadoDuelo({ estado, jogador, ia, aoJogarNovamente, aoVoltar }: {
                     <div className="diario-detalhe diario-desafios"><span className="diario-icone diario-icone-desafio" aria-hidden="true"><img src="/duelo/icone-bandeira-desafio.png" alt="" /></span><div><dt>Desafios concluídos</dt><dd>{resumo.desafiosConcluidos} de {resumo.desafiosDisputados}</dd><small>Saldo: {resumo.saldoDesafios > 0 ? '+' : ''}{resumo.saldoDesafios} pontos</small></div></div>
                 </dl>
                 <aside className="diario-carta-ilustrada" aria-label={`Carta que mais pontuou: ${resumo.cartaMaisValiosa?.nome ?? 'Nenhuma'}`}>
-                    {entradaMaisValiosa ? <img className="diario-carta-foto" src={`/cartas/guache/${entradaMaisValiosa.carta.id}.webp`} alt="" /> : <span aria-hidden="true">▧</span>}
+                    {entradaMaisValiosa ? <img className="diario-carta-foto" src={`/cartas/guache-otimizada/${entradaMaisValiosa.carta.id}.webp`} alt="" /> : <span aria-hidden="true">▧</span>}
                     <img className="diario-carta-moldura" src="/duelo/diario-carta-moldura.png" alt="" />
                     <b>{resumo.cartaMaisValiosa?.pontos ?? 0}</b><strong>{resumo.cartaMaisValiosa?.nome ?? 'Sem carta'}</strong>
                 </aside>
@@ -209,10 +210,10 @@ function ResultadoDuelo({ estado, jogador, ia, aoJogarNovamente, aoVoltar }: {
     </section>
 }
 
-export default function TelaDueloIA({ perfilId, aoVoltar }: { perfilId: string; aoVoltar: () => void }) {
+export default function TelaDueloIA({ perfilId, contaId, aoVoltar }: { perfilId: string; contaId: string; aoVoltar: () => void }) {
     const raiz = useRef<HTMLElement>(null)
     const janelaClima = useRef<HTMLDialogElement>(null)
-    const chave = `biosdeck.dueloIa.${perfilId}`
+    const chave = `biosdeck.dueloIa.${contaId}.${perfilId}`
     const [estado, setEstado] = useState<DueloEstado>(() => estadoInicial(chave))
     const [escolhidas, setEscolhidas] = useState<string[]>([])
     const [indiceOferta, setIndiceOferta] = useState(0)
@@ -277,7 +278,10 @@ export default function TelaDueloIA({ perfilId, aoVoltar }: { perfilId: string; 
         })
         setFaixasAguardando({})
     }, [faixasAguardando, estado.jogador?.ofertaHabitat.length, estado.jogador?.climaTrocaPendente])
-    useEffect(() => { localStorage.setItem(chave, JSON.stringify(estado)) }, [chave, estado])
+    useEffect(() => {
+        try { localStorage.setItem(chave, JSON.stringify(estado)); registrarResultadoIa(contaId, estado) }
+        catch { setErro('Armazenamento local indisponível. Mantenha a partida aberta para continuar.') }
+    }, [chave, contaId, estado])
     useEffect(() => {
         if (estado.fase !== 'jogo' || estado.vez !== 'ia' || avisoNovoClima || avisoIa) return
         const espera = window.setTimeout(() => {
@@ -399,7 +403,7 @@ export default function TelaDueloIA({ perfilId, aoVoltar }: { perfilId: string; 
                             <button className={`botao botao-trocar-cartas ${trocaAtiva ? 'troca-manual-ativa' : ''}`} type="button" aria-label={trocaAtiva ? troca.length === 2 ? 'Confirmar troca de duas cartas por uma' : 'Cancelar seleção da troca' : 'Trocar duas cartas por uma'} disabled={!trocaAtiva && (jogador.trocaUsada || jogador.acoes < 1 || jogador.mao.length < 2 || !estado.pilha?.length)} onClick={() => trocaAtiva ? troca.length === 2 ? executar(() => trocarCartas(estado, 'jogador', troca)) : (setTrocaAtiva(false), setTroca([])) : (setTrocaAtiva(true), setTroca([]), setSelecionada(null))}><span aria-hidden="true">⇄</span><span className="texto-troca-manual"><b>{trocaAtiva ? troca.length === 2 ? 'Confirmar troca' : 'Cancelar troca' : 'Trocar 2 por 1'}</b></span></button>
                             <button className="botao botao-passar" type="button" disabled={!!jogador.ofertaDesafios.length || !!jogador.ofertaHabitat.length || !!jogador.climaTrocaPendente || trocaAtiva} onClick={() => executar(() => passarTurno(estado, 'jogador', Math.random, regrasPredacao, false))}><span className="icone-passar-turno" aria-hidden="true"><span>➜</span></span><span>{jogador.acoes ? 'Passar turno' : 'Encerrar turno'}</span></button></div>
                     </div></div>
-                    <dialog ref={janelaClima} id="janela-detalhes-clima-duelo" className="dialogo-alerta-efeito-campo dialogo-clima-partida" aria-labelledby="titulo-detalhes-clima-duelo"><button type="button" className="fechar-alerta-efeito-campo botao-fechar-padronizado" aria-label="Fechar detalhes do clima" onClick={() => janelaClima.current?.close()}>×</button><span className="sobretitulo-alerta-efeito-campo">CLIMA ATUAL · BLOCO {estado.bloco}</span><div className="cartaz-climatico"><figure className="cartaz-climatico-arte"><img src={imagemClima ?? '/caatinga-entardecer.webp'} alt={`Paisagem da Caatinga durante ${ROTULOS_CLIMA[estado.clima]}`} /><figcaption>{ROTULOS_CLIMA[estado.clima]}</figcaption></figure><section className="cartaz-climatico-regra"><span className="cartaz-climatico-selo">Efeito do clima</span><h2 id="titulo-detalhes-clima-duelo">O que acontece</h2><p>{efeitosEventos[estado.clima] ?? 'Evento climático ativo neste período.'}</p></section></div></dialog>
+                    <dialog ref={janelaClima} id="janela-detalhes-clima-duelo" className="dialogo-alerta-efeito-campo dialogo-clima-partida" aria-labelledby="titulo-detalhes-clima-duelo"><button type="button" className="fechar-alerta-efeito-campo botao-fechar-padronizado" aria-label="Fechar detalhes do clima" onClick={() => janelaClima.current?.close()}>×</button><span className="sobretitulo-alerta-efeito-campo">CLIMA ATUAL · BLOCO {estado.bloco}</span><div className="cartaz-climatico"><figure className="cartaz-climatico-arte"><img src={imagemClima ?? '/caatinga-entardecer-otimizado.webp'} alt={`Paisagem da Caatinga durante ${ROTULOS_CLIMA[estado.clima]}`} /><figcaption>{ROTULOS_CLIMA[estado.clima]}</figcaption></figure><section className="cartaz-climatico-regra"><span className="cartaz-climatico-selo">Efeito do clima</span><h2 id="titulo-detalhes-clima-duelo">O que acontece</h2><p>{efeitosEventos[estado.clima] ?? 'Evento climático ativo neste período.'}</p></section></div></dialog>
                     {jogador.ofertaDesafios.length > 0 && !avisoIa && !avisoNovoClima && <EscolhaObjetivoSolo bloco={estado.bloco} oferta={jogador.ofertaDesafios} ocupada={false} erro={erro} aoEscolher={id => executar(() => escolherDesafio(estado, 'jogador', id))} />}
                     {jogador.climaTrocaPendente > 0 && <p className="duelo-instrucao">Chuva fora de época: sua mão está cheia. Você pode trocar duas cartas sem gastar energia ou recusar.</p>}
                     <div className={`navegacao-mao ${trocaAtiva ? 'modo-troca-mao' : ''}`}><div className="fileira-mao">{jogador.mao.map(c => <div key={c.idDaCopia} data-id-copia-mao={c.idDaCopia} className={`carta-mao-com-acoes ${trocaAtiva ? troca.includes(c.idDaCopia) ? 'carta-troca-escolhida' : 'carta-troca-disponivel' : ''}`}><CartaDoDuelo copia={c} selecionada={trocaAtiva ? troca.includes(c.idDaCopia) : selecionada?.idDaCopia === c.idDaCopia} aoArrastar={jogador.acoes > 0 && !trocaAtiva ? evento => evento.dataTransfer.setData('text/plain', c.idDaCopia) : undefined} aoClicar={jogador.ofertaHabitat.length || (jogador.climaTrocaPendente && !trocaAtiva) || (!jogador.climaTrocaPendente && jogador.acoes < 1) ? undefined : () => {
@@ -445,7 +449,7 @@ export default function TelaDueloIA({ perfilId, aoVoltar }: { perfilId: string; 
             )}
             {partidaAtiva && avisoNovoClima && createPortal(
                 <section className="aviso-novo-clima" role="dialog" aria-modal="true" aria-labelledby="titulo-novo-clima-duelo"
-                    style={{ zIndex: 3000, backgroundImage: `linear-gradient(90deg, rgba(12,24,19,.78), rgba(12,24,19,.34) 66%, rgba(12,24,19,.54)), linear-gradient(0deg, rgba(12,24,19,.58), transparent 62%), url('${visuaisClimaticos[avisoNovoClima]?.imagem ?? '/caatinga-entardecer.webp'}')`, backgroundPosition: `center, center, ${visuaisClimaticos[avisoNovoClima]?.posicao ?? 'center'}` }}>
+                    style={{ zIndex: 3000, backgroundImage: `linear-gradient(90deg, rgba(12,24,19,.78), rgba(12,24,19,.34) 66%, rgba(12,24,19,.54)), linear-gradient(0deg, rgba(12,24,19,.58), transparent 62%), url('${visuaisClimaticos[avisoNovoClima]?.imagem ?? '/caatinga-entardecer-otimizado.webp'}')`, backgroundPosition: `center, center, ${visuaisClimaticos[avisoNovoClima]?.posicao ?? 'center'}` }}>
                     <div className="aviso-clima-conteudo">
                         <header className="aviso-clima-cabecalho"><span className="sobretitulo">NOVO BLOCO · BLOCO {estado.bloco}</span><h2 id="titulo-novo-clima-duelo">{ROTULOS_CLIMA[avisoNovoClima] ?? avisoNovoClima}</h2></header>
                         <div className="aviso-clima-informacoes">

@@ -38,7 +38,7 @@ function filtrar(cartas: Carta[], tipo: FiltroTipo, habitat: FiltroHabitat) {
 }
 
 function ImagemCarta({ carta }: { carta: Carta }) {
-    return <img src={`/cartas/guache/${carta.id}.webp`} alt={`Ilustração de ${carta.nome}`} loading="lazy" />
+    return <img src={`/cartas/guache-otimizada/${carta.id}.webp`} alt={`Ilustração de ${carta.nome}`} loading="lazy" />
 }
 
 function FiltrosCartas({ tipo, habitat, prefixo, aoTipo, aoHabitat, children }: {

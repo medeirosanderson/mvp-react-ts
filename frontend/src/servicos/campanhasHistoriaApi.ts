@@ -1,6 +1,6 @@
 import type { CampanhaHistoria, CampanhaSlotHistoria, ConfiguracaoPartidaHistoria } from '../tipos/CampanhaHistoria'
 import type { PartidaCriada } from './api'
-import { fetchApi } from './urlApi'
+import { fetchApi } from './urlApi.ts'
 import { normalizarProgressoCampanha } from '../dados/progressoCampanha.ts'
 
 async function validarResposta<T>(resposta: Response): Promise<T> {

@@ -30,7 +30,7 @@ type PropriedadesTelaLoja = {
 type FiltroTipo = 'Todas' | TipoCarta
 
 function imagemCarta(carta: Carta) {
-    return `/cartas/guache/${carta.id}.webp`
+    return `/cartas/guache-otimizada/${carta.id}.webp`
 }
 
 export default function TelaLojaHistoria({ campanha, salvando, mensagem, erro, aoVoltar, aoSalvar, aoBaralho, aoSolo, aoAlterarCampanha, aoLimparMensagem }: PropriedadesTelaLoja) {

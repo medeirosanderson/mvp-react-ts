@@ -245,3 +245,13 @@ test('catálogo real alimenta um duelo completo com 200 cópias e predação leg
     assert.equal(estado.jogador.resultadosDesafios.length, 2)
     assert.equal(estado.ia.resultadosDesafios.length, 2)
 })
+
+
+test('identidade local é única e sobrevive à preparação e à serialização offline', () => {
+    const inicial = iniciarDuelo(cartas, sorteio)
+    const outra = iniciarDuelo(cartas, sorteio)
+    assert.notEqual(inicial.idLocal, outra.idLocal)
+    const salvo = JSON.parse(JSON.stringify(inicial))
+    const partida = confirmarPreparacao(salvo, salvo.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia), sorteio)
+    assert.equal(partida.idLocal, inicial.idLocal)
+})

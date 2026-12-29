@@ -396,8 +396,9 @@ export function CartaVisual({
             <span className={`carta-ilustracao ${carta.tipo === 'Vegetação' ? 'ilustracao-vegetacao' : 'ilustracao-animal'}`} aria-hidden="true">
                 {!imagemIndisponivel ? (
                     <img
-                        src={usarImagemGuache ? `/cartas/guache/${carta.id}.webp` : usarImagemNova ? `/cartas/novas/${carta.id}.webp` : `/cartas/${carta.id}.jpg`}
+                        src={usarImagemGuache ? `/cartas/guache-otimizada/${carta.id}.webp` : usarImagemNova ? `/cartas/novas/${carta.id}.webp` : `/cartas/${carta.id}.jpg`}
                         alt=""
+                        decoding="async"
                         onError={() => {
                             if (usarImagemGuache) setUsarImagemGuache(false)
                             else if (!usarImagemNova) setUsarImagemNova(true)
@@ -1199,7 +1200,7 @@ export default function TelaJogoSolo({
         }}>
             <div key={estado.eventoClimaticoAtual} className={`paisagem-fundo clima-fundo-transicao evento-climatico-${temaDoEvento(estado.eventoClimaticoAtual)}`} aria-hidden="true">
                 <img
-                    src={visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem ?? imagemFundoHistoria ?? '/caatinga-entardecer.webp'}
+                    src={visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem ?? imagemFundoHistoria ?? '/caatinga-entardecer-otimizado.webp'}
                     style={{ objectPosition: visuaisClimaticos[estado.eventoClimaticoAtual]?.posicao ?? 'center' }}
                     alt=""
                 />
@@ -1326,7 +1327,7 @@ export default function TelaJogoSolo({
                                 <div className="cartaz-climatico">
                                     <figure className="cartaz-climatico-arte">
                                         <img
-                                            src={visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem ?? '/caatinga-entardecer.webp'}
+                                            src={visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem ?? '/caatinga-entardecer-otimizado.webp'}
                                             style={{ objectPosition: visuaisClimaticos[estado.eventoClimaticoAtual]?.posicao ?? 'center' }}
                                             alt={`Paisagem da Caatinga durante ${nomesEventos[estado.eventoClimaticoAtual] ?? estado.eventoClimaticoAtual}`}
                                         />
@@ -1532,7 +1533,7 @@ export default function TelaJogoSolo({
                             <span className="sobretitulo-alerta-efeito-campo">Registro de campo</span>
                             <div className="corpo-registro-carta">
                                 <div className="carta-recebida-alerta">
-                                    <img className="arte-carta-recebida" src={`/cartas/guache/${registroCarta.carta.id}.webp`} alt={`Ilustração de ${registroCarta.carta.nome}`} />
+                                    <img className="arte-carta-recebida" src={`/cartas/guache-otimizada/${registroCarta.carta.id}.webp`} alt={`Ilustração de ${registroCarta.carta.nome}`} />
                                 </div>
                                 <div>
                                     <h2 id="titulo-alerta-efeito-campo">Nova carta recebida</h2>
@@ -1597,7 +1598,7 @@ export default function TelaJogoSolo({
                                     <div className="diario-detalhe diario-desafios"><span className="diario-icone diario-icone-desafio" aria-hidden="true"><img src="/duelo/icone-bandeira-desafio.png" alt="" /></span><div><dt>Desafios concluídos</dt><dd>{desafiosConcluidosSolo} de {desafiosSolo?.resultados.length ?? 0}</dd><small>Saldo: {saldoDesafiosSolo > 0 ? '+' : ''}{saldoDesafiosSolo} pontos</small></div></div>
                                 </dl>
                                 <aside className="diario-carta-ilustrada" aria-label={`Carta que mais pontuou: ${cartaMaisValiosaSolo?.carta.nome ?? 'Nenhuma'}`}>
-                                    {cartaMaisValiosaSolo ? <img className="diario-carta-foto" src={`/cartas/guache/${cartaMaisValiosaSolo.carta.id}.webp`} alt="" /> : <span aria-hidden="true">▧</span>}
+                                    {cartaMaisValiosaSolo ? <img className="diario-carta-foto" src={`/cartas/guache-otimizada/${cartaMaisValiosaSolo.carta.id}.webp`} alt="" /> : <span aria-hidden="true">▧</span>}
                                     <img className="diario-carta-moldura" src="/duelo/diario-carta-moldura.png" alt="" />
                                     <b>{cartaMaisValiosaSolo ? cartaMaisValiosaSolo.pontosBase + cartaMaisValiosaSolo.bonusPontos : 0}</b><strong>{cartaMaisValiosaSolo?.carta.nome ?? 'Sem carta'}</strong>
                                 </aside>
@@ -1615,7 +1616,7 @@ export default function TelaJogoSolo({
                     <section
                         className={`aviso-novo-clima aviso-clima-${temaDoEvento(avisoNovoClima)}`}
                         style={{
-                            backgroundImage: `linear-gradient(90deg, rgba(12, 24, 19, .78), rgba(12, 24, 19, .34) 66%, rgba(12, 24, 19, .54)), linear-gradient(0deg, rgba(12, 24, 19, .58), transparent 62%), url('${visuaisClimaticos[avisoNovoClima]?.imagem ?? '/caatinga-entardecer.webp'}')`,
+                            backgroundImage: `linear-gradient(90deg, rgba(12, 24, 19, .78), rgba(12, 24, 19, .34) 66%, rgba(12, 24, 19, .54)), linear-gradient(0deg, rgba(12, 24, 19, .58), transparent 62%), url('${visuaisClimaticos[avisoNovoClima]?.imagem ?? '/caatinga-entardecer-otimizado.webp'}')`,
                             backgroundPosition: `center, center, ${visuaisClimaticos[avisoNovoClima]?.posicao ?? 'center'}`,
                         }}
                         role="dialog" aria-modal="true" aria-labelledby="titulo-novo-clima"

@@ -21,13 +21,13 @@
 .painel-solo-cena {
     min-height: 100dvh;
     padding-bottom: clamp(24px, 3vh, 40px);
-    background: url('/perfis-solo/fundo-interno-papel-sombra.webp') left top / cover no-repeat fixed;
+    background: url('/perfis-solo/fundo-interno-papel-sombra-otimizado.webp') left top / cover no-repeat fixed;
 }
 
 /* O painel principal recupera sua paisagem original sem alterar o layout atual. */
 .painel-perfil-solo.painel-solo-cena.fundo-telas-solo {
     background-color: #f5dfb7;
-    background-image: url('/branding/tela-perfil-caatinga.png');
+    background-image: url('/branding/tela-perfil-caatinga-otimizada.webp');
     background-position: center top;
     background-size: cover;
     background-repeat: no-repeat;
@@ -36,7 +36,7 @@
 
 .painel-perfil-conta.painel-solo-cena.fundo-telas-solo {
     background-color: #596d4d;
-    background-image: url('/branding/tela-perfil-caatinga.png');
+    background-image: url('/branding/tela-perfil-caatinga-otimizada.webp');
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;

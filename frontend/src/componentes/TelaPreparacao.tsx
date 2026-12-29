@@ -82,8 +82,9 @@ function CartaPreparacao({ copia, selecionada = false, aoSelecionar, mostrarTool
             <span className="imagem-carta-preparacao" aria-hidden="true">
                 {!imagemIndisponivel ? (
                     <img
-                        src={usarImagemGuache ? `/cartas/guache/${carta.id}.webp` : usarImagemNova ? `/cartas/novas/${carta.id}.webp` : `/cartas/${carta.id}.jpg`}
+                        src={usarImagemGuache ? `/cartas/guache-otimizada/${carta.id}.webp` : usarImagemNova ? `/cartas/novas/${carta.id}.webp` : `/cartas/${carta.id}.jpg`}
                         alt=""
+                        decoding="async"
                         onError={() => {
                             if (usarImagemGuache) setUsarImagemGuache(false)
                             else if (!usarImagemNova) setUsarImagemNova(true)

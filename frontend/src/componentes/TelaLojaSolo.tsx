@@ -21,7 +21,7 @@ import AlertaEmblemaRaroSolo from './AlertaEmblemaRaroSolo'
 
 function ArteCarta({ carta }: { carta: Carta }) {
     const [falhou, setFalhou] = useState(false)
-    return <span className="loja-solo-arte">{falhou ? <span>Arte indisponível</span> : <img src={`/cartas/guache/${carta.id}.webp`} alt={`Ilustração de ${carta.nome}`} loading="lazy" onError={() => setFalhou(true)} />}</span>
+    return <span className="loja-solo-arte">{falhou ? <span>Arte indisponível</span> : <img src={`/cartas/guache-otimizada/${carta.id}.webp`} alt={`Ilustração de ${carta.nome}`} loading="lazy" onError={() => setFalhou(true)} />}</span>
 }
 function classeCarta(carta: Carta) {
     return raridadeConservacaoCarta(carta.id) ? 'rara' : regrasPredacao[carta.id] ? 'predadora' : ''

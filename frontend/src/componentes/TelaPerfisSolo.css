@@ -16,11 +16,11 @@
     grid-template-rows: auto 1fr;
     height: max(100dvh, 49cqw);
     min-height: 565px;
-    background: #596d4d url('/branding/tela-perfil-caatinga.png') center / cover no-repeat fixed;
+    background: #596d4d url('/branding/tela-perfil-caatinga-otimizada.webp') center / cover no-repeat fixed;
 }
 
 .tela-perfis-conta .cena-perfis-solo {
-    background: #596d4d url('/branding/tela-perfil-caatinga.png') center / cover no-repeat;
+    background: #596d4d url('/branding/tela-perfil-caatinga-otimizada.webp') center / cover no-repeat;
 }
 .tela-perfis-conta .cabecalho-perfil-solo { background: transparent; }
 .tela-perfis-conta .selecao-perfis-solo { visibility: hidden; }

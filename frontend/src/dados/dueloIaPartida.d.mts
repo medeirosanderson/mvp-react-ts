@@ -9,6 +9,7 @@ export type ParticipanteDuelo = {
     predacoes: number; progresso?: number; ofertaHabitat: CartaDoBaralho[]; habitatPendente: string | null; energiaPendente: number; cartasPontuadas: string[]; climaTrocaPendente: number
 }
 export type DueloEstado = {
+    idLocal?: string
     fase: 'preparacao' | 'jogo' | 'resultado'
     preparacao: import('./dueloIaCore.mjs').PreparacaoDuelo | null
     jogador: ParticipanteDuelo | null; ia: ParticipanteDuelo | null

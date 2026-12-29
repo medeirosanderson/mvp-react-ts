@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dimensoesWebpSemPerda } from './auxiliares/validarArteWebp.mjs'
 import { carregarComponente } from './auxiliares/carregarComponente.mjs'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -12,7 +11,9 @@ test('cada missão tem arte própria disponível', () => {
     const caminhos = Object.values(imagensMissao)
     assert.equal(new Set(caminhos).size, 19)
     for (const caminho of caminhos) {
-        dimensoesWebpSemPerda(caminho.slice(1))
+        const imagem = readFileSync(new URL(`../public${caminho}`, import.meta.url))
+        assert.equal(imagem.toString('ascii', 0, 4), 'RIFF', caminho)
+        assert.equal(imagem.toString('ascii', 8, 12), 'WEBP', caminho)
     }
 })
 
@@ -39,7 +40,7 @@ const props = {
 test('resultado mostra carta com arte e detalhes acessíveis ao foco', () => {
     const carta = cartasCaatinga.find(item => item.id === 'arara-azul-de-lear')
     const html = renderToStaticMarkup(React.createElement(Resultado, { ...props, cartasDesbloqueadas: [carta] }))
-    for (const trecho of ['Carta liberada', 'Arara-azul-de-lear', '/cartas/guache/arara-azul-de-lear.webp', 'detalhes-carta', 'tabindex="0"', '+30 PP', 'Voltar']) {
+    for (const trecho of ['Carta liberada', 'Arara-azul-de-lear', '/cartas/guache-otimizada/arara-azul-de-lear.webp', 'detalhes-carta', 'tabindex="0"', '+30 PP', 'Voltar']) {
         assert.ok(html.includes(trecho), trecho)
     }
 })

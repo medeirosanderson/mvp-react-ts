@@ -80,9 +80,9 @@ public class ContaJogadorServico {
     }
 
     private void validarSenha(String senha) {
-        if (senha == null || senha.codePointCount(0, senha.length()) < 12
-            || senha.codePointCount(0, senha.length()) > 128) {
-            throw new ContaApiException(400, "SENHA_FORA_DO_LIMITE", "Use uma senha entre 12 e 128 caracteres.");
+        if (!PoliticaSenhaConta.atende(senha)) {
+            throw new ContaApiException(400, "SENHA_INVALIDA",
+                "Use pelo menos 8 caracteres, incluindo 1 letra maiúscula, 1 número e 1 caractere especial.");
         }
     }
 

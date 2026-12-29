@@ -9,11 +9,11 @@ const Cabecalho = await carregarComponente('/src/componentes/CabecalhoPerfilSolo
 const Perfis = await carregarComponente('/src/componentes/TelaPerfisSolo.tsx')
 const ignorar = () => {}
 
-test('o cabeçalho mantém Voltar acessível sem sobrepor uma logo ou um selo ao fundo', () => {
+test('o cabeçalho mantém Voltar acessível e a identidade visual aprovada', () => {
     const html = renderToStaticMarkup(createElement(Cabecalho, { aoVoltar: ignorar, rotuloVoltar: 'Voltar ao perfil' }))
     assert.match(html, /aria-label="BiOsDeck"/)
     assert.match(html, /aria-label="Voltar ao perfil"/)
-    assert.doesNotMatch(html, /<img|Modo Solo|modo-solo\.svg|cabecalho-placa/)
+    assert.match(html, /<img[^>]*alt="BiOsDeck"/)
 })
 
 test('Voltar respeita a indisponibilidade durante o salvamento', () => {
@@ -32,10 +32,10 @@ test('a seleção oferece os cinco espaços de criação e elimina os dois atalh
 
 test('a seleção ocupa o viewport sem faixa inferior e usa a nova arte com título à esquerda', () => {
     const css = readFileSync(new URL('../src/componentes/TelaPerfisSolo.css', import.meta.url), 'utf8')
-    assert.match(css, /fundo-perfis-solo-corpo\.webp/)
-    assert.match(css, /\.tela-perfis-solo\s*\{[^}]*position:\s*fixed;[^}]*height:\s*100dvh;[^}]*overflow:\s*hidden;/s)
+    assert.match(css, /tela-perfil-caatinga-otimizada\.webp/)
+    assert.match(css, /height:\s*max\(100dvh/)
     assert.match(css, /grid-template-rows:\s*auto\s+1fr/)
     const cabecalho = readFileSync(new URL('../src/componentes/CabecalhoPerfilSolo.css', import.meta.url), 'utf8')
-    assert.match(cabecalho, /\.cabecalho-perfil-solo-voltar\s*\{[^}]*top:\s*38%/s)
+    assert.match(cabecalho, /\.cabecalho-perfil-solo-voltar\s*\{[^}]*top:\s*50%/s)
 })
 

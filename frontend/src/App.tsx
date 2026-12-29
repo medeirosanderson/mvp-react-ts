@@ -1,3 +1,4 @@
+import { sincronizarResultadosIa } from './servicos/resultadosIa'
 import { useEffect, useState } from 'react'
 import './App.css'
 import ModoHistoria from './componentes/ModoHistoria'
@@ -57,6 +58,15 @@ function App() {
             .finally(() => { if (ativo) setSessaoConsultada(true) })
         return () => { ativo = false }
     }, [])
+
+    useEffect(() => {
+        if (!conta) return
+        const sincronizar = () => { void sincronizarResultadosIa(conta.id) }
+        sincronizar()
+        window.addEventListener('online', sincronizar)
+        const intervalo = window.setInterval(sincronizar, 30000)
+        return () => { window.removeEventListener('online', sincronizar); window.clearInterval(intervalo) }
+    }, [conta])
 
     async function encerrarSessao() {
         await sairContaApi()
@@ -129,7 +139,7 @@ function App() {
         ) : desafiosAbertos ? (
             <TelaDesafiosSolo perfil={perfil} aoVoltar={() => setDesafiosAbertos(false)} />
         ) : preparacaoAberta ? (
-            modoDueloAberto ? <TelaDueloIA perfilId={perfil.id} aoVoltar={() => setModoDueloAberto(false)} /> :
+            modoDueloAberto ? <TelaDueloIA contaId={conta.id} perfilId={perfil.id} aoVoltar={() => setModoDueloAberto(false)} /> :
             !modoRanqueadoEscolhido ? <TelaEscolhaModoSolo nome={perfil.nome} temPartida={idPartida !== null}
                 aoRanqueado={() => setModoRanqueadoEscolhido(true)}
                 aoDuelo={() => setModoDueloAberto(true)}

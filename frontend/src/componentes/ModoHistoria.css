@@ -36,7 +36,7 @@
     justify-items: start;
     padding: clamp(20px, 3.5vw, 64px);
     overflow: auto;
-    background: #1c2639 url('/branding/tela-perfil-caatinga.png') center / cover no-repeat;
+    background: #1c2639 url('/branding/tela-perfil-caatinga-otimizada.webp') center / cover no-repeat;
 }
 
 .painel-entrada-historia {
@@ -488,7 +488,7 @@
 .lista-substituir-carta button { display: flex; justify-content: space-between; align-items: center; min-height: 42px; font-size: .82rem; }
 .lista-substituir-carta small { color: #708066; }
 
-.sobreposicao-save-historia { background: linear-gradient(100deg, rgba(22, 35, 26, .63), rgba(25, 34, 25, .42)), url('/caatinga-entardecer.webp') center 54% / cover no-repeat; }
+.sobreposicao-save-historia { background: linear-gradient(100deg, rgba(22, 35, 26, .63), rgba(25, 34, 25, .42)), url('/caatinga-entardecer-otimizado.webp') center 54% / cover no-repeat; }
 .moldura-save-historia { position: relative; width: min(100%, 760px); max-height: min(92dvh, 880px); overflow: visible; }
 .modal-saves-historia { width: min(100%, 760px); max-height: min(92dvh, 880px); overflow-x: hidden; padding: 34px clamp(20px, 3vw, 34px) 22px; border: 2px solid #9b7140; border-radius: 20px; background: linear-gradient(145deg, #fff7e3, #eedcb7); box-shadow: 0 0 0 6px rgba(35, 58, 39, .78), 0 24px 75px rgba(10, 20, 12, .52); }
 .modal-saves-historia::before { position: absolute; inset: 5px; border: 1px solid rgba(157, 113, 64, .52); border-radius: 14px; content: ''; pointer-events: none; }
@@ -578,7 +578,7 @@
 .tela-resultado-missao { display: grid; place-items: center; overflow: hidden; background: #283a2e; }
 .fundo-configuracao-missao {
     position: absolute; z-index: -1; inset: 0;
-    background: linear-gradient(115deg, rgba(28, 43, 31, .84), rgba(41, 54, 37, .43)), url('/caatinga-entardecer.webp') center / cover no-repeat;
+    background: linear-gradient(115deg, rgba(28, 43, 31, .84), rgba(41, 54, 37, .43)), url('/caatinga-entardecer-otimizado.webp') center / cover no-repeat;
 }
 .painel-configuracao-missao,
 .painel-resultado-missao {

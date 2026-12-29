@@ -28,7 +28,7 @@ export default function TelaBibliotecaCombos({ idCarta, colecao = {}, aoAbrirCar
         .filter(([, regra]) => regra.presas.includes(carta.id))
         .map(([id]) => cartasCaatinga.find(item => item.id === id))
         .filter((item): item is Carta => Boolean(item)) : []
-    const arte = (item: Carta, classe = '') => <img className={classe} src={`/cartas/guache/${item.id}.webp`} alt={`Ilustração de ${item.nome}`} />
+    const arte = (item: Carta, classe = '') => <img className={classe} src={`/cartas/guache-otimizada/${item.id}.webp`} alt={`Ilustração de ${item.nome}`} />
     const gradeRelacionados = (titulo: string, relacionados: Carta[]) => relacionados.length > 0 && <div className="biblioteca-combos-grupo-relacionado"><h4>{titulo}</h4><div>{relacionados.map(parceiro => <button key={parceiro.id} type="button" className={`biblioteca-combos-parceiro ${classeSeloHabitat(parceiro.habitatPrincipal)}`} onClick={() => aoAbrirCarta(parceiro.id)} aria-label={`Abrir carta ${parceiro.nome}`}>
         {arte(parceiro)}<strong>{parceiro.nome}</strong>
     </button>)}</div></div>

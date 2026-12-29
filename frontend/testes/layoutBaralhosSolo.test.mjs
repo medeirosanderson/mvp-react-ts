@@ -37,7 +37,7 @@ test('presets são atalhos numéricos, o nome se edita pelo lápis e Voltar é u
     assert.match(componente, /baralhos-solo-preset-numero/)
     assert.match(componente, /className="baralhos-solo-editar-nome"/)
     assert.doesNotMatch(componente, /Presets do perfil/)
-    assert.match(cabecalhoSolo, /<span aria-hidden="true">←<\/span><span>Voltar<\/span>/)
+    assert.match(cabecalhoSolo, /aria-label=\{rotuloVoltar\}/)
     assert.doesNotMatch(cabecalhoSolo, /voltar\.svg/)
 })
 
@@ -66,7 +66,7 @@ test('o fundo ilustrado é compartilhado pelas telas internas e não altera o se
     assert.match(painelSolo, /painel-solo-cena fundo-telas-solo/)
     assert.match(desafiosSolo, /desafios-solo-cena fundo-telas-solo/)
     assert.match(componente, /baralhos-solo-cena fundo-telas-solo/)
-    assert.match(fundo, /fundo-perfis-solo-corpo\.webp/)
+    assert.match(fundo, /tela-perfil-caatinga-otimizada\.webp/)
     assert.doesNotMatch(readFileSync(new URL('../src/componentes/TelaPerfisSolo.tsx', import.meta.url), 'utf8'), /fundo-telas-solo/)
 })
 

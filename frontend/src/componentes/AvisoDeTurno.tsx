@@ -17,7 +17,7 @@ const temas = {
     'bloco-solo': {
         rotulo: 'Modo solo · Fim do bloco',
         icone: '/icones/aviso-fim-bloco.svg',
-        imagem: '/caatinga-entardecer.webp',
+        imagem: '/caatinga-entardecer-otimizado.webp',
     },
 }
 

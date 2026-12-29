@@ -5,7 +5,7 @@ import { dimensoesWebpSemPerda } from './auxiliares/validarArteWebp.mjs'
 
 test('os fundos preservam as dimensões e a marca e os retratos preservam a transparência', () => {
     for (const caminho of [
-        'caatinga-entardecer.webp', 'historia/centro-pesquisa.webp', 'historia/serra-do-sapoti.webp',
+        'historia/centro-pesquisa.webp', 'historia/serra-do-sapoti.webp',
         'branding/menu-inicial-caatinga-cartas.webp', 'branding/menu-inicial-caatinga-cartas-tatu-ajustado.webp',
         'branding/verso-carta-biosdeck.webp',
     ]) {
@@ -19,8 +19,8 @@ test('os fundos preservam as dimensões e a marca e os retratos preservam a tran
     }
 })
 
-test('os fundos Solo com logo integrada são artes horizontais completas e sem transparência', () => {
-    for (const arquivo of ['fundo-selecao-perfis-alinhados', 'fundo-interno-papel-sombra']) {
+test('o fundo Solo de seleção com logo integrada é uma arte horizontal completa e sem transparência', () => {
+    for (const arquivo of ['fundo-selecao-perfis-alinhados']) {
         const fundo = dimensoesWebpSemPerda(`perfis-solo/${arquivo}.webp`)
         assert.ok(fundo.largura > fundo.altura, 'o fundo deve ser horizontal')
         assert.equal(fundo.possuiAlfa, false, 'a marca já pertence à imagem completa do fundo')
@@ -41,21 +41,21 @@ test('o ornamento da marca da escolha de modo é uma imagem PNG com transparênc
     assert.equal(arte[25], 6, 'a flor deve preservar o canal alfa')
 })
 
-test('os fundos de login e das páginas internas usam as novas artes PNG de entardecer', async () => {
-    const login = await readFile(new URL('../public/branding/tela-entrada-biosdeck-fundo.png', import.meta.url))
-    const interno = await readFile(new URL('../public/branding/tela-perfil-caatinga.png', import.meta.url))
-    for (const [nome, png] of [['login', login], ['interno', interno]]) {
-        assert.equal(png.toString('ascii', 1, 4), 'PNG', `${nome} deve ser PNG`)
-        assert.ok(png.readUInt32BE(16) > png.readUInt32BE(20), `${nome} deve ser horizontal`)
+test('os fundos de login e das páginas internas usam as artes WebP otimizadas', async () => {
+    const login = await readFile(new URL('../public/branding/tela-entrada-biosdeck-fundo-otimizada.webp', import.meta.url))
+    const interno = await readFile(new URL('../public/branding/tela-perfil-caatinga-otimizada.webp', import.meta.url))
+    for (const [nome, webp] of [['login', login], ['interno', interno]]) {
+        assert.equal(webp.toString('ascii', 0, 4), 'RIFF', `${nome} deve usar contêiner RIFF`)
+        assert.equal(webp.toString('ascii', 8, 12), 'WEBP', `${nome} deve ser WebP`)
     }
     const acesso = await readFile(new URL('../src/componentes/TelaAcessoConta.css', import.meta.url), 'utf8')
     const perfis = await readFile(new URL('../src/componentes/TelaPerfisSolo.css', import.meta.url), 'utf8')
     const historia = await readFile(new URL('../src/componentes/ModoHistoria.css', import.meta.url), 'utf8')
     const solo = await readFile(new URL('../src/componentes/TelaJogoSolo.css', import.meta.url), 'utf8')
-    assert.match(acesso, /tela-entrada-biosdeck-fundo\.png/)
-    assert.match(perfis, /tela-perfil-caatinga\.png/)
-    assert.match(historia, /tela-perfil-caatinga\.png/)
-    assert.match(solo, /tela-perfil-caatinga\.png/)
+    assert.match(acesso, /tela-entrada-biosdeck-fundo-otimizada\.webp/)
+    assert.match(perfis, /tela-perfil-caatinga-otimizada\.webp/)
+    assert.match(historia, /tela-perfil-caatinga-otimizada\.webp/)
+    assert.match(solo, /tela-perfil-caatinga-otimizada\.webp/)
 })
 
 

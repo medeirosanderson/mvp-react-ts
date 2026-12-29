@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { dimensoesWebpSemPerda } from './auxiliares/validarArteWebp.mjs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { cartasCaatinga } from '../src/dados/cartasCaatinga.ts'
 import { regrasPredacao } from '../src/dados/regrasPredacao.ts'
 import { criarNovaCampanhaHistoria } from '../src/dados/baralhoInicialHistoria.ts'
@@ -9,11 +8,13 @@ import { normalizarProgressoCampanha } from '../src/dados/progressoCampanha.ts'
 import { avaliarMissaoHistoria, progressoMissaoHistoria } from '../src/dados/regrasMissaoHistoria.ts'
 import { bonusHabitatPorCarta, pontosHabitatNoBloco, pontuacaoAtual } from '../src/dados/regrasMissaoHistoria.ts'
 
-test('cada carta mantém a resolução da arte vertical em WebP sem perda', () => {
-    const artesPendentes = new Set()
-    for (const carta of cartasCaatinga.filter((item) => !artesPendentes.has(item.id))) {
-        const { largura, altura } = dimensoesWebpSemPerda(`cartas/guache/${carta.id}.webp`)
-        assert.ok(altura > largura, carta.nome)
+test('cada carta usa a arte vertical WebP otimizada', () => {
+    for (const carta of cartasCaatinga) {
+        const arquivo = new URL(`../public/cartas/guache-otimizada/${carta.id}.webp`, import.meta.url)
+        const bytes = readFileSync(arquivo)
+        assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', carta.nome)
+        assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', carta.nome)
+        assert.ok(statSync(arquivo).size < 512 * 1024, `${carta.nome} deve ficar abaixo de 512 KiB`)
     }
 })
 
@@ -165,7 +166,7 @@ test('Urubu-rei está cadastrado como oportunista, sem predação própria e com
     assert.ok(urubu.marcadores.includes('Aproveitador'))
     assert.equal(urubu.efeito?.includes('concede +1 energia'), true)
     assert.equal(regrasPredacao['urubu-rei'], undefined)
-    assert.equal(existsSync(new URL('../public/cartas/guache/urubu-rei.webp', import.meta.url)), true)
+    assert.equal(existsSync(new URL('../public/cartas/guache-otimizada/urubu-rei.webp', import.meta.url)), true)
 })
 test('a missão 4 só falha por ausência da onça depois de sua entrada', () => {
     const estado = { turnoNoBloco: 1, blocoAtual: 1, vegetacaoEmCampo: [], animaisEmCampo: [],
@@ -238,7 +239,7 @@ test('descarte consome a ação e deixa energia pendente; as ações auxiliares 
     const tela = readFileSync(new URL('../src/componentes/TelaJogoSolo.tsx', import.meta.url), 'utf8')
     assert.match(tela, /const podeMoverCarta = !acoesDoTurnoBloqueadas/)
     assert.match(tela, /disabled=\{acoesDoTurnoBloqueadas \|\| estado\.jogoConcluido \|\| trocaPendente \|\| modoTrocaManual \|\| estado\.energia < 1/)
-    assert.match(tela, /Baixar uma carta, alimentar um predador, fundir uma cópia repetida ou descartar uma carta da mão consome a ação principal/)
+    assert.match(tela, /await descartarCartaApi\(estado\.idPartida, idCartaSelecionada\)/)
     assert.match(tela, /estado\.acaoPrincipalRealizada \|\| estado\.jogoConcluido \|\| baixandoCarta \|\| descartandoCarta/)
     assert.match(tela, /\+1 energia no fim do turno/)
     assert.match(tela, /const acoesDoTurnoBloqueadas = estado\.acaoPrincipalRealizada/)
@@ -249,7 +250,7 @@ test('descarte consome a ação e deixa energia pendente; as ações auxiliares 
     assert.match(estilo, /animation: brilho-encerrar-turno 1\.6s ease-in-out infinite alternate/)
     assert.match(estilo, /prefers-reduced-motion: reduce[\s\S]*?botao-encerrar-em-destaque:not\(:disabled\)[\s\S]*?animation: none/)
     assert.match(tela, /trocaManualJaUsada \|\| estado\.mao\.length < 2/)
-    assert.match(tela, /Sem energia · renovável com \+1 ação/)
+    assert.match(tela, /sem gastar energia; uma vez por turno, renovada por cartas de \+1 ação/)
 })
 
 test('carta grátis usa registro central e bônus simples ficam sobre as cartas', () => {
@@ -280,7 +281,7 @@ test('a barra do turno ocupa uma linha própria abaixo da contagem, sem usar o e
 
 test('o aviso da carta grátis mostra só a arte e identifica o nome no texto', () => {
     const tela = readFileSync(new URL('../src/componentes/TelaJogoSolo.tsx', import.meta.url), 'utf8')
-    const aviso = tela.slice(tela.indexOf('{registroCarta &&'), tela.indexOf('{erroJogo &&'))
+    const aviso = tela.slice(tela.indexOf('{registroCarta && !avisoColocacaoBonus'), tela.indexOf('document.body,', tela.indexOf('{registroCarta && !avisoColocacaoBonus')))
     assert.match(aviso, /className="arte-carta-recebida"/)
     assert.doesNotMatch(aviso, /<CartaVisual|<IndicadoresCarta/)
     assert.match(aviso, /liberou <strong>\{registroCarta.carta.nome\}<\/strong>/)

@@ -135,7 +135,7 @@ function SeletorBaralhoInicial({ rascunho, aoMudar, aoVoltarIdentidade, aoConfir
             {cartasRevisao.map(({ id, indice }) => {
                 const carta = cartasCaatinga.find(item => item.id === id)!
                 return <article key={`${id}-${indice}`} className={`carta-revisao-inicial carta-preparacao ${carta.tipo === 'Vegetação' ? 'carta-preparacao-planta' : 'carta-preparacao-animal'} ${classeSeloHabitat(carta.habitatPrincipal)} ${regrasPredacao[carta.id] ? 'carta-predadora' : ''} ${raridadeConservacaoCarta(carta.id) ? 'carta-rara-conservacao' : ''}`}>
-                    <span className="imagem-carta-preparacao"><img src={`/cartas/guache/${id}.webp`} alt="" loading="lazy" /></span>
+                    <span className="imagem-carta-preparacao"><img src={`/cartas/guache-otimizada/${id}.webp`} alt="" loading="lazy" /></span>
                     <span className="carta-rodape-nome"><span className="nome-destaque-carta">{carta.nome}</span></span>
                     <IndicadoresCarta habitat={carta.habitatPrincipal} energia={carta.custo} pontos={carta.pontosBase} />
                 </article>
@@ -152,7 +152,7 @@ function SeletorBaralhoInicial({ rascunho, aoMudar, aoVoltarIdentidade, aoConfir
                         <button type="button" className={`carta-opcao-inicial-selecionar carta-preparacao ${carta.tipo === 'Vegetação' ? 'carta-preparacao-planta' : 'carta-preparacao-animal'} ${classeSeloHabitat(carta.habitatPrincipal)} ${regrasPredacao[carta.id] ? 'carta-predadora' : ''} ${raridadeConservacaoCarta(carta.id) ? 'carta-rara-conservacao' : ''}`} onClick={() => etapa === 'predador'
                             ? aoMudar({ ...rascunho, predador: carta.id })
                             : copias === 0 && alterarQuantidade(carta.id, 1)} aria-pressed={selecionada}>
-                            <span className="imagem-carta-preparacao"><img src={`/cartas/guache/${carta.id}.webp`} alt="" loading="lazy" /></span>
+                            <span className="imagem-carta-preparacao"><img src={`/cartas/guache-otimizada/${carta.id}.webp`} alt="" loading="lazy" /></span>
                             <span className="carta-rodape-nome"><span className="nome-destaque-carta">{carta.nome}</span></span>
                             <IndicadoresCarta habitat={carta.habitatPrincipal} energia={carta.custo} pontos={carta.pontosBase} />
                         </button>

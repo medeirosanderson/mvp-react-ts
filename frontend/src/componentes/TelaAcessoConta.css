@@ -9,7 +9,7 @@
     place-items: center end;
     padding: 8dvh clamp(44px, 5vw, 92px) 7dvh 0;
     color: #26392b;
-    background: #596d4d url('/branding/tela-entrada-biosdeck-fundo.png') center / cover no-repeat;
+    background: #596d4d url('/branding/tela-entrada-biosdeck-fundo-otimizada.webp') center / cover no-repeat;
     font-family: var(--fonte-interface, 'Segoe UI', system-ui, Arial, sans-serif);
 }
 
