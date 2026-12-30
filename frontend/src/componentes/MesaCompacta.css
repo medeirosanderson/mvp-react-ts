@@ -1,0 +1,435 @@
+.mesa-jogo .caderno-jogo:has(.mesa-topo) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 10px clamp(10px, 2vw, 32px) 16px;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+}
+.mesa-jogo .caderno-jogo:has(.mesa-topo)::before { display:none }
+.mesa-topo {
+    position:relative;
+    top:min(-2px, calc(4px - min(1dvh,12px)));
+    z-index: 5;
+    display:grid;
+    grid-template-columns: minmax(max-content,1fr) auto minmax(max-content,1fr);
+    align-items:center;
+    gap:12px;
+    margin-bottom:clamp(8px, 2vh, 26px);
+}
+.mesa-periodo, .mesa-recursos { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:nowrap }
+.mesa-recursos { justify-self:end }
+.mesa-topo .mesa-selo, .mesa-jogo .mesa-acoes > .botao {
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:4px 16px;
+    border:1px solid #fff7d9;
+    border-radius:18px;
+    background:#ffedc9;
+    color:#243517;
+    box-shadow:inset 0 -3px 6px #b577342b, 0 4px 10px #331f1652;
+    font: bold clamp(16px,1.3vw,22px)/1.1 'Arial Narrow',var(--fonte-interface);
+}
+.mesa-topo .mesa-selo img,.mesa-acoes > button > img { width:34px; height:34px; object-fit:contain }
+.mesa-topo .mesa-selo.mesa-clima { cursor:pointer; color:#243517 }
+.mesa-topo .mesa-selo.mesa-clima img { object-fit:contain }
+.mesa-topo .mesa-recursos .mesa-sabia {
+    background:#263f30;
+    color:#fff1cd;
+    cursor:pointer;
+}
+.mesa-topo .mesa-recursos .mesa-sabia:is(:hover,:focus-visible) { background:#406345 }
+.mesa-sabia small { font-size:.76em }
+.mesa-recursos [data-resumo] { position:relative }
+.mesa-recursos .mesa-selo { font-size:23px; cursor:help }
+.mesa-recursos [data-resumo]:is(:hover,:focus)::after {
+    content:attr(data-resumo);
+    white-space:nowrap;
+    margin-top:5px;
+    position:absolute;
+    top:100%;
+    right:0;
+    background:#21351e;
+    color:#fff5db;
+    padding:9px 14px;
+    border-radius:10px;
+    font-size:15px;
+}
+.mesa-topo .mesa-periodo .objetivos-flutuantes-historia {
+    position:static;
+    margin:0;
+    min-width:0;
+    width:auto;
+    border-radius:18px;
+    background:#923f20;
+    border-color:#ffcf8c;
+    box-shadow:inset 0 -3px 4px #4d1e1633, 0 4px 10px #331f1652;
+}
+.mesa-topo .mesa-periodo .objetivos-flutuantes-historia > button {
+    min-height:42px;
+    padding:3px 14px 3px 8px;
+    gap:7px;
+    color:#fff6d9;
+    font-size:clamp(15px,1.25vw,20px);
+}
+.mesa-periodo .objetivos-flutuantes-historia > button img {
+    width:clamp(24px,2.4vw,34px);
+    height:auto;
+}
+.mesa-topo .mesa-periodo .objetivos-flutuantes-historia:hover { background:#ac5028 }
+.mesa-configuracao { justify-self:start }
+.mesa-configuracao button { cursor:pointer }
+.mesa-topo .mesa-configuracao > button.mesa-selo {
+    aspect-ratio:1;
+    padding:4px;
+    background:#263f30;
+    border-color:#ffcf8c;
+    border-radius:50%;
+}
+.mesa-configuracao > button:hover { filter:brightness(1.16) }
+.mesa-configuracao dialog {
+    box-sizing:border-box;
+    width:min(364px,92vw);
+    padding:22px 28px 28px;
+    text-align:center;
+    color:#243517;
+    background:#fff2d6;
+    border:5px double #b86b39;
+    border-radius:24px;
+    box-shadow:0 6px 0 #713617,0 18px 44px #160f0aaa;
+}
+.mesa-configuracao dialog::backdrop { background:#101911a8; backdrop-filter:blur(4px) }
+.mesa-configuracao .mesa-emblema-configuracao { width:52px; height:52px }
+.mesa-configuracao .mesa-flor-configuracao { display:block; width:96px; margin:8px auto 18px }
+.mesa-configuracao h2 { font:bold 26px Georgia,serif; margin:4px 0; color:#243517 }
+.mesa-configuracao dialog .mesa-selo {
+    margin-top:12px;
+    width:100%;
+    background:#284b37;
+    color:#fff8e9;
+    font-size:18px;
+    border-radius:13px;
+}
+.mesa-configuracao dialog .mesa-voltar { background:#ffedc9; color:#284b37; border-color:#c89552 }
+.mesa-configuracao dialog [data-confirmar] { background:#963d27 }
+.mesa-configuracao dialog .mesa-selo:enabled:hover { filter:brightness(1.1) }
+@media(max-width:1150px) {
+    .mesa-topo, .mesa-periodo, .mesa-recursos { gap:6px }
+    .mesa-topo .mesa-selo, .mesa-topo .mesa-periodo .objetivos-flutuantes-historia > button {
+        gap:4px;
+        padding:4px 8px;
+        font-size:15px;
+        min-height:38px;
+    }
+    .mesa-topo .mesa-selo img { width:25px; height:25px }
+}
+.mesa-jogo .caderno-jogo .area-mao:has(.mesa-acoes) {
+    display:grid;
+    grid-template-columns: minmax(0,1fr) clamp(180px,16vw,245px);
+    align-items:end;
+    gap:10px;
+    padding:0;
+    margin-top:auto;
+    background:none;
+    box-shadow:none;
+    border:0;
+    overflow:visible;
+}
+.mesa-jogo .caderno-jogo:has(.mesa-comandos) .area-principal {
+    position:relative;
+    z-index:1;
+}
+.mesa-jogo .caderno-jogo .area-mao:has(.mesa-comandos) {
+    position:relative;
+    z-index:3;
+}
+.mesa-comandos {
+    grid-area:1/2;
+    position:relative;
+    z-index:2;
+    display:grid;
+    align-self:end;
+    gap:7px;
+    min-width:0;
+}
+.mesa-jogo .mesa-comandos .acoes-carta-mao .botao {
+    width:100%;
+    height:auto;
+    min-height:34px;
+    padding:5px 8px;
+    font-size:clamp(12px, .92vw, 15px);
+    line-height:1.15;
+    border-radius:12px;
+}
+.mesa-jogo .mesa-comandos .acoes-carta-mao .botao-descartar {
+    order:1;
+    min-height:40px;
+    margin-bottom:7px;
+    color:#fff7de;
+    font-weight:750;
+    border:1px solid #f5bd85;
+    box-shadow:0 3px 0 #682c1e,0 7px 13px #1d110a85;
+}
+.mesa-comandos .botao-descartar:enabled:hover { filter:brightness(1.12) }
+.mesa-acoes {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    justify-items:stretch;
+    gap:10px;
+    padding:clamp(10px,1.2vw,18px);
+    background:#202f11e8;
+    border:2px solid #988341;
+    border-radius:24px;
+    box-shadow:0 5px 15px #23170766;
+}
+.mesa-jogo .area-mao .mesa-acoes > .botao {
+    height:auto;
+    width:100%;
+    min-width:0;
+    padding:5px 8px;
+    font-size:clamp(15px,1.24vw,21px);
+    border-radius:15px;
+}
+.mesa-jogo .mesa-acoes .texto-troca-manual b,.mesa-jogo .mesa-acoes .texto-comprar-carta b,
+.mesa-jogo .mesa-acoes .botao-passar > span:last-child { font:inherit; max-width:none; white-space:normal }
+.mesa-jogo .area-mao .mesa-acoes > :is(.botao-passar,.troca-manual-ativa) {
+    background:#ffc940;
+    border-color:#ffe199;
+    min-height:50px;
+    color:#402e06;
+}
+.mesa-acoes button:disabled { opacity:.62 }
+.mesa-acoes button:enabled:hover,.mesa-clima:hover { filter:brightness(1.09) }
+.mesa-jogo .area-mao:has(.mesa-acoes) > :is(.duelo-instrucao,.duelo-acoes-secundarias) { grid-column:1/-1 }
+.mesa-jogo .area-mao:has(.mesa-acoes) > :is(.mao-vazia,.navegacao-mao) {
+    grid-area:1/1;
+    display:block;
+    width:100%;
+    min-width:0;
+    overflow:visible;
+}
+.mesa-jogo .area-mao .navegacao-mao .fileira-mao {
+    --largura-leque:min(15.5cqw,24vh,235px);
+    box-sizing:border-box;
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-start;
+    gap:0;
+    padding:30px 0 12px 3%;
+    margin:0;
+    overflow:visible;
+    max-width:none;
+}
+.mesa-jogo .area-mao .navegacao-mao .fileira-mao > .carta-mao-com-acoes {
+    width:var(--largura-leque);
+    flex:0 0 var(--largura-leque);
+    position:relative;
+    margin:0;
+    rotate:var(--angulo);
+    translate:0 var(--altura);
+    transform-origin:center;
+}
+.mesa-jogo .area-mao .navegacao-mao .fileira-mao > .carta-mao-com-acoes + .carta-mao-com-acoes {
+    margin-left:calc(-.49 * var(--largura-leque));
+}
+.mesa-jogo .area-mao .fileira-mao .carta-visual {
+    box-sizing:border-box;
+    width:100%;
+    height:auto;
+    aspect-ratio:2/3;
+    border:4px solid #fff0cd !important;
+    border-radius:15px;
+    box-shadow:0 3px 10px #28180380;
+}
+/* O espaço de cada carta fica fixo. Só a face cresce, sem empurrar as vizinhas. */
+.mesa-jogo .caderno-jogo .area-mao .navegacao-mao:not(.modo-troca-mao) .fileira-mao > .carta-mao-com-acoes[data-id-copia-mao] {
+    --ampliacao:1.24;
+    --elevacao:0px;
+    --brilho:0 3px 10px #28180380;
+    --borda:#fff0cd;
+
+    &:first-child .carta-visual { transform-origin:left bottom }
+    &:last-child:not(:first-child) .carta-visual { transform-origin:right bottom }
+    & .carta-visual {
+        transform-origin:center bottom;
+        translate:0 var(--elevacao);
+        scale:var(--escala-mao,1);
+        border-color:var(--borda) !important;
+        box-shadow:var(--brilho) !important;
+        transition:scale 160ms ease-out, translate 160ms ease-out, box-shadow 160ms ease-out !important;
+    }
+    &:has([data-realce]) {
+        --elevacao:-12px;
+        --brilho:0 0 6px 2px #fff,0 0 19px 5px #ffffffc9,0 5px 10px #27190280;
+        --borda:white;
+    }
+    &:has(.carta-selecionada) {
+        z-index:10 !important;
+        --borda:#ffce54;
+    }
+    &:has(.carta-selecionada):not(.carta-troca-escolhida), &:has(:focus-visible) {
+        --escala-mao:var(--ampliacao);
+        --elevacao:-16px;
+        --brilho:0 0 5px 2px white,0 0 22px 5px #ffffffbd,0 8px 16px #34180980;
+        --borda:#fffbea;
+    }
+    &:has(:focus-visible) { z-index:20 !important }
+    @media (hover:hover) {
+        &:hover {
+            z-index:30 !important;
+            --escala-mao:var(--ampliacao);
+            --elevacao:-16px;
+            --brilho:0 0 5px 2px white,0 0 22px 5px #ffffffbd,0 8px 16px #34180980;
+            --borda:#fffbea;
+        }
+    }
+    & .detalhes-carta {
+        top:auto;
+        bottom:45%;
+        translate:var(--desvio-dica,15%) 0;
+        transform:none;
+        pointer-events:none;
+        max-height: min(48vh, 420px);
+        transition-delay:0s;
+    }
+    &:first-child { --desvio-dica:24% }
+    & .detalhes-lado-esquerdo { --desvio-dica:-15% }
+    & .carta-com-detalhes:is(:hover,:focus-visible,:has(.carta-visual:focus-visible)) .detalhes-carta {
+        visibility:visible;
+        opacity:1;
+        transition-delay:450ms;
+    }
+    @media (hover:none) {
+        & .detalhes-carta { display:none }
+    }
+    @media (max-width:760px) {
+        --ampliacao:1.13;
+        scroll-margin-inline:24px;
+        & .detalhes-carta { display:none }
+    }
+    @media (prefers-reduced-motion:reduce) {
+        & .carta-visual { transition:none !important }
+    }
+}
+@media (hover:hover) {
+.mesa-jogo .area-mao .fileira-mao .carta-mao-com-acoes:not(:hover,:has(:focus-visible)) .carta-visual:not(.carta-selecionada) {
+    &::after, & .carta-rodape-nome, & .indicadores-carta-horizontal, & .carta-marcadores { display:none }
+    & .carta-ilustracao { inset:0; margin:0 }
+    & .carta-ilustracao img { width:100%; height:100%; object-fit:cover }
+}
+}
+@media (hover:none) {
+    .mesa-jogo .area-mao .fileira-mao .carta-mao-com-acoes:not(:has(:focus-visible)) .carta-visual:not(.carta-selecionada) {
+        &::after, & .carta-rodape-nome, & .indicadores-carta-horizontal, & .carta-marcadores { display:none }
+        & .carta-ilustracao { inset:0; margin:0 }
+        & .carta-ilustracao img { width:100%; height:100%; object-fit:cover }
+    }
+}
+@media(max-width:1000px) {
+    .mesa-jogo .area-mao .navegacao-mao .fileira-mao { --largura-leque:14cqw }
+}
+@media(max-width:760px) {
+    .mesa-topo { grid-template-columns:1fr auto }
+    .mesa-periodo { grid-area:2/1/3/-1; flex-wrap:wrap }
+    .mesa-jogo .caderno-jogo .area-mao:has(.mesa-acoes) { grid-template-columns:minmax(0,1fr) }
+    .mesa-comandos { grid-area:2/1 }
+    .mesa-acoes { display:flex; flex-wrap:wrap; padding:7px; gap:5px }
+    .mesa-jogo .area-mao .mesa-acoes > .botao { flex:1 1 120px }
+    .mesa-jogo .area-mao .navegacao-mao .fileira-mao { --largura-leque: max(132px,21cqw); overflow-x:auto; padding:68px 24px 34px }
+    .mesa-topo .mesa-selo { font-size:15px; padding:4px 8px; gap:4px }
+    .mesa-recursos { gap:4px }
+}
+
+/* Dimensionar a mesa pela altura disponível sem cortar avisos ou ações extras. */
+@media (min-width:761px) {
+    .mesa-jogo:has(.caderno-jogo .mesa-comandos) {
+        box-sizing:border-box;
+        padding:0;
+        margin:0;
+        min-height:100dvh;
+    }
+    .mesa-jogo > .caderno-jogo:has(.mesa-comandos) {
+        min-height:100dvh;
+        padding:clamp(4px,1dvh,12px) 2vw clamp(14px,2.4dvh,26px);
+        gap:0;
+    }
+    .mesa-jogo .caderno-jogo:has(.mesa-comandos) .mesa-topo { margin-bottom:1dvh }
+    .mesa-jogo .caderno-jogo:has(.mesa-topo) > .area-principal {
+        width:min(100%,156dvh);
+        margin:clamp(12px,3dvh,34px) auto 0;
+        flex:0 0 auto;
+    }
+    .mesa-jogo .caderno-jogo:has(.mesa-comandos) .tabuleiro-ecossistema {
+        padding:0 4px;
+        min-height:0;
+    }
+    .mesa-jogo .caderno-jogo:has(.mesa-comandos) .rotulo-zona {
+        min-height:28px;
+        margin-bottom:5px;
+        padding-block:2px;
+    }
+    .mesa-jogo .caderno-jogo .area-mao:has(.mesa-comandos) {
+        padding:0;
+        gap:6px;
+        margin-top:auto;
+    }
+    .mesa-jogo .caderno-jogo .area-mao .navegacao-mao .fileira-mao {
+        --largura-leque:min(15cqw,20dvh,210px);
+        padding:24px 0 16px 7%;
+        translate:0 -2.2dvh;
+    }
+    .mesa-comandos .mesa-acoes { padding:clamp(7px,1.2dvh,14px); gap:clamp(4px,.9dvh,10px) }
+    .mesa-jogo .caderno-jogo .area-mao .mesa-acoes > .botao {
+        min-height:clamp(32px,5dvh,46px);
+        padding:3px 6px;
+    }
+    .mesa-comandos .mesa-acoes > button > img { width:clamp(24px,3.5dvh,32px); height:auto }
+}
+
+/* Na troca, a própria borda da carta marca a escolha. */
+.mesa-jogo .caderno-jogo .area-mao .navegacao-mao.modo-troca-mao .fileira-mao {
+    gap:clamp(4px,.6vw,10px);
+    flex-wrap:nowrap;
+    padding:18px 6px;
+    overflow-x:auto;
+    translate:none;
+    & > .carta-mao-com-acoes[data-id-copia-mao] {
+        flex:0 1 var(--largura-leque);
+        min-width:0;
+        & .duelo-carta, & .carta-com-detalhes { width:100%; min-width:0 }
+        margin:0;
+        rotate:none;
+        translate:none;
+        transform:none !important;
+        filter:none !important;
+        &::after { display:none }
+        & .carta-visual {
+            scale:none;
+            translate:none;
+            border:3px solid #fff0cd !important;
+            opacity:1;
+            filter:none;
+        }
+        &.carta-troca-escolhida .carta-visual {
+            border-color:#ffcf52 !important;
+            box-shadow:0 0 0 2px #704512,0 0 10px #ffd560 !important;
+        }
+        & .carta-visual:focus-visible { outline:2px solid white !important; outline-offset:3px }
+        & .marca-carta-troca { top:4px; right:4px; padding:3px 4px; gap:2px; font-size:clamp(10px,1vw,14px) }
+    }
+    @media(max-width:760px) {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        & > .carta-mao-com-acoes[data-id-copia-mao] { width:100% }
+    }
+    @media(max-width:1000px) {
+        & .carta-visual { padding:0 }
+        & .carta-rodape-nome, & .indicadores-carta-horizontal, & .carta-visual::after { display:none }
+        & .carta-ilustracao { inset:0; margin:0 }
+    }
+}

@@ -82,10 +82,11 @@ test('perfil, loja e baralho encaminham a carta correta para a biblioteca', () =
     assert.match(ler('../src/componentes/TelaBibliotecaCombos.tsx'), /carta \? '← Biblioteca' : '← Voltar'/)
 })
 
-test('os botões X de fechamento usam a classe compartilhada do jogo', () => {
+test('os botões X de fechamento usam os estilos compartilhados das janelas', () => {
     const raiz = '../src/componentes/'
     for (const arquivo of ['TelaBibliotecaCombos.tsx', 'JanelaSolo.tsx', 'ModoHistoria.tsx', 'AlertaCampanhaSalva.tsx', 'TelaJogoSolo.tsx', 'ObjetivosPartidaSolo.tsx', 'TelaDesafiosSolo.tsx', 'TelaPerfisSolo.tsx', 'TelaPainelPerfilSolo.tsx', 'TelaLojaHistoria.tsx', 'AlertaNivelSolo.tsx']) {
-        assert.match(ler(raiz + arquivo), /botao-fechar-padronizado/, `${arquivo} precisa usar o botão X padronizado`)
+        const conteudo = ler(raiz + arquivo)
+        assert.match(conteudo, /botao-fechar-padronizado|fechar-caderno/, `${arquivo} precisa usar um botão X compartilhado`)
     }
     assert.match(ler('../src/App.tsx'), /BotaoFecharPadronizado\.css/)
 })

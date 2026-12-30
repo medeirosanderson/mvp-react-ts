@@ -241,7 +241,8 @@ test('descarte consome a ação e deixa energia pendente; as ações auxiliares 
     assert.match(tela, /disabled=\{acoesDoTurnoBloqueadas \|\| estado\.jogoConcluido \|\| trocaPendente \|\| modoTrocaManual \|\| estado\.energia < 1/)
     assert.match(tela, /await descartarCartaApi\(estado\.idPartida, idCartaSelecionada\)/)
     assert.match(tela, /estado\.acaoPrincipalRealizada \|\| estado\.jogoConcluido \|\| baixandoCarta \|\| descartandoCarta/)
-    assert.match(tela, /\+1 energia no fim do turno/)
+    const indicadores = readFileSync(new URL('../src/componentes/IndicadoresMesa.tsx', import.meta.url), 'utf8')
+    assert.match(indicadores, /const reserva = `\+\$\{ganhoPorTurno\} de energia por turno`/)
     assert.match(tela, /const acoesDoTurnoBloqueadas = estado\.acaoPrincipalRealizada/)
     assert.match(tela, /remocaoIndisponivel=\{acoesDoTurnoBloqueadas/)
     assert.match(tela, /disabled=\{acoesDoTurnoBloqueadas \|\| trocandoCartasManual/)
@@ -260,23 +261,21 @@ test('carta grátis usa registro central e bônus simples ficam sobre as cartas'
     assert.match(tela, /uma carta grátis do topo do baralho/)
     assert.match(tela, /className="faixas-bonus-carta"/)
     assert.match(tela, /faixasBonus=\{faixasPorCarta\[carta\.idCarta\]\}/)
-    assert.match(tela, /<IconeEnergia className="icone-energia-mao"/)
+    assert.match(tela, /faixa\.tipo === 'energia' && <IconeEnergia \/>/)
     assert.doesNotMatch(tela, /progresso-energia/)
     assert.match(tela, /setAvisoDeTurno\(null\), DURACAO_AVISO_PARTIDA/)
     assert.match(tela, /setAvisoNovoClima\(null\), DURACAO_AVISO_PARTIDA/)
 })
 
-test('a barra do turno ocupa uma linha própria abaixo da contagem, sem usar o estilo antigo', () => {
+test('turno, clima e progresso ficam no topo compacto, sem barra antiga abaixo da mão', () => {
     const tela = readFileSync(new URL('../src/componentes/TelaJogoSolo.tsx', import.meta.url), 'utf8')
-    const estilo = readFileSync(new URL('../src/componentes/TelaJogoSolo.css', import.meta.url), 'utf8')
-    assert.match(tela, /<progress className="barra-progresso-turno-mao"[^>]*value=\{turnoAtual\} max=\{limiteTurnosVisivel\}/)
-    assert.doesNotMatch(tela, /<progress className="progresso-turno"/)
-    const indicador = estilo.match(/\.indicador-turno-com-progresso\s*\{([^}]+)\}/)?.[1] ?? ''
-    const barra = estilo.match(/\.barra-progresso-turno-mao\s*\{([^}]+)\}/)?.[1] ?? ''
-    assert.match(indicador, /display: grid/)
-    assert.match(barra, /grid-column: 1 \/ -1/)
-    assert.match(barra, /height: 4px/)
-    assert.doesNotMatch(barra, /position: absolute|min-width: 190px/)
+    const indicadores = readFileSync(new URL('../src/componentes/IndicadoresMesa.tsx', import.meta.url), 'utf8')
+    const estilo = readFileSync(new URL('../src/componentes/MesaCompacta.css', import.meta.url), 'utf8')
+    assert.match(tela, /turno=\{turnoAtual\} limite=\{limiteTurnosVisivel\}/)
+    assert.match(indicadores, /Turno \{turno\}\{limite != null && ` de \$\{limite\}`\}/)
+    assert.match(indicadores, /<div className="mesa-periodo">[\s\S]*?mesa-clima[\s\S]*?mesa-turno\.png/)
+    assert.match(estilo, /\.mesa-periodo,\s*\.mesa-recursos\s*\{[^}]*flex-wrap:nowrap/)
+    assert.doesNotMatch(tela, /<progress className="(?:barra-progresso-turno-mao|progresso-turno)"/)
 })
 
 test('o aviso da carta grátis mostra só a arte e identifica o nome no texto', () => {

@@ -15,13 +15,13 @@ test('todos os eventos do jogo têm uma arte climática disponível', () => {
 
 test('o fundo da partida e o cartaz de detalhes usam a imagem real do clima atual', () => {
     const componente = readFileSync(new URL('../src/componentes/TelaJogoSolo.tsx', import.meta.url), 'utf8')
-    const inicioDialogo = componente.indexOf('<dialog ref={janelaClima}')
-    const fimDialogo = componente.indexOf('</dialog>', inicioDialogo)
-    const dialogo = componente.slice(inicioDialogo, fimDialogo)
+    const indicadores = readFileSync(new URL('../src/componentes/IndicadoresMesa.tsx', import.meta.url), 'utf8')
 
     assert.match(componente, /className=\{`paisagem-fundo clima-fundo-transicao evento-climatico-/)
     assert.match(componente, /src=\{visuaisClimaticos\[estado\.eventoClimaticoAtual\]\?\.imagem/)
-    assert.match(dialogo, /<img[\s\S]*?src=\{visuaisClimaticos\[estado\.eventoClimaticoAtual\]\?\.imagem/)
-    assert.match(dialogo, /className="cartaz-climatico-arte"/)
-    assert.doesNotMatch(dialogo, /Espaços afetados agora|camposAfetadosDetalhados/)
+    assert.match(componente, /evento=\{estado\.eventoClimaticoAtual\}/)
+    assert.match(indicadores, /const paisagem = visuaisClimaticos\[evento\]/)
+    assert.match(indicadores, /className="paisagem-clima" src=\{paisagem\?\.imagem/)
+    assert.match(indicadores, /style=\{\{ objectPosition: paisagem\?\.posicao \}\}/)
+    assert.doesNotMatch(indicadores, /Espaços afetados agora|camposAfetadosDetalhados/)
 })

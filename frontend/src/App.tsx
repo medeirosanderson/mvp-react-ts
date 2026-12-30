@@ -139,13 +139,16 @@ function App() {
         ) : desafiosAbertos ? (
             <TelaDesafiosSolo perfil={perfil} aoVoltar={() => setDesafiosAbertos(false)} />
         ) : preparacaoAberta ? (
-            modoDueloAberto ? <TelaDueloIA contaId={conta.id} perfilId={perfil.id} aoVoltar={() => setModoDueloAberto(false)} /> :
+            modoDueloAberto ? <TelaDueloIA contaId={conta.id} perfilId={perfil.id}
+                aoVoltar={() => setModoDueloAberto(false)}
+                aoMenuPrincipal={() => { setModoDueloAberto(false); setPreparacaoAberta(false) }} /> :
             !modoRanqueadoEscolhido ? <TelaEscolhaModoSolo nome={perfil.nome} temPartida={idPartida !== null}
                 aoRanqueado={() => setModoRanqueadoEscolhido(true)}
                 aoDuelo={() => setModoDueloAberto(true)}
                 aoAbandonarPartida={abandonarPartidaNaEscolha}
                 aoVoltar={() => setPreparacaoAberta(false)} /> :
             <TelaPreparacao
+                aoNovaPartida={abandonarPartidaNaEscolha}
                 idPartida={idPartida}
                 aoVoltar={() => setModoRanqueadoEscolhido(false)}
                 aoVoltarAoCentroPesquisa={() => { setModoRanqueadoEscolhido(false); setPreparacaoAberta(false) }}

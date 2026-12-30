@@ -59,6 +59,29 @@ export function EscolhaObjetivoSolo({ bloco, oferta, ocupada, erro, aoEscolher }
     </dialog>
 }
 
+function LinhaObjetivo({ carta, progresso, cumprido, anterior, detalhe }: {
+    carta: CartaObjetivoSolo; progresso: number; cumprido: boolean; anterior?: boolean; detalhe: string
+}) {
+    const valor = valorDesafio(carta)
+    return <article className="linha-objetivo" data-atual={!anterior}>
+        <img src={arteObjetivo(carta)} alt={dificuldade(carta)} />
+        <div>
+            <h3>{carta.titulo}</h3>
+            <p>{carta.descricao}</p>
+            <small>{dificuldade(carta)} · {!anterior && `+${valor} ao concluir · −${valor} se falhar · `}{detalhe}</small>
+            <div className="meta-objetivo">
+                {carta.meta <= 10 ? <span aria-hidden="true">{Array.from({ length: carta.meta }, (_, i) =>
+                    <i key={i} data-feito={i < progresso} />)}</span>
+                    : <progress aria-label={carta.titulo} max={carta.meta} value={progresso} />}
+                <b>{progresso} / {carta.meta}</b>
+            </div>
+        </div>
+        <strong data-resultado={cumprido ? 'sucesso' : anterior ? 'falha' : 'ativo'}>
+            {cumprido ? 'Concluído' : anterior ? 'Não concluído' : 'Em andamento'}
+        </strong>
+    </article>
+}
+
 export function ProgressoObjetivoSolo({ desafio, limite }: { desafio: DesafiosSoloVisao; limite: number | null }) {
     const dialogo = useRef<HTMLDialogElement>(null)
     const carta = desafio.escolhido
@@ -69,34 +92,18 @@ export function ProgressoObjetivoSolo({ desafio, limite }: { desafio: DesafiosSo
     return <div className="objetivos-flutuantes-historia">
         <button type="button" aria-haspopup="dialog" aria-controls="janela-objetivo-solo"
             onClick={() => dialogo.current?.showModal()}>
+            <img src="/icones/mesa-objetivo.png" alt="" />
             {desafio.cumprido ? '✓ Objetivos' : carta ? 'Objetivo' : 'Objetivos'}
         </button>
         <dialog ref={dialogo} id="janela-objetivo-solo" aria-labelledby="titulo-objetivo-solo"
-            className="dialogo-alerta-efeito-campo dialogo-objetivos-historia objetivo-solo-progresso">
-            <button type="button" className="fechar-alerta-efeito-campo botao-fechar-padronizado" aria-label="Fechar objetivo"
+            className="janela-caderno objetivos-mesa">
+            <button type="button" className="fechar-caderno" aria-label="Fechar objetivo"
                 onClick={() => dialogo.current?.close()}>×</button>
             <h2 id="titulo-objetivo-solo">Objetivos da partida</h2>
-            {carta && <section className="objetivo-solo-status objetivo-solo-atual" aria-labelledby="titulo-objetivo-atual">
-                <div className="objetivo-solo-status-topo"><span>Objetivo atual</span><strong className={desafio.cumprido ? 'concluido' : 'em-andamento'}>{desafio.cumprido ? 'Concluído' : 'Em andamento'}</strong></div>
-                <h3 id="titulo-objetivo-atual">{carta.titulo}</h3>
-                <p>{carta.descricao}</p>
-                <p className="objetivo-solo-dificuldade">{dificuldade(carta)} · {comSinal(valorDesafio(carta))} ao concluir · {comSinal(-valorDesafio(carta))} se falhar</p>
-                <progress value={desafio.progresso} max={carta.meta} aria-label="Progresso do objetivo atual" />
-                <p className="objetivo-solo-contagem">{desafio.cumprido
-                    ? `Meta atingida · ${desafio.progresso} de ${carta.meta}`
-                    : faltam === 0 ? `${desafio.progresso} de ${carta.meta} · encerre o turno para confirmar`
-                        : `${desafio.progresso} de ${carta.meta} · faltam ${faltam} ${faltam === 1 ? 'etapa' : 'etapas'} · até o fim do turno ${limite ?? 'final'} do bloco`}</p>
-            </section>}
-            {resultadosAnteriores.length > 0 && <section className="objetivo-solo-historico" aria-label="Objetivos anteriores">
-                <h3>{carta ? 'Objetivo anterior' : 'Objetivos anteriores'}</h3>
-                {resultadosAnteriores.map(resultado => <article key={resultado.bloco} className="objetivo-solo-status objetivo-solo-anterior">
-                    <div className="objetivo-solo-status-topo"><span>Bloco {resultado.bloco}</span><strong className={resultado.cumprido ? 'concluido' : 'falhou'}>{resultado.cumprido ? 'Concluído' : 'Não concluído'}</strong></div>
-                    <h4>{resultado.carta.titulo}</h4>
-                    <p>{resultado.carta.descricao}</p>
-                    <progress value={resultado.progresso} max={resultado.carta.meta} aria-label={`Progresso do objetivo do bloco ${resultado.bloco}`} />
-                    <p className="objetivo-solo-contagem">{resultado.progresso} de {resultado.carta.meta} · {comSinal(resultado.ajuste)} pontos</p>
-                </article>)}
-            </section>}
+            {carta && <LinhaObjetivo carta={carta} progresso={desafio.progresso} cumprido={desafio.cumprido}
+                detalhe={desafio.cumprido ? 'Meta atingida' : faltam === 0 ? 'Encerre o turno para confirmar' : `Até o turno ${limite ?? 'final'} do bloco`} />}
+            {resultadosAnteriores.map(r => <LinhaObjetivo key={r.bloco} carta={r.carta} progresso={r.progresso}
+                cumprido={r.cumprido} anterior detalhe={`Bloco ${r.bloco} · ${comSinal(r.ajuste)} pontos`} />)}
         </dialog>
     </div>
 }

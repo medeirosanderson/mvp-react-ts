@@ -30,6 +30,7 @@ import './IdentidadeCartas.css'
 
 type PropriedadesTelaPreparacao = {
     idPartida: number | null
+    aoNovaPartida: () => void | Promise<void>
     aoVoltar: () => void
     aoVoltarAoCentroPesquisa?: () => void
     configuracaoHistoria?: ConfiguracaoPartidaHistoria
@@ -131,6 +132,7 @@ function CartaPreparacao({ copia, selecionada = false, aoSelecionar, mostrarTool
 
 export default function TelaPreparacao({
     idPartida,
+    aoNovaPartida,
     aoVoltar,
     aoVoltarAoCentroPesquisa,
     configuracaoHistoria,
@@ -259,6 +261,15 @@ export default function TelaPreparacao({
         return (
             <TelaJogoSolo
                 estado={estadoJogo}
+                aoNovaPartida={async () => {
+                    await aoNovaPartida()
+                    setPartidaSalva(null)
+                    setVisaoJogador(null)
+                    setIdsCartasSelecionadas([])
+                    setIndiceCartaEmFoco(0)
+                    setErroCarregamento('')
+                    setEstadoJogo(null)
+                }}
                 aoVoltar={aoVoltar}
                 aoVoltarAoCentroPesquisa={aoVoltarAoCentroPesquisa ?? aoVoltar}
                 aoAtualizarEstado={atualizarEstado}

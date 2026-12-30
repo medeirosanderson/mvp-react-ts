@@ -678,6 +678,7 @@ export default function ModoHistoria({ aoAbrirModoSolo, contaNick, aoSair, ativo
 
     if (tela === 'partida' && partidaHistoria) {
         return <TelaPreparacao
+            aoNovaPartida={() => setTela('configuracao')}
             idPartida={partidaHistoria.id}
             configuracaoHistoria={partidaHistoria.configuracao}
             imagemFundoHistoria={imagensMissao[partidaHistoria.configuracao.idMissao]}

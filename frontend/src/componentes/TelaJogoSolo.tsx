@@ -1,3 +1,5 @@
+import { realceMao, type RealceMao } from './realceMao'
+import IndicadoresMesa, { posicaoNoLeque } from './IndicadoresMesa'
 import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
 import { EscolhaObjetivoSolo, ProgressoObjetivoSolo } from './ObjetivosPartidaSolo'
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
@@ -41,7 +43,7 @@ import { capturarVooDaMao, executarVooDaMao } from '../dados/vooCartaMao'
 import ReacaoPredacao, { prepararArtesPredacao } from './ReacaoPredacao'
 import { apresentarPredacaoAntesDoBonus } from '../dados/animacaoPredacao'
 import { avisoDoEventoAposTurno, marcacaoCampoDeIncendio, missaoTemIncendio } from '../dados/avisosEventosMissao'
-import { avisoDoBlocoSoloAposTurno, BLOCOS_MODO_SOLO, limiteDoBlocoSolo } from '../dados/blocosModoSolo'
+import { avisoDoBlocoSoloAposTurno, limiteDoBlocoSolo } from '../dados/blocosModoSolo'
 import { avisosAposJogada, DURACAO_AVISO_PARTIDA, fontesEnergiaPorTurno, ganhoDePontos, type FaixaBonus } from '../dados/avisosBonusCampo'
 import AvisoDeTurno, { type DadosAvisoDeTurno } from './AvisoDeTurno'
 import './TelaJogoSolo.css'
@@ -52,6 +54,7 @@ import './TelaResultadoSolo.css'
 
 type PropriedadesTelaJogoSolo = {
     estado: EstadoJogoSolo
+    aoNovaPartida: () => void | Promise<void>
     aoVoltar: () => void
     aoVoltarAoCentroPesquisa: () => void
     aoAtualizarEstado: (estado: EstadoJogoSolo) => void
@@ -74,6 +77,7 @@ type PropriedadesCartaVisual = {
     custo?: number
     quantidadeDeCopias?: number
     marcadoresAtivos?: MarcadorCarta[]
+    realce?: RealceMao
     climaFavoravel?: boolean
     nomeClimaAtual?: string
     mostrarEspacoMarcadores?: boolean
@@ -342,6 +346,7 @@ export function CartaVisual({
     custo,
     quantidadeDeCopias,
     marcadoresAtivos = [],
+    realce,
     climaFavoravel = false,
     nomeClimaAtual,
     mostrarEspacoMarcadores = false,
@@ -367,6 +372,9 @@ export function CartaVisual({
         : cartaHabilitaColocacaoBonus(carta.id)
             ? { tipo: 'colocacao', titulo: '+1 ação no turno' }
             : null
+    const dicaMao = realce === 'ambos' ? 'Combina com o habitat e recebe bônus em campo afetado pelo clima.'
+        : realce === 'clima' ? 'Recebe bônus em campo afetado pelo clima.'
+        : realce === 'habitat' ? 'Amplia um habitat principal do ecossistema.' : ''
     const temMarcadoresAtivos = climaFavoravel || marcadoresAtivos.length > 0
     const energiaPropriaPorTurno = marcadoresAtivos.reduce((total, marcador) => total + (marcador.energiaCompartilhada ? 0 : marcador.energiaPorTurno ?? 0), 0)
     const energiaCompartilhadaPorTurno = marcadoresAtivos.reduce((total, marcador) => total + (marcador.energiaCompartilhada ? marcador.energiaPorTurno ?? 0 : 0), 0)
@@ -428,6 +436,7 @@ export function CartaVisual({
     return (
         <div
             className={`carta-com-detalhes ${somenteLeitura ? 'carta-exibicao' : aoSelecionar ? 'carta-na-mao' : 'carta-no-campo'}`}
+            data-realce={realce}
             tabIndex={somenteLeitura ? 0 : undefined}
             aria-label={somenteLeitura ? `Detalhes de ${carta.nome}` : undefined}
             onPointerEnter={(evento) => {
@@ -442,7 +451,7 @@ export function CartaVisual({
                     type="button"
                     className={`carta-visual ${carta.tipo === 'Vegetação' ? 'carta-vegetacao' : 'carta-animal'} ${classeSeloHabitat(carta.habitatPrincipal)} ${raridadeConservacao ? 'carta-rara-conservacao' : ''} ${regrasPredacao[carta.id] ? 'carta-predadora' : ''} ${selecionada ? 'carta-selecionada' : ''} ${climaFavoravel ? 'carta-clima-favoravel' : ''} ${temMarcadoresAtivos ? 'com-marcadores-ativos' : ''}`}
                     aria-pressed={selecionada}
-                    aria-label={`${carta.nome}, ${custo} de energia, ${pontos} pontos. Passe o mouse sobre a carta para ver detalhes.`}
+                    aria-label={`${carta.nome}, ${custo} de energia, ${pontos} pontos. ${dicaMao} Passe o mouse sobre a carta para ver detalhes.`}
                     disabled={acaoIndisponivel}
                     draggable={!!aoIniciarArraste}
                     onDragStart={aoIniciarArraste}
@@ -490,6 +499,7 @@ export function CartaVisual({
 
             <div className="detalhes-carta" role="tooltip">
                 <strong>{carta.nome}</strong>
+                {dicaMao && <span>{dicaMao}</span>}
                 <span className="detalhes-tipo">{carta.tipo} • {carta.biomaNatural}</span>
                 {carta.marcadores.length > 0 && <span><b>Marcadores:</b> {carta.marcadores.join(' · ')}</span>}
                 {regrasPredacao[carta.id] && <span className="detalhes-predador"><b>Predador</b> · {regrasPredacao[carta.id].resumo}</span>}
@@ -583,6 +593,7 @@ function CartaEmJogo({ cartaEmCampo, posicaoCampo, estado, aoRemover, removendo,
 export default function TelaJogoSolo({
     nomeLocalHistoria = 'Centro de Pesquisa',
     estado,
+    aoNovaPartida,
     aoVoltar,
     aoVoltarAoCentroPesquisa,
     aoAtualizarEstado,
@@ -638,7 +649,7 @@ export default function TelaJogoSolo({
             : null
     )
     const janelaObjetivos = useRef<HTMLDialogElement>(null)
-    const janelaClima = useRef<HTMLDialogElement>(null)
+
     const avisoDeTurnoVisivel = !contendoIncendio && !avisoNovoClima && !estado.jogoConcluido
         ? avisoDeTurno
         : null
@@ -1119,6 +1130,24 @@ export default function TelaJogoSolo({
     const eMissaoDeIncendio = missaoTemIncendio(idMissaoAtiva)
     const incendioAtivo = eMissaoDeIncendio && !!incendio && incendio.faseIncendio !== 'INATIVO'
     const cacadaAtiva = idMissaoAtiva === 'missao-14' && incendio?.faseIncendio === 'AVISO'
+    const podeRealcarMao = !estado.jogoConcluido && !estado.acaoPrincipalRealizada &&
+        !trocaPendente && !modoTrocaManual && !trocandoCartasManual && !movendoCarta &&
+        !baixandoCarta && !descartandoCarta && !comprandoCarta && !removendoCarta &&
+        !alimentando && !encerrandoTurno && !escolhaDeHabitatAberta && !ofertaObjetivos.length
+
+    function realceSolo(carta: Carta) {
+        if (!podeRealcarMao || estado.energia < custoColocacaoCarta(carta.custo, colocacaoBonusPendente)) return
+        const planta = carta.tipo === 'Vegetação'
+        const cartas = planta ? estado.vegetacaoEmCampo : estado.animaisEmCampo
+        const campo = Array.from({ length: planta ? 2 : 4 }, (_, posicao) =>
+            cartas.find((item, i) => (item.posicao >= 0 ? item.posicao : i) === posicao)?.idCarta ?? null
+        )
+        return realceMao(carta.id, campo, planta ? estado.camposVegetacaoAfetados : estado.camposAnimaisAfetados,
+            calcularBonusDoClima(carta, estado.eventoClimaticoAtual) > 0,
+            !!carta.habitatPrincipal && [...estado.vegetacaoEmCampo, ...estado.animaisEmCampo]
+                .some(item => item.carta.habitatPrincipal === carta.habitatPrincipal))
+    }
+
     const carcaraNoEcossistema = estado.animaisEmCampo.find(carta => carta.idCarta === 'carcara')
     const custoIncendio = idMissaoAtiva === 'missao-14'
         ? Math.max(1, 5 - (carcaraNoEcossistema?.alimentacoes ?? 0))
@@ -1208,6 +1237,29 @@ export default function TelaJogoSolo({
                 />
             </div>
             <div className="caderno-jogo">
+                <IndicadoresMesa
+                    aoVoltar={aoVoltarAoCentroPesquisa}
+                    aoNovaPartida={aoNovaPartida}
+                    objetivo={<>
+                        {desafiosSolo && (desafiosSolo.escolhido || desafiosSolo.resultados.length > 0) && (
+                                <ProgressoObjetivoSolo desafio={desafiosSolo} limite={limiteTurnosBlocoSolo} />
+                            )}
+                            {progressoObjetivos && (
+                                <div className="objetivos-flutuantes-historia">
+                                    <button type="button" aria-haspopup="dialog" aria-controls="janela-objetivos-historia" onClick={() => janelaObjetivos.current?.showModal()}>
+                                        <img src="/icones/mesa-objetivo.png" alt="" /> Objetivos
+                                    </button>
+                                </div>
+                            )}
+                    </>}
+                    clima={nomesEventos[estado.eventoClimaticoAtual] ?? estado.eventoClimaticoAtual}
+                    evento={estado.eventoClimaticoAtual}
+
+                    turno={turnoAtual} limite={limiteTurnosVisivel}
+                    pontos={pontuacaoFinalVisivel}
+                    parcial={configuracaoHistoria ? undefined : estado.pontuacaoParcial + (estado.jogoConcluido ? 0 : pontosHabitatNoBloco(estado))}
+                    energia={estado.energia} ganhoPorTurno={1 + energiaExtraPorRodada + (configuracaoHistoria?.personagemFuncao === 'Cientista' ? 1 : 0)}
+                />
                 {servidorSoloDesatualizado && <p className="mensagem-erro" role="alert">
                     O servidor do modo solo está desatualizado. Reinicie o backend e abra uma nova partida para jogar os blocos de 10 turnos.
                 </p>}
@@ -1239,9 +1291,7 @@ export default function TelaJogoSolo({
                 </p>}
 
                 <div className="area-principal">
-                    <div className="acoes-superiores-solo">
-                        <button className="botao botao-voltar botao-voltar-mao" type="button" onClick={aoVoltar}>Voltar à preparação</button>
-                    </div>
+
                     <section className="tabuleiro-ecossistema" aria-label="Ecossistema em construção">
                         <div className="zonas-ecossistema">
                             <section className="zona-cartas zona-vegetacao" aria-label={`Vegetação: ${estado.vegetacaoEmCampo.length} de 2 campos ocupados`}>
@@ -1302,79 +1352,31 @@ export default function TelaJogoSolo({
                 </div>
 
                 <section className="area-mao" aria-label="Sua mão de cartas">
-                    <div className="cabecalho-mao">
-                        <div className="acoes-cabecalho-mao">
-                            <div className="indicadores-mao">
-                            <div className="resumo-partida-mao">
-                                <div className="resumo-turno-mao" aria-label={configuracaoHistoria
-                                    ? `Turno ${progressoObjetivos?.turnos} de ${configuracaoHistoria.limiteTurnos}`
-                                    : `Bloco ${estado.blocoAtual} de ${BLOCOS_MODO_SOLO}, turno ${estado.turnoNoBloco}${limiteTurnosBlocoSolo === null ? '' : ` de ${limiteTurnosBlocoSolo}`}`}>
-                                    {!configuracaoHistoria && <span><small>BLOCO</small><b>{estado.blocoAtual}<i>/{BLOCOS_MODO_SOLO}</i></b></span>}
-                                    <span className="indicador-turno-com-progresso">
-                                        <small>TURNO</small><b>{turnoAtual}{limiteTurnosVisivel !== null && <i>/{limiteTurnosVisivel}</i>}</b>
-                                        {limiteTurnosVisivel !== null && <progress className="barra-progresso-turno-mao" aria-label="Progresso do turno" value={turnoAtual} max={limiteTurnosVisivel} />}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className={`evento-climatico clima-na-mao evento-climatico-${temaDoEvento(estado.eventoClimaticoAtual)}`}>
-                                <button type="button" className="clima-na-mao-trigger" aria-haspopup="dialog" aria-controls="janela-detalhes-clima" onClick={() => janelaClima.current?.showModal()}>
-                                    <span className="clima-na-mao-arte" aria-hidden="true"><img src={visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem} style={{ objectPosition: visuaisClimaticos[estado.eventoClimaticoAtual]?.posicao }} alt="" /></span>
-                                    <span className="clima-na-mao-texto"><small>Clima atual</small><b>{nomesEventos[estado.eventoClimaticoAtual] ?? estado.eventoClimaticoAtual}</b></span>
-                                    <span className="clima-na-mao-seta" aria-hidden="true">ⓘ</span>
+
+
+                    <div className="mesa-comandos">
+                        {cartaSelecionada && !trocaPendente && !modoTrocaManual && (
+                            <div className="acoes-carta-mao" aria-label={`Ações para ${cartaSelecionada.carta.nome}`}>
+                                <button className="botao botao-descartar" type="button" onClick={descartarCarta} disabled={estado.acaoPrincipalRealizada || estado.jogoConcluido || baixandoCarta || descartandoCarta || comprandoCarta || removendoCarta || alimentando || encerrandoTurno}>
+                                    {descartandoCarta ? 'Descartando…' : 'Descartar · + 1 de energia'}
                                 </button>
-                            </div>
-                            <dialog ref={janelaClima} id="janela-detalhes-clima" className={`dialogo-alerta-efeito-campo dialogo-clima-partida evento-climatico-${temaDoEvento(estado.eventoClimaticoAtual)}`} aria-labelledby="titulo-detalhes-clima">
-                                <button type="button" className="fechar-alerta-efeito-campo botao-fechar-padronizado" aria-label="Fechar detalhes do clima" onClick={() => janelaClima.current?.close()}>×</button>
-                                <span className="sobretitulo-alerta-efeito-campo">CLIMA ATUAL · BLOCO {estado.blocoAtual}</span>
-                                <div className="cartaz-climatico">
-                                    <figure className="cartaz-climatico-arte">
-                                        <img
-                                            src={visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem ?? '/caatinga-entardecer-otimizado.webp'}
-                                            style={{ objectPosition: visuaisClimaticos[estado.eventoClimaticoAtual]?.posicao ?? 'center' }}
-                                            alt={`Paisagem da Caatinga durante ${nomesEventos[estado.eventoClimaticoAtual] ?? estado.eventoClimaticoAtual}`}
-                                        />
-                                        <figcaption>{nomesEventos[estado.eventoClimaticoAtual] ?? estado.eventoClimaticoAtual}</figcaption>
-                                    </figure>
-                                    <section className="cartaz-climatico-regra">
-                                        <span className="cartaz-climatico-selo">Efeito do clima</span>
-                                        <h2 id="titulo-detalhes-clima">O que acontece</h2>
-                                        <p>{efeitosEventos[estado.eventoClimaticoAtual] ?? 'Evento climático ativo neste período.'}</p>
-                                    </section>
-                                </div>
-                            </dialog>
-                            <div className="resumo-energia-mao" aria-label={`Energia disponível: ${estado.energia} de 12. Bônus de ${energiaExtraPorRodada} por turno${estado.energiaPendente > 0 ? ` e ${estado.energiaPendente} pendente para o próximo turno` : ''}`}>
-                                <IconeEnergia className="icone-energia-mao" />
-                                <span className="valores-energia-mao"><small>Energia</small><b>{estado.energia}<i>/12</i></b>
-                                    <small className="bonus-energia-turno">+{energiaExtraPorRodada} por turno</small>
-                                    {estado.energiaPendente > 0 && <small className="energia-pendente-mao">+{estado.energiaPendente} no próximo</small>}
-                                </span>
-                            </div>
-                            <div className="resumo-pontuacao-mao" aria-label={configuracaoHistoria ? `Pontuação geral da missão ${pontuacaoFinalVisivel}` : `Pontuação geral ${estado.pontuacaoGeral}; parcial ${estado.pontuacaoParcial + (estado.jogoConcluido ? 0 : pontosHabitatNoBloco(estado))}`}>
-                                {configuracaoHistoria ? <span>✦ Geral <b>{pontuacaoFinalVisivel}</b></span> : <>
-                                    <span>✦ Geral <b>{estado.pontuacaoGeral}</b></span>
-                                    <span>❧ Parcial <b>{estado.pontuacaoParcial + (estado.jogoConcluido ? 0 : pontosHabitatNoBloco(estado))}</b></span>
-                                </>}
-                            </div>
-                            </div>
-                            <div className="botoes-mao" aria-label="Ações da mão">
-                            {desafiosSolo && (desafiosSolo.escolhido || desafiosSolo.resultados.length > 0) && (
-                                <ProgressoObjetivoSolo desafio={desafiosSolo} limite={limiteTurnosBlocoSolo} />
-                            )}
-                            {progressoObjetivos && (
-                                <div className="objetivos-flutuantes-historia">
-                                    <button type="button" aria-haspopup="dialog" aria-controls="janela-objetivos-historia" onClick={() => janelaObjetivos.current?.showModal()}>
-                                        Objetivos
+                                {predadoresValidos.map((predador) => (
+                                    <button className="botao botao-predacao" key={predador.idCarta} type="button" disabled={alimentando || estado.acaoPrincipalRealizada || estado.jogoConcluido} onClick={() => alimentarPredador(predador.idCarta)}>
+                                        {alimentando ? 'Alimentando…' : `Alimentar ${predador.carta.nome}`}
                                     </button>
-                                </div>
-                            )}
+                                ))}
+                            </div>
+                        )}
+                        <div className="mesa-acoes" aria-label="Ações da mão">
+
                             <button
-                                className="botao botao-comprar"
+                                className="botao botao-comprar" title="Comprar carta · 1 energia"
                                 type="button"
                                 onClick={comprarCarta}
                                 disabled={acoesDoTurnoBloqueadas || estado.jogoConcluido || trocaPendente || modoTrocaManual || estado.energia < 1 || estado.mao.length >= 8 || cartasDisponiveisCompra === 0 || comprandoCarta || baixandoCarta || descartandoCarta || removendoCarta || alimentando || encerrandoTurno}
                             >
-                                <span className="icone-comprar-carta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4h10a2 2 0 0 1 2 2v12" /><rect x="4" y="7" width="13" height="14" rx="2" /><path d="M10.5 11v6m-3-3h6" /></svg></span>
-                                <span className="texto-comprar-carta"><b>{comprandoCarta ? 'Comprando…' : 'Comprar carta'}</b><small>1 energia</small></span>
+                                <img src="/icones/mesa-comprar.png" alt="" />
+                                <span className="texto-comprar-carta"><b>{comprandoCarta ? 'Comprando…' : 'Comprar'}</b></span>
                             </button>
                             <button
                                 className={`botao botao-trocar-cartas ${modoTrocaManual ? 'troca-manual-ativa' : ''}`}
@@ -1384,8 +1386,8 @@ export default function TelaJogoSolo({
                                 aria-label={modoTrocaManual ? cartasTrocaManual.length === 2 ? 'Confirmar troca de duas cartas por uma' : 'Cancelar seleção da troca de cartas' : 'Selecionar duas cartas para trocar por uma nova'}
                                 title={modoTrocaManual ? cartasTrocaManual.length === 2 ? 'Trocar as duas cartas selecionadas por uma carta' : 'Cancelar troca' : trocaManualJaUsada ? 'Você já usou a troca 2 por 1 neste turno' : 'Trocar duas cartas da mão por uma nova sem gastar energia; uma vez por turno, renovada por cartas de +1 ação'}
                             >
-                                <span aria-hidden="true">⇄</span>
-                                <span className="texto-troca-manual"><b>{trocandoCartasManual ? 'Trocando…' : modoTrocaManual ? cartasTrocaManual.length === 2 ? 'Confirmar troca' : 'Cancelar troca' : 'Trocar 2 por 1'}</b></span>
+                                <img src="/icones/mesa-trocar.png" alt="" />
+                                <span className="texto-troca-manual"><b>{trocandoCartasManual ? 'Trocando…' : modoTrocaManual ? cartasTrocaManual.length === 2 ? 'Confirmar troca' : 'Cancelar troca' : 'Trocar'}</b></span>
                             </button>
                             {configuracaoHistoria?.idMissao === 'missao-2' && <button type="button" className="botao botao-armazenar-energia" disabled={acoesDoTurnoBloqueadas || contendoIncendio || estado.energia < 4 || (estado.progressoSerra?.armazenamentosEnergia ?? 0) >= 3} onClick={async () => { if (acoesDoTurnoBloqueadas) return; setContendoIncendio(true); setErroJogo(''); try { aoAtualizarEstado(await armazenarEnergiaRenovavelApi(estado.idPartida)) } catch { setErroJogo('Não foi possível armazenar energia. Confira se há 4 energias disponíveis.') } finally { setContendoIncendio(false) }}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.8 5.7 13h5.1l-.5 8.2L18.3 11h-5.2l.1-8.2Z" /></svg><span>Armazenar energia <small>4 energia</small></span></button>}
                             {(incendioAtivo || cacadaAtiva) && <button type="button" className={`botao botao-conter-incendio ${cacadaAtiva ? 'botao-cacada-cobra' : ''}`}
@@ -1394,10 +1396,9 @@ export default function TelaJogoSolo({
                                 {cacadaAtiva ? 'Carcará · caçar serpente' : incendio?.faseIncendio === 'AVISO' ? 'Proteger campo' : 'Conter incêndio'} · {custoIncendio} energia
                             </button>}
                             <button className={`botao botao-passar ${acoesDoTurnoBloqueadas ? 'botao-encerrar-em-destaque' : ''}`} type="button" onClick={passarTurno} disabled={estado.jogoConcluido || servidorSoloDesatualizado || ofertaObjetivos.length > 0 || encerrandoTurno || contendoIncendio || trocaPendente || modoTrocaManual || baixandoCarta || descartandoCarta || comprandoCarta || removendoCarta || alimentando || movendoCarta || trocandoCartasManual || !!estado.habitatEscolhaPendente}>
-                                <span className="icone-passar-turno" aria-hidden="true"><span>{encerrandoTurno ? '…' : '➜'}</span></span>
+                                <span aria-hidden="true">▶</span>
                                 <span>{encerrandoTurno ? 'Encerrando…' : estado.acaoPrincipalRealizada ? 'Encerrar turno' : 'Passar turno'}</span>
                             </button>
-                            </div>
                         </div>
                     </div>
 
@@ -1406,7 +1407,7 @@ export default function TelaJogoSolo({
                     ) : (
                         <div className={`navegacao-mao ${modoTrocaManual || trocaPendente ? 'modo-troca-mao' : ''}`}>
                             <div className="fileira-mao">
-                            {estado.mao.map((copia) => {
+                            {estado.mao.map((copia, indice) => {
                                 const estaSelecionada = trocaPendente
                                     ? cartasParaTroca.includes(copia.idDaCopia)
                                     : modoTrocaManual
@@ -1417,33 +1418,23 @@ export default function TelaJogoSolo({
                                 const ordemTroca = (trocaPendente ? cartasParaTroca : cartasTrocaManual).indexOf(copia.idDaCopia) + 1
                                 const quantidadeTroca = trocaPendente ? cartasParaTroca.length : cartasTrocaManual.length
                                 return (
-                                    <div data-id-copia-mao={copia.idDaCopia} className={`carta-mao-com-acoes ${selecionandoTroca ? estaSelecionada ? 'carta-troca-escolhida' : 'carta-troca-disponivel' : ''}`} key={copia.idDaCopia}>
+                                    <div style={posicaoNoLeque(indice, estado.mao.length)} data-id-copia-mao={copia.idDaCopia} className={`carta-mao-com-acoes ${selecionandoTroca ? estaSelecionada ? 'carta-troca-escolhida' : 'carta-troca-disponivel' : ''}`} key={copia.idDaCopia}>
                                         <CartaVisual
                                             carta={copia.carta}
                                             custo={copia.carta.custo}
                                             pontos={copia.carta.pontosBase}
+                                            realce={realceSolo(copia.carta)}
                                             climaFavoravel={climaFavoreceCarta(copia.carta, estado.eventoClimaticoAtual)}
                                             nomeClimaAtual={nomesEventos[estado.eventoClimaticoAtual] ?? estado.eventoClimaticoAtual}
                                             selecionada={estaSelecionada}
-                                            aoIniciarArraste={(evento) => iniciarArrasteCarta(evento, 'mao', copia.idDaCopia, copia.carta.tipo)}
+                                            aoIniciarArraste={selecionandoTroca ? undefined : (evento) => iniciarArrasteCarta(evento, 'mao', copia.idDaCopia, copia.carta.tipo)}
                                             aoFinalizarArraste={finalizarArrasteCarta}
                                             aoSelecionar={() => selecionarCarta(copia.idDaCopia)}
                                         />
                                         {selecionandoTroca && estaSelecionada && <span className="marca-carta-troca" title={`Carta ${ordemTroca} da troca · ${quantidadeTroca} de 2 selecionadas`}>
-                                            <span aria-hidden="true">✓</span> Troca · {quantidadeTroca}/2
+                                            <span aria-hidden="true">✓</span> {ordemTroca}/2
                                         </span>}
-                                        {estaSelecionada && !trocaPendente && !modoTrocaManual && (
-                                            <div className="acoes-carta-mao" aria-label={`Ações para ${copia.carta.nome}`}>
-                                                <button className="botao botao-descartar" type="button" onClick={descartarCarta} disabled={estado.acaoPrincipalRealizada || estado.jogoConcluido || baixandoCarta || descartandoCarta || comprandoCarta || removendoCarta || alimentando || encerrandoTurno}>
-                                                    {descartandoCarta ? 'Descartando…' : '⌫ Descartar · +1 energia no fim do turno'}
-                                                </button>
-                                                {predadoresValidos.map((predador) => (
-                                                    <button className="botao botao-predacao" key={predador.idCarta} type="button" disabled={alimentando || estado.acaoPrincipalRealizada || estado.jogoConcluido} onClick={() => alimentarPredador(predador.idCarta)}>
-                                                        {alimentando ? 'Alimentando…' : `Alimentar ${predador.carta.nome}`}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        )}
+
                                     </div>
                                 )
                             })}

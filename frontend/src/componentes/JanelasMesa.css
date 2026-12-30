@@ -1,0 +1,184 @@
+.mesa-topo .mesa-configuracao > button.mesa-selo {
+    background:#ffedc9;
+    border-color:#fff7d9;
+}
+.mesa-configuracao dialog.pausa-mesa {
+    width:min(740px,95vw,160dvh);
+    aspect-ratio:1.86;
+    padding:0;
+    background:#fff2de url('/solo/menu-pausa.png') center/100% 100% no-repeat;
+    container-type:inline-size;
+}
+.mesa-configuracao .pausa-mesa h2 {
+    position:absolute;
+    top:3%;
+    width:100%;
+    margin:0;
+    color:#414422;
+    font:900 7.6cqw/1 Georgia,serif;
+}
+.pausa-opcoes {
+    position:absolute;
+    inset:29% 10.2% 13.3% 35%;
+    display:grid;
+    grid-template-rows:repeat(3,1fr);
+}
+.mesa-jogo .pausa-opcoes button {
+    background:transparent;
+    border:0;
+    padding:0;
+    color:#414422;
+    font:bold 4.25cqw/1 Georgia,serif;
+}
+.pausa-opcoes button:is(:hover,:focus-visible) { background:#be762920; color:#943e1c }
+.mesa-jogo dialog.janela-caderno {
+    box-sizing:border-box;
+    width:min(570px,94vw);
+    max-height:92dvh;
+    padding:0 0 20px;
+    color:#27331d;
+    background:#fff2dd;
+    border:4px double #b26335;
+    border-radius:24px;
+    box-shadow:0 10px 32px #27130766;
+    text-align:left;
+    font:16px/1.35 var(--fonte-interface);
+}
+.janela-caderno::backdrop { background:#201c1699; backdrop-filter:blur(5px) }
+.mesa-jogo .janela-caderno > h2 {
+    color:#26381e;
+    font:bold clamp(23px,3.3vw,38px)/1.05 Georgia,serif;
+    margin:0;
+    padding:20px 47px;
+    text-align:center;
+}
+.mesa-jogo .janela-caderno .fechar-caderno {
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:32px;
+    height:32px;
+    padding:0;
+    border-radius:50%;
+    border:2px solid #ad792c;
+    background:#fff3d7;
+    color:#28371f;
+    font:bold 23px/1 Arial,sans-serif;
+    cursor:pointer;
+}
+.janela-caderno .fechar-caderno:hover { background:#ffdb9b }
+.clima-mesa .paisagem-clima {
+    display:block;
+    width:100%;
+    height:clamp(150px,38dvh,305px);
+    object-fit:cover;
+    border-radius:16px;
+}
+.efeito-clima,.linha-objetivo {
+    display:grid;
+    align-items:center;
+    gap:14px;
+    padding:16px;
+    border:1px solid #bd9565;
+    background:#fff6e6;
+    border-radius:18px;
+}
+.efeito-clima {
+    position:relative;
+    grid-template-columns:21% 1fr;
+    margin:-54px 14px 0;
+    box-shadow:0 3px 9px #74492322;
+}
+.efeito-clima img,.linha-objetivo img { display:block; width:100%; height:auto }
+.efeito-clima > div,.linha-objetivo > div { padding-left:16px; border-left:3px solid #37779a; min-width:0 }
+.janela-caderno .efeito-clima h3,.janela-caderno .linha-objetivo h3 {
+    font:bold 21px/1.1 Georgia,serif;
+    margin:0 0 6px;
+    color:#28371f;
+}
+.janela-caderno .efeito-clima h3 { font-size:clamp(23px,3vw,30px); color:#4d301c }
+.janela-caderno p { margin:0; line-height:1.4 }
+.mesa-jogo dialog.objetivos-mesa { width:min(680px,95vw) }
+.linha-objetivo { margin:10px 12px 0; grid-template-columns:13% 1fr auto }
+.linha-objetivo[data-atual=true] { border:2px solid #70803c; background:#f2efce }
+.linha-objetivo > div { border-color:#bd6230 }
+.linha-objetivo small { display:block; color:#775024; margin-top:4px }
+.linha-objetivo strong { padding:5px 9px; border-radius:18px; font-size:13px; background:#d9dfa3 }
+.linha-objetivo strong[data-resultado=sucesso] { background:#305633; color:white }
+.linha-objetivo strong[data-resultado=falha] { background:#f4dac4; color:#873927 }
+.meta-objetivo { display:flex; gap:12px; align-items:center; margin-top:9px }
+.meta-objetivo > span,.meta-objetivo progress { display:flex; width:min(60%,155px); gap:3px; accent-color:#506c1b }
+.meta-objetivo i { flex:1; height:11px; border-radius:8px; background:#d7cfb6; box-shadow:inset 0 0 0 1px #83693455 }
+.meta-objetivo i[data-feito=true] { background:#506c1b }
+@media(max-width:600px) {
+    .linha-objetivo,.efeito-clima { gap:8px; padding:12px; margin-inline:7px }
+    .linha-objetivo { grid-template-columns:16% 1fr }
+    .linha-objetivo strong { grid-column:2; justify-self:start }
+    .linha-objetivo > div,.efeito-clima > div { padding-left:10px }
+}
+
+.mesa-jogo dialog.janela-caderno.ecossistema-sabia {
+    --intervalo:clamp(4px,.8vw,12px);
+    width:min(96vw,1480px,235dvh);
+    padding:0 clamp(8px,1.5vw,24px) clamp(10px,2dvh,22px);
+    overflow:hidden;
+}
+.mesa-jogo .ecossistema-sabia > .area-principal,
+.mesa-jogo .caderno-jogo .ecossistema-sabia .tabuleiro-ecossistema {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    margin:0;
+    padding:0;
+}
+.mesa-jogo .ecossistema-sabia .zonas-ecossistema {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:var(--intervalo);
+}
+.mesa-jogo .ecossistema-sabia .zona-cartas {
+    grid-column:span 2;
+    min-width:0;
+}
+.mesa-jogo .ecossistema-sabia .zona-animais { grid-column:span 4 }
+.mesa-jogo .ecossistema-sabia .zona-cartas .fileira-campo {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:var(--intervalo);
+}
+.mesa-jogo .ecossistema-sabia .zona-animais .fileira-campo { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.mesa-jogo .ecossistema-sabia .zona-cartas .campo-slot-conteudo {
+    width:100%;
+    min-width:0;
+    aspect-ratio:2/3;
+}
+.mesa-jogo .ecossistema-sabia .zona-cartas .rotulo-zona {
+    width:100%;
+    gap:clamp(3px,.6vw,10px);
+    padding:3px;
+    font-size:clamp(11px,1.6vw,17px);
+    margin-bottom:10px;
+}
+.mesa-jogo .ecossistema-sabia .espaco-vazio {
+    background:#ebd8b7;
+    border:1px dashed #b48a58;
+    padding:0;
+}
+.ecossistema-sabia .espaco-vazio img { max-width:50% }
+.mesa-jogo .ecossistema-sabia .detalhes-carta {
+    width:min(260px,36vw);
+    max-height:100%;
+    left:calc(100% + 6px);
+}
+.mesa-jogo .ecossistema-sabia .zona-animais .duelo-slot:nth-child(n+2) .detalhes-carta {
+    left:auto;
+    right:calc(100% + 6px);
+}
+@media(max-width:680px), (max-height:450px) {
+    .mesa-jogo .ecossistema-sabia > h2 { font-size:clamp(15px,3.8vw,21px); padding:14px 32px }
+    .ecossistema-sabia .rotulo-zona img { display:none }
+    .ecossistema-sabia .rotulo-zona small { padding:1px 2px }
+    .mesa-jogo .ecossistema-sabia .carta-visual { min-height:0; padding:0 }
+}
