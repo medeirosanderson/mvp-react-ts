@@ -512,37 +512,13 @@
   overflow: visible;
 }
 .duelo-ia-em-jogo .navegacao-mao .fileira-mao {
-  --largura-leque: min(15cqw, 20dvh, 210px);
-  box-sizing: border-box;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+  display: grid;
   width: 100%;
   max-width: none;
-  overflow: visible;
-  gap: 0;
-  padding: 24px 0 16px 7%;
-  translate: 0 -2.2dvh;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(3px, .35vw, 6px);
 }
-.duelo-ia-em-jogo .navegacao-mao .fileira-mao > .carta-mao-com-acoes {
-  box-sizing: border-box;
-  position: relative;
-  width: var(--largura-leque);
-  min-width: 0;
-  flex: 0 0 var(--largura-leque);
-  margin: 0;
-  rotate: var(--angulo);
-  translate: 0 var(--altura);
-  transform-origin: center;
-}
-.duelo-ia-em-jogo .navegacao-mao .fileira-mao > .carta-mao-com-acoes + .carta-mao-com-acoes {
-  margin-left: calc(-.49 * var(--largura-leque));
-}
-.duelo-ia-em-jogo .navegacao-mao .fileira-mao .carta-visual {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 3;
-}
+.duelo-ia-em-jogo .navegacao-mao .carta-mao-com-acoes { width: 100%; min-width: 0; }
 .duelo-ia-em-jogo .navegacao-mao .seta-mao { display: none; }
 .duelo-ia-em-jogo .navegacao-mao .carta-com-detalhes:has(.carta-selecionada) {
   transform: translateY(-1px);
@@ -554,12 +530,12 @@
   transform: translateY(-2px) scale(1.01);
 }
 @container mesa-mao (max-width: 1100px) {
-  .duelo-ia-em-jogo .navegacao-mao .fileira-mao { --largura-leque: min(14cqw, 18dvh, 190px); }
+  .duelo-ia-em-jogo .navegacao-mao .fileira-mao { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .duelo-ia-em-jogo .cabecalho-mao { flex-wrap: wrap; }
   .duelo-ia-em-jogo .cabecalho-mao .indicadores-mao { flex-wrap: wrap; }
 }
 @container mesa-mao (max-width: 620px) {
-  .duelo-ia-em-jogo .navegacao-mao .fileira-mao { --largura-leque: min(24cqw, 18dvh, 142px); padding-left: 12%; }
+  .duelo-ia-em-jogo .navegacao-mao .fileira-mao { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .duelo-ia-em-jogo .cabecalho-mao .acoes-cabecalho-mao,
   .duelo-ia-em-jogo .cabecalho-mao .botoes-mao { flex-wrap: wrap; }
 }
@@ -636,41 +612,4 @@
 }
 .duelo-ia-em-jogo .navegacao-mao .detalhes-carta {
   z-index: 9999 !important;
-}
-
-/* A mão da SábIA usa o leque compacto e mostra a carta inteira ao focar ou passar o mouse. */
-.duelo-ia-em-jogo .navegacao-mao .carta-mao-com-acoes:has(.carta-selecionada) {
-  z-index: 12 !important;
-}
-.duelo-ia-em-jogo .navegacao-mao .carta-mao-com-acoes:has(.carta-com-detalhes:hover),
-.duelo-ia-em-jogo .navegacao-mao .carta-mao-com-acoes:has(.carta-com-detalhes:focus-visible) {
-  z-index: 30 !important;
-}
-.duelo-ia-em-jogo .navegacao-mao.modo-troca-mao .fileira-mao {
-  gap: clamp(4px, .4vw, 7px);
-  padding: 16px 4px;
-  overflow-x: auto;
-  translate: none;
-}
-.duelo-ia-em-jogo .navegacao-mao.modo-troca-mao .fileira-mao > .carta-mao-com-acoes {
-  flex: 0 1 var(--largura-leque);
-  min-width: 0;
-  margin: 0;
-  rotate: none;
-  translate: none;
-  transform: none !important;
-}
-@media (hover: hover) {
-  .duelo-ia-em-jogo .navegacao-mao .carta-mao-com-acoes:not(:hover, :has(:focus-visible)) .carta-visual:not(.carta-selecionada) {
-    &::after, & .carta-rodape-nome, & .indicadores-carta-horizontal, & .carta-marcadores { display: none; }
-    & .carta-ilustracao { inset: 0; margin: 0; }
-    & .carta-ilustracao img { width: 100%; height: 100%; object-fit: cover; }
-  }
-}
-@media (hover: none) {
-  .duelo-ia-em-jogo .navegacao-mao .carta-mao-com-acoes:not(:has(:focus-visible)) .carta-visual:not(.carta-selecionada) {
-    &::after, & .carta-rodape-nome, & .indicadores-carta-horizontal, & .carta-marcadores { display: none; }
-    & .carta-ilustracao { inset: 0; margin: 0; }
-    & .carta-ilustracao img { width: 100%; height: 100%; object-fit: cover; }
-  }
 }
