@@ -16,7 +16,8 @@ async function instalar({ antiga = 'arte original', nova = 'arte original', falh
     }
     const revisoes = { [url]: await hash(nova) }
     vm.runInNewContext(fonte.replace('__VERSION__', 'nova').replace('__RECURSOS__', JSON.stringify([url])).replace('__REVISOES__', JSON.stringify(revisoes)), {
-        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f },
+        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f,
+            skipWaiting: async () => {} },
         crypto: webcrypto, Response, URL,
         caches: { open: abrir, keys: async () => [...stores.keys()], delete: async nome => stores.delete(nome) },
         fetch: async u => { baixados.push(u); if (falhar) throw new Error('offline'); return new Response(nova) },

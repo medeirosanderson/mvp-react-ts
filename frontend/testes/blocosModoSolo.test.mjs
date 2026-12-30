@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { avisoDoBlocoSoloAposTurno, limiteDoBlocoSolo } from '../src/dados/blocosModoSolo.ts'
+import { avisoDePassagemSolo, avisoDoBlocoSoloAposTurno, limiteDoBlocoSolo } from '../src/dados/blocosModoSolo.ts'
 
 function estado(blocoAtual, turnoNoBloco, jogoConcluido = false) {
     return { blocoAtual, turnoNoBloco, jogoConcluido, limiteTurnosBlocoSolo: 10 }
@@ -47,4 +47,11 @@ test('o terceiro bloco anuncia o fim da partida e deixa o resultado aparecer ao 
     assert.equal(ultimoTurno.turnos, null)
     assert.equal(avisoDoBlocoSoloAposTurno(estado(3, 10), estado(3, 10, true)), null)
     assert.equal(avisoDoBlocoSoloAposTurno(estado(3, 8), estado(3, 8)), null)
+})
+
+test('passagem comum anuncia novo turno uma vez e respeita avisos especiais', () => {
+    assert.equal(avisoDePassagemSolo(estado(1, 1), estado(1, 2)).titulo, 'Novo turno')
+    assert.equal(avisoDePassagemSolo(estado(1, 2), estado(1, 2)), null)
+    assert.equal(avisoDePassagemSolo(estado(1, 9), estado(1, 10)).titulo, 'Último turno do bloco')
+    assert.equal(avisoDePassagemSolo(estado(3, 10), estado(3, 10, true)), null)
 })

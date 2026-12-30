@@ -17,7 +17,7 @@ test('o botão Jogar oferece Solo Ranqueado e Duelo contra IA em fluxos separado
     assert.match(app, /aoRanqueado=\{\(\) => setModoRanqueadoEscolhido\(true\)\}/)
     assert.match(escolha, /Solo Ranqueado/)
     assert.match(escolha, /Duelo contra SábIA/)
-    assert.match(escolha, /onClick=\{aoDuelo\}/)
+    assert.match(escolha, /Continuar partida/)
     assert.match(escolha, /cartas-solo-ranqueado\.webp/)
     assert.match(escolha, /cartas-duelo-sabia\.webp/)
     assert.match(escolha, /className="escolha-modo-solo-opcao"/)
@@ -40,7 +40,7 @@ test('partida ranqueada em andamento oferece abandono para liberar uma nova', as
     const props = { nome: 'Jogador', aoRanqueado() {}, aoDuelo() {}, aoVoltar() {}, async aoAbandonarPartida() {} }
     const comPartida = renderToStaticMarkup(createElement(TelaEscolhaModoSolo, { ...props, temPartida: true }))
     const semPartida = renderToStaticMarkup(createElement(TelaEscolhaModoSolo, { ...props, temPartida: false }))
-    assert.match(comPartida, /Abandonar partida/)
-    assert.doesNotMatch(semPartida, /Abandonar partida/)
+    assert.match(comPartida, /Continuar a partida do perfil/)
+    assert.doesNotMatch(semPartida, /Continuar a partida do perfil/)
     assert.match(ler('../src/App.tsx'), /aoAbandonarPartida=\{abandonarPartidaNaEscolha\}/)
 })

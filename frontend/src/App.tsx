@@ -1,3 +1,4 @@
+import { registrarPartidaSolo } from './dados/emblemasSolo'
 import { sincronizarResultadosIa } from './servicos/resultadosIa'
 import { useEffect, useState } from 'react'
 import './App.css'
@@ -11,7 +12,7 @@ import TelaBaralhosSolo from './componentes/TelaBaralhosSolo'
 import TelaPreparacao from './componentes/TelaPreparacao'
 import TelaBibliotecaCombos from './componentes/TelaBibliotecaCombos'
 import TelaEscolhaModoSolo from './componentes/TelaEscolhaModoSolo'
-import TelaDueloIA from './componentes/TelaDueloIA'
+import TelaDueloIA, { chaveDuelo, lerDuelo } from './componentes/TelaDueloIA'
 import TelaHistoricoDueloIA from './componentes/TelaHistoricoDueloIA'
 import type { PerfilSolo } from './dados/perfisSolo'
 import { migrarPresetsSolo } from './dados/baralhosSolo'
@@ -138,7 +139,7 @@ function App() {
             nickConta={conta.nick}
         />}
         {modoSoloAberto && perfil && (historicoDueloAberto ? (
-            <TelaHistoricoDueloIA contaId={conta.id} aoVoltar={() => setHistoricoDueloAberto(false)} />
+            <TelaHistoricoDueloIA contaId={conta.id} perfilId={perfil.id} aoVoltar={() => setHistoricoDueloAberto(false)} />
         ) : rankingAberto ? (
             <TelaRankingSolo perfil={perfil} aoVoltar={() => setRankingAberto(false)} />
         ) : lojaAberta ? (
@@ -149,10 +150,12 @@ function App() {
         ) : desafiosAbertos ? (
             <TelaDesafiosSolo perfil={perfil} aoVoltar={() => setDesafiosAbertos(false)} />
         ) : preparacaoAberta ? (
-            modoDueloAberto ? <TelaDueloIA contaId={conta.id} perfilId={perfil.id}
+            modoDueloAberto ? <TelaDueloIA novaAposResultado contaId={conta.id} perfilId={perfil.id}
                 aoVoltar={() => setModoDueloAberto(false)}
                 aoMenuPrincipal={() => { setModoDueloAberto(false); setPreparacaoAberta(false) }} /> :
             !modoRanqueadoEscolhido ? <TelaEscolhaModoSolo nome={perfil.nome} temPartida={idPartida !== null}
+                temDuelo={['preparacao', 'jogo'].includes(lerDuelo(chaveDuelo(conta.id, perfil.id))?.fase ?? '')}
+                aoNovoDuelo={() => localStorage.removeItem(chaveDuelo(conta.id, perfil.id))}
                 aoRanqueado={() => setModoRanqueadoEscolhido(true)}
                 aoDuelo={() => setModoDueloAberto(true)}
                 aoAbandonarPartida={abandonarPartidaNaEscolha}
@@ -163,6 +166,12 @@ function App() {
                 aoVoltar={() => setModoRanqueadoEscolhido(false)}
                 aoVoltarAoCentroPesquisa={() => { setModoRanqueadoEscolhido(false); setPreparacaoAberta(false) }}
                 perfilSolo={perfil}
+                aoResultadoSolo={estado => {
+                    const xp = Number(perfil.xp) || 0
+                    const ganho = registrarPartidaSolo(perfil.id, estado, xp)
+                    atualizarPerfilSolo({ ...perfil, partidaEmAndamentoId: undefined,
+                        xp: xp + ganho.xpGanho, moedas: (Number(perfil.moedas) || 0) + ganho.moedasGanhas })
+                }}
                 aoPartidaSoloCriada={(id, presetId) => atualizarPerfilSolo({
                     ...perfil,
                     presetAtivoId: presetId,

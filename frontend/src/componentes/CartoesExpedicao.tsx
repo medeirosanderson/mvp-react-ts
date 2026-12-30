@@ -1,10 +1,12 @@
 import type { RegistroDueloIa } from '../servicos/resultadosIa'
+import type { RegistroPartidaSolo } from '../dados/emblemasSolo'
 
 const nivel = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', divindade: 'Divindade' }
 const resultado = { jogador: 'Vitória', ia: 'Vitória da SábIA', empate: 'Empate' }
 const porPagina = 5
 
-function data(valor: string) {
+function data(valor?: string) {
+    if (!valor) return 'Registro anterior · data indisponível'
     const partida = new Date(valor)
     const hoje = new Date()
     const ontem = new Date(hoje)
@@ -16,10 +18,10 @@ function data(valor: string) {
 }
 
 type Props = {
-    registros: RegistroDueloIa[]
+    registros: (({ modo: 'sabia' } & RegistroDueloIa) | RegistroPartidaSolo)[]
     pagina: number
     mudarPagina: (pagina: number) => void
-    abrir: (partida: RegistroDueloIa) => void
+    abrir: (partida: Props['registros'][number]) => void
     aoVoltar: () => void
 }
 
@@ -32,16 +34,21 @@ export default function CartoesExpedicao({ registros, pagina, mudarPagina, abrir
     return <main className="duelo-historico-cena expedicoes">
         <section className="expedicoes-papel">
             <header>
-                <div><h1>Histórico de partidas</h1><p>Suas 10 últimas partidas contra a SábIA</p></div>
-                <button type="button" onClick={aoVoltar}>← Voltar</button>
+                <div><h1>Histórico de partidas</h1><p>Suas 10 últimas partidas Solo e contra a SábIA</p></div>
+                <button className="botao-retorno" type="button" onClick={aoVoltar}>← Voltar</button>
             </header>
             {total === 0 ? <div className="duelo-historico-vazio">
                 <img src="/duelo/icone-cartas-anotacao.png" alt="" />
-                <h2>Nenhuma partida registrada</h2><p>Os duelos concluídos aparecerão aqui.</p>
+                <h2>Nenhuma partida registrada</h2><p>As partidas Solo e os duelos concluídos aparecerão aqui.</p>
             </div> : <>
                 <ol start={inicio + 1}>
-                    {visiveis.map(p => <li key={p.id}>
-                        <button type="button" className="expedicao-cartao" data-resultado={p.vencedor} onClick={() => abrir(p)}>
+                    {visiveis.map(p => <li key={`${p.modo}-${p.id}`}>
+                        {p.modo === 'solo' ? <button type="button" className="expedicao-cartao" data-modo="solo" onClick={() => abrir(p)}>
+                            <span><strong>Partida Solo</strong><time dateTime={p.criadoEm}>{data(p.criadoEm)}</time></span>
+                            <strong className="expedicao-placar">{p.pontuacaoFinal} pontos</strong>
+                            <span><strong>Expedição concluída</strong><small>Modo Solo</small></span>
+                            <b aria-hidden="true">→</b>
+                        </button> : <button type="button" className="expedicao-cartao" data-modo="sabia" data-resultado={p.vencedor} onClick={() => abrir(p)}>
                             <span><strong>{resultado[p.vencedor]}</strong><time dateTime={p.criadoEm}>{data(p.criadoEm)}</time></span>
                             <strong className="expedicao-placar">Você {p.pontosJogador} × {p.pontosIa} SábIA</strong>
                             <span><strong>{nivel[p.dificuldade]}</strong>
@@ -49,7 +56,7 @@ export default function CartoesExpedicao({ registros, pagina, mudarPagina, abrir
                                     : p.sincronizado ? 'Sem bônus' : 'Aguardando verificação'}</small>
                             </span>
                             <b aria-hidden="true">→</b>
-                        </button>
+                        </button>}
                     </li>)}
                 </ol>
                 <footer>

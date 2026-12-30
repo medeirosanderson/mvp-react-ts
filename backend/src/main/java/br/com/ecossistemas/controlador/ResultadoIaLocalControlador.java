@@ -56,10 +56,13 @@ public class ResultadoIaLocalControlador {
                 && !Duration.between(passe.getCriadaEm(), java.time.Instant.now()).isNegative()
                 && Duration.between(passe.getCriadaEm(), java.time.Instant.now()).toDays() <= 30;
         }
-        int xp = passeValido && dados.vencedor().equals("jogador") ? xp(dados.dificuldade()) : 0;
-        int moedas = passeValido && dados.vencedor().equals("jogador") ? moedas(dados.dificuldade()) : 0;
+        boolean bonusValidado = passeValido && dados.vencedor().equals("jogador");
+        int xp = passeValido ? (Math.max(0, dados.pontosJogador()) / 10) * 5
+            + (bonusValidado ? xp(dados.dificuldade()) : 0) : 0;
+        int moedas = passeValido ? (Math.max(0, dados.pontosJogador()) / 5) * 2
+            + (bonusValidado ? moedas(dados.dificuldade()) : 0) : 0;
         var salvo = resultados.save(new ResultadoIaLocal(contaId, dados.id(), dados.vencedor(), dados.pontosJogador(),
-            dados.pontosIa(), dados.versao(), dados.dificuldade(), xp > 0, xp, moedas));
+            dados.pontosIa(), dados.versao(), dados.dificuldade(), bonusValidado, xp, moedas));
         if (passeValido) { passe.marcarUsada(); autorizacoes.save(passe); }
         return ResponseEntity.ok(resposta(salvo));
     }
@@ -83,8 +86,8 @@ public class ResultadoIaLocalControlador {
     public static boolean dificuldadeValida(String nivel) {
         return nivel != null && Set.of("facil", "medio", "dificil", "divindade").contains(nivel);
     }
-    private static int xp(String nivel) { return switch (nivel) { case "facil" -> 10; case "medio" -> 20; case "dificil" -> 35; default -> 50; }; }
-    private static int moedas(String nivel) { return switch (nivel) { case "facil" -> 5; case "medio" -> 10; case "dificil" -> 15; default -> 25; }; }
+    private static int xp(String nivel) { return switch (nivel) { case "facil" -> 13; case "medio" -> 25; case "dificil" -> 43; default -> 60; }; }
+    private static int moedas(String nivel) { return switch (nivel) { case "facil" -> 6; case "medio" -> 12; case "dificil" -> 18; default -> 30; }; }
     public static boolean valido(Resultado dados) {
         if (dados == null || dados.id() == null || dados.vencedor() == null || dados.dificuldade() == null || dados.pontosJogador() == null
             || dados.pontosIa() == null || dados.versao() == null) return false;

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 
-export async function carregarComponente(caminho) {
+export async function carregarModulo(caminho) {
     const cacheDir = await mkdtemp(join(tmpdir(), 'biosdeck-vite-teste-'))
     let servidor
     try {
@@ -13,7 +13,7 @@ export async function carregarComponente(caminho) {
             optimizeDeps: { noDiscovery: true, include: [] },
             server: { middlewareMode: true, watch: null, ws: false },
         })
-        return (await servidor.ssrLoadModule(caminho)).default
+        return await servidor.ssrLoadModule(caminho)
     } finally {
         try {
             await servidor?.close()
@@ -21,4 +21,8 @@ export async function carregarComponente(caminho) {
             await rm(cacheDir, { recursive: true, force: true, maxRetries: 3 })
         }
     }
+}
+
+export async function carregarComponente(caminho) {
+    return (await carregarModulo(caminho)).default
 }

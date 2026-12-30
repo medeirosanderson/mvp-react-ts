@@ -3,9 +3,12 @@
     background:#f4e5c8 url('/caatinga-entardecer-otimizado.webp') center/cover fixed;
 }
 .duelo-historico-retorno {
-    position:fixed; z-index:1250; top:16px; left:18px; border:1px solid #95764c;
-    border-radius:8px; background:#fff4dc; color:#263b2b; padding:12px 18px; font-weight:700; cursor:pointer;
+    position: relative; display: block; margin: 16px auto 0; padding: 12px 18px;
+    background: #294b32; color: #fff4dc; border: 1px solid #d9bd83;
+    font: 800 1rem var(--fonte-interface); cursor: pointer;
 }
+.diario-rodape .duelo-historico-retorno { margin: 0; }
+.duelo-historico-retorno:hover { filter: brightness(1.15); }
 .duelo-historico-recompensa{position:fixed;top:8px;left:50%;z-index:1250;width:max-content;max-width:min(92vw,720px);padding:9px 16px;transform:translateX(-50%);text-align:center;border-radius:8px;background:#e3ebd4;color:#294c31;font-weight:800}
 .duelo-historico-vazio {max-width:600px; margin:auto; text-align:center; padding:32px; background:#f8edda; border-radius:14px}
 .duelo-historico-vazio img {width:72px}
@@ -40,6 +43,11 @@
 }
 .expedicao-cartao[data-resultado="ia"] {border-left-color:#ad4722}
 .expedicao-cartao[data-resultado="empate"] {border-left-color:#d69d22}
+.expedicao-cartao[data-modo="solo"] {border-left-color:#51763a; background-color:#f5f1d9}
+.expedicao-cartao[data-modo="solo"] small {color:#426534}
+.expedicao-detalhe-solo {justify-items:center; text-align:center; gap:1em; border-left:clamp(9px,1.3vw,21px) solid #51763a}
+.expedicao-detalhe-solo > span {font-size:.85em; font-weight:bold; letter-spacing:.08em; color:#51763a}
+.expedicao-detalhe-solo > strong {display:block; padding:.35em .8em; border:2px solid #668449; background:#e4ebd3; border-radius:5px; font-size:2.2em}
 .expedicao-cartao > span {display:grid; gap:.1em; padding:0 1.25vw}
 .expedicao-cartao > span:nth-child(3),.expedicao-placar {border-right:1px solid}
 .expedicao-placar {border-left:1px solid; text-align:center; font-size:1.22em; line-height:2}

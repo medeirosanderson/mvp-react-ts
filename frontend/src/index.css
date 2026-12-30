@@ -23,3 +23,43 @@ body,
     min-height: 100%;
     margin: 0;
 }
+
+/* Os cantos ficam fixos e só os trechos retos da moldura se estendem. */
+.painel-solo-painel > .painel-solo-folha,
+.expedicoes > .expedicoes-papel:not(.expedicao-detalhe-solo),
+.desafios-solo-cena .desafios-solo-pagina,
+.baralhos-solo-pagina.ranking-solo-pagina,
+.biblioteca-combos-modo-detalhe .biblioteca-combos-janela-detalhe > .biblioteca-combos-detalhe,
+dialog.janela-solo:has(.loja-solo-ficha, .baralhos-solo-ficha-modal, .painel-solo-janela-emblemas),
+.escolha-modo-solo-painel[aria-labelledby],
+.mesa-revelacao[aria-labelledby="titulo-escolha-baralho-solo"] {
+    border: 2px solid #a64a21;
+    border-radius: 0;
+    border-image: url('./componentes/moldura-painel.svg') 12 / 12px / 7px stretch;
+    box-shadow: 0 8px 24px #30190755;
+}
+
+/* A cor de retorno é comum aos temas Solo, História e Duelo. */
+button:is(
+    .botao-retorno,
+    .cabecalho-perfil-solo-voltar:not(.cabecalho-perfil-solo-sair),
+    .acao-voltar-jogo,
+    .botao-voltar-historia,
+    .botao-retorno-fim-jogo,
+    .biblioteca-combos-voltar,
+    .duelo-historico-retorno,
+    .mesa-voltar,
+    .voltar-menu-solo,
+    .voltar-etapa-inicial,
+    .voltar-mesa-revelacao,
+    .voltar-selecao-cartas
+) {
+    --verde-retorno: #294b32;
+    background: var(--verde-retorno) !important;
+    color: #fff4dc !important;
+    border-color: #d9bd83 !important;
+
+    &:enabled:is(:hover, :focus-visible) {
+        --verde-retorno: #365f40;
+    }
+}

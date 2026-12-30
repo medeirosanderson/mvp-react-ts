@@ -43,7 +43,7 @@ import { capturarVooDaMao, executarVooDaMao } from '../dados/vooCartaMao'
 import ReacaoPredacao, { prepararArtesPredacao } from './ReacaoPredacao'
 import { apresentarPredacaoAntesDoBonus } from '../dados/animacaoPredacao'
 import { avisoDoEventoAposTurno, marcacaoCampoDeIncendio, missaoTemIncendio } from '../dados/avisosEventosMissao'
-import { avisoDoBlocoSoloAposTurno, limiteDoBlocoSolo } from '../dados/blocosModoSolo'
+import { avisoDePassagemSolo, limiteDoBlocoSolo } from '../dados/blocosModoSolo'
 import { avisosAposJogada, DURACAO_AVISO_PARTIDA, fontesEnergiaPorTurno, ganhoDePontos, type FaixaBonus } from '../dados/avisosBonusCampo'
 import AvisoDeTurno, { type DadosAvisoDeTurno } from './AvisoDeTurno'
 import './TelaJogoSolo.css'
@@ -1210,7 +1210,7 @@ export default function TelaJogoSolo({
             }
             setAvisoDeTurno(configuracaoHistoria
                 ? avisoDoEventoAposTurno(idMissaoAtiva, estado, novoEstado, configuracaoHistoria.limiteTurnos)
-                : avisoDoBlocoSoloAposTurno(estado, novoEstado))
+                : avisoDePassagemSolo(estado, novoEstado))
             aoAtualizarEstado(novoEstado)
             setIdCartaSelecionada(null)
             setIdCartaCampoSelecionada(null)
@@ -1542,6 +1542,7 @@ export default function TelaJogoSolo({
                 {avisoDeTurnoVisivel && createPortal(
                     <AvisoDeTurno
                         aviso={avisoDeTurnoVisivel}
+                        rotulo={!configuracaoHistoria ? 'Solo · Turno ' + estado.turnoNoBloco : undefined}
                         imagem={configuracaoHistoria ? imagemFundoHistoria : visuaisClimaticos[estado.eventoClimaticoAtual]?.imagem}
                     />,
                     document.body,
@@ -1598,7 +1599,7 @@ export default function TelaJogoSolo({
                             </section>
                         </div>
                         <img className="diario-esboco-base" src="/duelo/diario-esboco-caatinga.png" alt="" />
-                        <footer className="diario-rodape diario-rodape-solo"><button className="diario-jogar-novamente" type="button" onClick={aoVoltarAoCentroPesquisa}>Voltar ao perfil Solo</button><button className="diario-voltar-menu" type="button" onClick={aoVoltar}>Modos de jogo</button></footer>
+                        <footer className="diario-rodape diario-rodape-solo"><button className="botao-retorno diario-jogar-novamente" type="button" onClick={aoVoltarAoCentroPesquisa}>Voltar ao perfil Solo</button><button className="diario-voltar-menu" type="button" onClick={aoVoltar}>Modos de jogo</button></footer>
                     </section>
                 ))}
                 {ofertaObjetivos.length > 0 && !avisoNovoClima && !trocaPendente && (

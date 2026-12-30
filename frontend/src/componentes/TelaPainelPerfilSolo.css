@@ -42,9 +42,23 @@
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
-.painel-perfil-conta .cabecalho-perfil-solo { background: transparent; }
-.painel-perfil-conta .cabecalho-perfil-solo-acoes { top: 50%; right: clamp(22px, 3vw, 48px); gap: 14px; }
-.painel-perfil-conta .cabecalho-perfil-solo-acoes > button { min-width: 132px; min-height: 48px; }
+.painel-perfil-solo .cabecalho-perfil-solo, .painel-solo-painel {
+    width: min(86%, 1480px);
+    margin: 0 auto;
+}
+.painel-perfil-solo .cabecalho-perfil-solo-acoes { inset-inline: 0; gap: 16px; }
+.painel-perfil-solo .cabecalho-perfil-solo-acoes > button { min-width: 132px; min-height: 48px; }
+.painel-perfil-solo .cabecalho-perfil-solo-voltar { margin-right: auto; inset: auto; }
+@media (max-width: 1100px) {
+    .painel-perfil-solo .cabecalho-perfil-solo { height: 144px; }
+    .painel-perfil-solo .cabecalho-perfil-solo-logo-imagem { top: 29%; }
+    .painel-perfil-solo .cabecalho-perfil-solo-acoes { top: auto; bottom: 0; transform: none; }
+}
+@media (max-width: 560px) {
+    .painel-perfil-solo .cabecalho-perfil-solo-acoes { gap: 10px; flex-wrap: wrap; }
+    .painel-perfil-solo .cabecalho-perfil-solo-acoes > button { min-width: 0; padding: 6px; gap: 4px; font-size: .8rem; }
+    .painel-perfil-solo .cabecalho-perfil-solo-acoes > button :is(img,span:first-child) { display: none; }
+}
 
 .painel-solo-saldo-menu {
     display: flex;
@@ -61,8 +75,6 @@
 .painel-solo-saldo-menu img { width: clamp(20px, 1.65vw, 30px); }
 
 .painel-solo-painel {
-    width: min(86%, 1480px);
-    margin: 0 auto;
     padding-top: clamp(20px, 2.4vh, 28px);
     display: grid;
     grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
@@ -169,16 +181,21 @@
 
 .painel-solo-menu { display: flex; flex-direction: column; align-self: stretch; }
 .painel-solo-principal, .painel-solo-secao {
+    position: relative;
+    overflow: visible;
+    --ponta: 6px;
+    --linha-acao: #b97f52;
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr) auto;
     align-items: center;
     width: 100%;
-    border-radius: 13px;
+    border-radius: 0;
     text-align: left;
     gap: 12px;
     padding: 11px 15px;
 }
 .painel-solo-principal {
+    --linha-acao: #193020;
     min-height: 76px;
     margin-top: 14px;
     background: linear-gradient(#365839, #243f2a);
@@ -209,7 +226,8 @@
 
 @media (max-width: 900px) {
     .painel-solo-saldo-menu { padding-right: .35em; gap: 2px; }
-    .painel-solo-painel { width: min(92%, 680px); grid-template-columns: minmax(0, 1fr); }
+    .painel-perfil-solo .cabecalho-perfil-solo, .painel-solo-painel { width: min(92%, 680px); }
+    .painel-solo-painel { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 490px) {

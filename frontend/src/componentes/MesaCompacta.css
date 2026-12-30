@@ -99,6 +99,8 @@
     box-shadow:0 2px 6px #2d1b1340;
     --ponta:5px;
 }
+:is(.cabecalho-perfil-solo-acoes button,.conta-conectada-inicio button,.escolha-modo-solo-cabecalho button,.expedicoes header button,.duelo-historico-retorno,.biblioteca-combos-voltar,.acao-voltar-jogo,.botao-voltar-historia,.voltar-mesa-revelacao,.voltar-selecao-cartas,.voltar-menu-solo,.mesa-aberta header button,.mesa-confirmar button,.duelo-ia-topo-acoes button:first-child)::before,
+.painel-solo-menu :is(.painel-solo-principal, .painel-solo-secao)::before,
 .mesa-topo :is(.mesa-periodo, .mesa-recursos) > :is(.mesa-selo, .objetivos-flutuantes-historia)::before,
 .mesa-jogo .area-mao :is(.mesa-acoes, .acoes-carta-mao) > .botao::before,
 .mesa-jogo .rotulo-zona::before,
@@ -495,3 +497,10 @@
         & .carta-ilustracao { inset:0; margin:0 }
     }
 }
+
+:is(.cabecalho-perfil-solo-acoes button,.conta-conectada-inicio button,.escolha-modo-solo-cabecalho button,.expedicoes header button,.duelo-historico-retorno,.biblioteca-combos-voltar,.acao-voltar-jogo,.botao-voltar-historia,.voltar-mesa-revelacao,.voltar-selecao-cartas,.voltar-menu-solo,.mesa-aberta header button,.mesa-confirmar button,.duelo-ia-topo-acoes button:first-child) { --ponta:6px; border-radius:0!important;overflow:visible!important; }
+:is(.cabecalho-perfil-solo-acoes button,.conta-conectada-inicio button,.escolha-modo-solo-cabecalho button,.expedicoes header button,.duelo-ia-topo-acoes button:first-child) { position:relative!important }
+.escolha-modo-solo-dialogo::backdrop {background:#17251bc9;backdrop-filter:blur(4px)}
+.escolha-modo-solo-dialogo {margin:auto}
+
+.biblioteca-combos-voltar,.acao-voltar-jogo,.voltar-mesa-revelacao,.voltar-selecao-cartas,.botao-voltar-historia:not(.botao-voltar-abertura,.botao-voltar-dialogo-campo) {position:relative}

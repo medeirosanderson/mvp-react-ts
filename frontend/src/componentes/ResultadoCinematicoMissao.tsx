@@ -65,7 +65,7 @@ export default function ResultadoCinematicoMissao({
                 </div>
                 <nav className="resultado-cena-acoes" aria-label="Navegação após a missão">
                     {acoes.map((acao) => <button key={acao.rotulo} type="button"
-                        className={acao.principal ? 'resultado-cena-acao-principal' : ''}
+                        className={[acao.principal && 'resultado-cena-acao-principal', acao.rotulo.startsWith('Voltar') && 'botao-retorno'].filter(Boolean).join(' ')}
                         onClick={acao.executar}>{acao.rotulo}</button>)}
                 </nav>
             </section>

@@ -24,6 +24,8 @@ test('duelo usa faixa e navegação da mão Solo, com clima consultável por cli
         assert.match(html, /class="mesa-acoes" aria-label="Objetivos e ações da mão"/)
         assert.match(html, /class="navegacao-mao(?: |")/)
         assert.match(html, /class="fileira-mao"/)
+        assert.match(html, /Seu baralho: 45 · SábIA: 45/)
+        assert.doesNotMatch(html, /Pilha compartilhada/)
         assert.match(html, /aria-controls="janela-detalhes-clima-duelo"/)
         assert.match(html, /id="janela-detalhes-clima-duelo"/)
         assert.match(html, /Clima atual/)
@@ -44,6 +46,9 @@ test('duelo usa faixa e navegação da mão Solo, com clima consultável por cli
         assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes \.detalhes-carta\{visibility:hidden;opacity:0;pointer-events:none\}/)
         assert.match(css, /\.duelo-ia-tela \.carta-com-detalhes:has\(> \.carta-visual:focus-visible\) \.detalhes-carta/)
         const componente = readFileSync(new URL('../src/componentes/TelaDueloIA.tsx', import.meta.url), 'utf8')
+        assert.match(componente, /estado\.expulsaoPendente && createPortal\([\s\S]*?Escolha uma presa para fugir/)
+        assert.match(componente, /resolverExpulsaoPredador\(estado, entrada\.copia\.idDaCopia\)/)
+        assert.match(componente, /inert=\{!!jogador\?\.ofertaHabitat\.length \|\| !!estado\.expulsaoPendente/)
         assert.match(componente, /carta-troca-escolhida/)
         assert.match(componente, /marca-carta-troca/)
         assert.match(componente, /trocaAtiva \? 'modo-troca-mao' : ''/)
@@ -72,17 +77,17 @@ test('resultado aberto pelo histórico reutiliza a composição completa do cade
     assert.match(cssHistorico, /\.duelo-historico-recompensa\{[^}]*position:fixed/)
 })
 
-test('preparação usa duas colunas e resultado separa placar das estatísticas', () => {
+test('preparação exibe cinco opções e dificuldade e resultado separa placar das estatísticas', () => {
     const chave = 'biosdeck.dueloIa.conta-teste.teste-telas'
     const armazenamento = globalThis.localStorage
     let estado = iniciarDuelo(cartasCaatinga, () => .1)
     globalThis.localStorage = { getItem: nome => nome === chave ? JSON.stringify(estado) : null, setItem() {} }
     try {
         const preparacao = renderToStaticMarkup(createElement(TelaDueloIA, { contaId: 'conta-teste', perfilId: 'teste-telas', aoVoltar() {} }))
-        assert.match(preparacao, /class="duelo-preparacao-grid"/)
+        assert.equal((preparacao.match(/aria-pressed=/g) ?? []).length, 5)
         assert.match(preparacao, /Sua mão inicial/)
         assert.match(preparacao, /Opções da fileira/)
-        assert.match(preparacao, /Carta 1 de 5/)
+        assert.equal((preparacao.match(/type="radio"/g) ?? []).length, 4)
         estado = confirmarPreparacao(estado, estado.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia), () => .1, {}, false)
         estado.fase = 'resultado'
         estado.resultado = { vencedor: 'jogador', criterio: 'pontuação' }

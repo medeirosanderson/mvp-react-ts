@@ -47,6 +47,7 @@ const PARCEIROS = {
 const CARTAS_COMPRA = new Set(['asa-branca', 'galo-da-campina', 'cagado', 'punare', 'chapeu-de-couro', 'tamandua-bandeira'])
 const CARTAS_ACAO = new Set(['calango', 'macambira', 'piau', 'cancao', 'junco', 'pau-ferro', 'capim-de-raiz'])
 const PREDADORES = new Set(['pacama', 'onca-parda', 'cascavel', 'cobra-coral', 'lontra-neotropical', 'traira', 'gato-mourisco', 'jaguatirica', 'carcara', 'jiboia-da-caatinga', 'seriema', 'gaviao-caboclo', 'suindara', 'coruja-buraqueira', 'mao-pelada', 'furao', 'jararaca', 'cobra-preta'])
+export const PREDADORES_EXPULSAO = new Set(['traira', 'cobra-preta', 'suindara', 'carcara', 'cascavel'])
 
 function sortearIndices(total, quantidade, aleatorio) {
     const indices = Array.from({ length: total }, (_, i) => i)
@@ -66,8 +67,8 @@ function ofertaObjetivos(usados, aleatorio) {
         return elegiveis[Math.floor(aleatorio() * elegiveis.length)]
     })
 }
-function participante(mao, clima, usados, aleatorio) {
-    return { mao, vegetacao: [null, null], animais: [null, null, null, null], energia: 5, pontos: 0,
+function participante(mao, baralho, clima, usados, aleatorio) {
+    return { mao, baralho, descarte: [], vegetacao: [null, null], animais: [null, null, null, null], energia: 5, pontos: 0,
         desafio: null, ofertaDesafios: ofertaObjetivos(usados, aleatorio), resultadosDesafios: [],
         desafioInicio: 0, adicoesAnimal: 0, adicoesVegetacao: 0, predacoes: 0, cartasPontuadas: [],
         campos: camposAfetados(clima, aleatorio), acoes: 1, compraUsada: false, trocaUsada: false, turno: 1, energiaPendente: 0, climaTrocaPendente: 0,
@@ -78,7 +79,7 @@ export function iniciarDuelo(cartas, aleatorio = Math.random, dificuldade = 'dif
     const preparacao = criarPreparacaoDuelo(cartas, aleatorio)
     const clima = CLIMAS_DUELO[Math.floor(aleatorio() * CLIMAS_DUELO.length)]
     return { desafiosNoFinal: true, dificuldade, idLocal: globalThis.crypto.randomUUID(), fase: 'preparacao', preparacao, jogador: null, ia: null, primeiro: aleatorio() < .5 ? 'jogador' : 'ia',
-        vez: null, clima, bloco: 1, rodada: 1, pilha: null, descarte: [], historico: [], resultado: null }
+        vez: null, clima, bloco: 1, rodada: 1, historico: [], resultado: null }
 }
 export function escolherDificuldadeIA(estado, dificuldade) {
     if (estado.fase !== 'preparacao') throw new Error('A dificuldade só pode mudar antes do duelo.')
@@ -99,9 +100,9 @@ export function confirmarPreparacao(estado, idsEscolhidos, aleatorio = Math.rand
     if (estado.fase !== 'preparacao') throw new Error('Preparação já concluída.')
     let preparacao = escolherOferta(estado.preparacao, 'jogador', idsEscolhidos)
     preparacao = escolherOfertaIA(preparacao)
-    const jogador = participante(preparacao.maoJogador, estado.clima, [], aleatorio)
-    const ia = participante(preparacao.maoIA, estado.clima, [], aleatorio)
-    const proximo = { ...estado, fase: 'jogo', preparacao: null, pilha: preparacao.pilha,
+    const jogador = participante(preparacao.maoJogador, preparacao.baralhoJogador, estado.clima, [], aleatorio)
+    const ia = participante(preparacao.maoIA, preparacao.baralhoIA, estado.clima, [], aleatorio)
+    const proximo = { ...estado, fase: 'jogo', preparacao: null,
         jogador, ia, vez: estado.primeiro, historico: [`${estado.primeiro === 'jogador' ? 'Você' : 'A IA'} começa o duelo.`] }
     if (proximo.vez === 'ia' && automatizarIa) return jogarTurnoIA(proximo, aleatorio, regras)
     return proximo
@@ -118,6 +119,9 @@ export function escolherDesafio(estado, lado, id) {
     return proximo
 }
 function cartasNoCampo(p) { return [...p.vegetacao, ...p.animais].filter(Boolean) }
+function baralhoDo(estado, lado) { return estado[lado]?.baralho ?? estado.pilha ?? [] }
+function descarteDo(estado, lado) { return estado[lado]?.descarte ?? estado.descarte }
+export function cartasNoBaralho(estado, lado) { return baralhoDo(estado, lado).length }
 function grupoHabitat(p, habitat) { return cartasNoCampo(p).filter(c => c.carta.habitatPrincipal === habitat) }
 function bonusHabitat(qtd) { return qtd >= 6 ? 2 : qtd >= 4 ? 1 : 0 }
 function energiaHabitat(qtd) { return qtd >= 5 ? 2 : qtd >= 2 ? 1 : 0 }
@@ -198,16 +202,18 @@ export function progressoObjetivo(p, clima) { return p.desafio ? Math.min(p.desa
 
 function exigirVez(estado, lado) {
     if (estado.fase !== 'jogo' || estado.vez !== lado) throw new Error('Não é a vez deste jogador.')
+    if (estado.expulsaoPendente) throw new Error('Escolha a presa que será descartada antes de continuar.')
     if (estado[lado].ofertaHabitat.length) throw new Error('Escolha primeiro a carta grátis do habitat.')
     if (estado[lado].climaTrocaPendente) throw new Error('Resolva primeiro a troca de cartas da chuva fora de época.')
 }
 export function resolverTrocaClima(estado, lado, ids = []) {
     const proximo = structuredClone(estado), p = proximo[lado]
+    const baralho = baralhoDo(proximo, lado), descarte = descarteDo(proximo, lado)
     if (proximo.fase !== 'jogo' || proximo.vez !== lado || !p.climaTrocaPendente) throw new Error('Não há troca climática pendente.')
     if (ids.length !== 0 && (ids.length !== 2 || new Set(ids).size !== 2 || !ids.every(id => p.mao.some(c => c.idDaCopia === id)))) throw new Error('Escolha duas cartas para a troca climática ou recuse.')
     if (ids.length) {
-        p.mao = p.mao.filter(c => { if (!ids.includes(c.idDaCopia)) return true; proximo.descarte.push(c); return false })
-        for (let i = 0; i < 2 && proximo.pilha.length; i++) p.mao.push(proximo.pilha.shift())
+        p.mao = p.mao.filter(c => { if (!ids.includes(c.idDaCopia)) return true; descarte.push(c); return false })
+        for (let i = 0; i < 2 && baralho.length; i++) p.mao.push(baralho.shift())
     }
     p.climaTrocaPendente = 0
     return proximo
@@ -215,13 +221,26 @@ export function resolverTrocaClima(estado, lado, ids = []) {
 export function comprarCarta(estado, lado) {
     exigirVez(estado, lado)
     const proximo = structuredClone(estado), p = proximo[lado]
-    if (p.acoes < 1 || p.energia < 1 || p.mao.length >= 8 || proximo.pilha.length === 0) throw new Error('Compra indisponível.')
-    p.energia--; p.mao.push(proximo.pilha.shift())
+    const baralho = baralhoDo(proximo, lado)
+    if (p.acoes < 1 || p.energia < 1 || p.mao.length >= 8 || baralho.length === 0) throw new Error('Compra indisponível.')
+    p.energia--; p.mao.push(baralho.shift())
     return proximo
 }
-export function colocarCarta(estado, lado, idDaCopia, posicao, aleatorio = Math.random) {
+function descartarCartaDoCampo(estado, lado, idDaCopia) {
+    const p = estado[lado]
+    for (const campo of [p.vegetacao, p.animais]) {
+        const indice = campo.findIndex(entrada => entrada?.copia.idDaCopia === idDaCopia)
+        if (indice >= 0) {
+            descarteDo(estado, lado).push(...campo[indice].copias)
+            return campo.splice(indice, 1, null)[0]
+        }
+    }
+    return null
+}
+export function colocarCarta(estado, lado, idDaCopia, posicao, aleatorio = Math.random, regras = {}) {
     exigirVez(estado, lado)
     const proximo = structuredClone(estado), p = proximo[lado]
+    const baralho = baralhoDo(proximo, lado)
     const indice = p.mao.findIndex(c => c.idDaCopia === idDaCopia)
     if (indice < 0 || p.acoes < 1) throw new Error('Carta ou ação indisponível.')
     const copia = p.mao[indice], carta = copia.carta
@@ -236,14 +255,38 @@ export function colocarCarta(estado, lado, idDaCopia, posicao, aleatorio = Math.
     if (carta.tipo === 'Vegetação') p.adicoesVegetacao++; else p.adicoesAnimal++
     if (CARTAS_ACAO.has(carta.id)) { p.acoes++; p.trocaUsada = false }
     const depois = grupoHabitat(p, carta.habitatPrincipal).length
-    const ofertaHabitat = carta.habitatPrincipal && antes < 3 && depois >= 3 && !p.habitatsUsados.includes(carta.habitatPrincipal) && proximo.pilha.length
-    if (CARTAS_COMPRA.has(carta.id) && proximo.pilha.length && p.mao.length < (ofertaHabitat ? 7 : 8)) p.mao.push(proximo.pilha.shift())
+    const ofertaHabitat = carta.habitatPrincipal && antes < 3 && depois >= 3 && !p.habitatsUsados.includes(carta.habitatPrincipal) && baralho.length
+    if (CARTAS_COMPRA.has(carta.id) && baralho.length && p.mao.length < (ofertaHabitat ? 7 : 8)) p.mao.push(baralho.shift())
     if (ofertaHabitat) {
         p.habitatsUsados.push(carta.habitatPrincipal)
         p.habitatPendente = carta.habitatPrincipal
-        p.ofertaHabitat = proximo.pilha.splice(0, Math.min(3, proximo.pilha.length))
+        p.ofertaHabitat = baralho.splice(0, Math.min(3, baralho.length))
     }
     proximo.historico = [`${lado === 'jogador' ? 'Você' : 'A IA'} colocou ${carta.nome}.`, ...proximo.historico].slice(0, 8)
+    if (PREDADORES_EXPULSAO.has(carta.id)) {
+        const ladoOponente = lado === 'jogador' ? 'ia' : 'jogador'
+        const elegiveis = (proximo[ladoOponente]?.animais ?? []).filter(entrada => entrada && regras[carta.id]?.presas.includes(entrada.carta.id))
+        if (elegiveis.length) {
+            if (lado === 'ia') {
+                const presa = [...elegiveis].sort((a, b) => pontosCarta(proximo[ladoOponente], b, proximo.clima) - pontosCarta(proximo[ladoOponente], a, proximo.clima))[0]
+                descartarCartaDoCampo(proximo, ladoOponente, presa.copia.idDaCopia)
+                proximo.historico = [`A SábIA expulsou ${presa.carta.nome} com ${carta.nome}.`, ...proximo.historico].slice(0, 8)
+            } else {
+                proximo.expulsaoPendente = { lado, ladoOponente, idPredador: carta.id, opcoes: elegiveis.map(entrada => entrada.copia.idDaCopia) }
+            }
+        }
+    }
+    return proximo
+}
+export function resolverExpulsaoPredador(estado, idPresa) {
+    const pendente = estado.expulsaoPendente
+    if (estado.fase !== 'jogo' || !pendente || pendente.lado !== 'jogador' || estado.vez !== 'jogador' || !pendente.opcoes.includes(idPresa))
+        throw new Error('Escolha uma presa elegível para a expulsão.')
+    const proximo = structuredClone(estado)
+    const presa = descartarCartaDoCampo(proximo, pendente.ladoOponente, idPresa)
+    if (!presa) throw new Error('A presa não está mais no ecossistema do oponente.')
+    proximo.expulsaoPendente = null
+    proximo.historico = [`${presa.carta.nome} fugiu do ecossistema da SábIA após a entrada do predador.`, ...proximo.historico].slice(0, 8)
     return proximo
 }
 export function escolherCartaHabitat(estado, lado, idDaCopia) {
@@ -252,7 +295,7 @@ export function escolherCartaHabitat(estado, lado, idDaCopia) {
     const escolha = p.ofertaHabitat.find(c => c.idDaCopia === idDaCopia)
     if (!escolha || p.mao.length >= 8) throw new Error('Carta da oferta indisponível.')
     p.mao.push(escolha)
-    proximo.pilha.push(...p.ofertaHabitat.filter(c => c.idDaCopia !== idDaCopia))
+    baralhoDo(proximo, lado).push(...p.ofertaHabitat.filter(c => c.idDaCopia !== idDaCopia))
     p.ofertaHabitat = []; p.habitatPendente = null
     return proximo
 }
@@ -262,7 +305,7 @@ export function removerCarta(estado, lado, idDaCopia) {
     for (const campo of [p.vegetacao, p.animais]) {
         const indice = campo.findIndex(c => c?.copia.idDaCopia === idDaCopia)
         if (indice < 0) continue
-        proximo.descarte.push(...campo[indice].copias); campo[indice] = null
+        descarteDo(proximo, lado).push(...campo[indice].copias); campo[indice] = null
         return proximo
     }
     throw new Error('Carta não encontrada no ecossistema.')
@@ -272,7 +315,7 @@ export function descartarDaMao(estado, lado, idDaCopia) {
     const proximo = structuredClone(estado), p = proximo[lado]
     const indice = p.mao.findIndex(c => c.idDaCopia === idDaCopia)
     if (p.acoes < 1 || indice < 0) throw new Error('Descarte indisponível.')
-    proximo.descarte.push(p.mao.splice(indice, 1)[0]); p.acoes--; p.energiaPendente++
+    descarteDo(proximo, lado).push(p.mao.splice(indice, 1)[0]); p.acoes--; p.energiaPendente++
     return proximo
 }
 export function moverCarta(estado, lado, tipo, origem, destino) {
@@ -287,9 +330,10 @@ export function moverCarta(estado, lado, tipo, origem, destino) {
 export function trocarCartas(estado, lado, ids) {
     exigirVez(estado, lado)
     const proximo = structuredClone(estado), p = proximo[lado]
-    if (p.trocaUsada || p.acoes < 1 || proximo.pilha.length === 0 || ids.length !== 2 || new Set(ids).size !== 2 || !ids.every(id => p.mao.some(c => c.idDaCopia === id))) throw new Error('Troca indisponível.')
-    p.mao = p.mao.filter(c => { if (!ids.includes(c.idDaCopia)) return true; proximo.descarte.push(c); return false })
-    p.mao.push(proximo.pilha.shift()); p.trocaUsada = true
+    const baralho = baralhoDo(proximo, lado), descarte = descarteDo(proximo, lado)
+    if (p.trocaUsada || p.acoes < 1 || baralho.length === 0 || ids.length !== 2 || new Set(ids).size !== 2 || !ids.every(id => p.mao.some(c => c.idDaCopia === id))) throw new Error('Troca indisponível.')
+    p.mao = p.mao.filter(c => { if (!ids.includes(c.idDaCopia)) return true; descarte.push(c); return false })
+    p.mao.push(baralho.shift()); p.trocaUsada = true
     return proximo
 }
 export function alimentarPredador(estado, lado, idPredador, idPresa, regras) {
@@ -298,13 +342,19 @@ export function alimentarPredador(estado, lado, idPredador, idPresa, regras) {
     const predador = p.animais.find(c => c?.copia.idDaCopia === idPredador)
     const presa = p.mao.find(c => c.idDaCopia === idPresa)
     if (!predador || !presa || p.acoes < 1 || !regras[predador.carta.id]?.presas.includes(presa.carta.id)) throw new Error('Predação inválida.')
-    p.mao = p.mao.filter(c => c.idDaCopia !== idPresa); proximo.descarte.push(presa)
+    p.mao = p.mao.filter(c => c.idDaCopia !== idPresa); descarteDo(proximo, lado).push(presa)
     const pontos = predador.carta.id === 'onca-parda' ? ['veado-catingueiro', 'capivara'].includes(presa.carta.id) ? 3 : 2
         : predador.carta.id === 'seriema' ? presa.carta.id === 'calango' ? 1 : 2
         : ['cascavel', 'jaguatirica', 'jiboia-da-caatinga', 'mao-pelada', 'pacama', 'suindara', 'coruja-buraqueira'].includes(predador.carta.id) ? 1 : 2
     predador.bonus += pontos; predador.alimentacoes++; predador.predador = true
-    const aproveitadores = p.animais.filter(c => c && c.copia.idDaCopia !== idPredador && ['mao-pelada', 'urubu-rei'].includes(c.carta.id)).length
+    const maoPelada = p.animais.some(c => c && c.carta.id === 'mao-pelada' && c.copia.idDaCopia !== idPredador)
+    const urubuProprio = p.animais.some(c => c?.carta.id === 'urubu-rei')
+    const aproveitadores = Number(maoPelada) + Number(urubuProprio)
     p.energia = Math.min(12, p.energia + aproveitadores)
+    const ladoOponente = lado === 'jogador' ? 'ia' : 'jogador'
+    const oponente = proximo[ladoOponente]
+    const urubuOponente = oponente?.animais?.some(c => c?.carta.id === 'urubu-rei')
+    if (urubuOponente) oponente.pontos++
     p.predacoes++; p.acoes--
     p.predacoesDoDesafio[idPredador] = (p.predacoesDoDesafio[idPredador] ?? 0) + 1
     if (aproveitadores) p.predacoesComAproveitador[idPredador] = (p.predacoesComAproveitador[idPredador] ?? 0) + 1
@@ -396,10 +446,18 @@ export function passarTurno(estado, lado, aleatorio = Math.random, regras = {}, 
             proximo.clima = proximos[Math.floor(aleatorio() * proximos.length)]
             for (const nome of ['jogador', 'ia']) {
                 const participante = proximo[nome]
+                // Cada bloco renova a pilha com as cartas descartadas e as embaralha.
+                participante.baralho.push(...participante.descarte)
+                participante.descarte = []
+                for (let i = participante.baralho.length - 1; i > 0; i--) {
+                    const j = Math.floor(aleatorio() * (i + 1))
+                    ;[participante.baralho[i], participante.baralho[j]] = [participante.baralho[j], participante.baralho[i]]
+                }
                 participante.campos = camposAfetados(proximo.clima, aleatorio)
-                if (proximo.clima === 'CHUVA_FORA_DE_EPOCA' && proximo.pilha.length) {
+                const baralho = baralhoDo(proximo, nome)
+                if (proximo.clima === 'CHUVA_FORA_DE_EPOCA' && baralho.length) {
                     if (participante.mao.length >= 8) participante.climaTrocaPendente = 2
-                    else for (let i = 0; i < 2 && participante.mao.length < 8 && proximo.pilha.length; i++) participante.mao.push(proximo.pilha.shift())
+                    else for (let i = 0; i < 2 && participante.mao.length < 8 && baralho.length; i++) participante.mao.push(baralho.shift())
                 }
                 if (proximo.bloco === 3) participante.ofertaDesafios = ofertaObjetivos(participante.resultadosDesafios.map(r => r.carta.id), aleatorio)
             }
@@ -416,14 +474,18 @@ export function passarTurno(estado, lado, aleatorio = Math.random, regras = {}, 
 // efeitos de compra são estimados, sem revelar cartas futuras nem consumir o sorteio real.
 function projecaoIA(estado) {
     const ia = structuredClone(estado.ia)
-    ia.climaTrocaPendente = 0; ia.ofertaHabitat = []; ia.acoes = Math.max(1, ia.acoes)
-    return { ...estado, jogador: null, ia, pilha: [], descarte: [], historico: [] }
+    ia.climaTrocaPendente = 0; ia.ofertaHabitat = []; ia.acoes = Math.max(1, ia.acoes); ia.baralho = []; ia.descarte = []
+    const jogador = estado.jogador ? structuredClone(estado.jogador) : null
+    if (jogador) { jogador.mao = []; jogador.baralho = []; jogador.descarte = []; jogador.ofertaHabitat = []; jogador.ofertaDesafios = [] }
+    return { ...estado, jogador, ia, historico: [] }
 }
 function valorEcossistemaIA(estado) {
     const p = estado.ia
     const horizonte = Math.min(8, (3 - estado.bloco) * 12 + 13 - estado.rodada)
     const pesoEnergia = .12 + .055 * horizonte
-    const pontos = pontuacaoAtual(p, estado.clima) * (1 + .35 * (3 - estado.bloco))
+    const multiplicadorPontos = 1 + .35 * (3 - estado.bloco)
+    const pontosRival = estado.jogador ? pontuacaoAtual(estado.jogador, estado.clima) : 0
+    const pontos = (pontuacaoAtual(p, estado.clima) - pontosRival) * multiplicadorPontos
     let objetivo = 0
     if (p.desafio) {
         const fracao = progressoObjetivo(p, estado.clima) / p.desafio.meta
@@ -527,7 +589,7 @@ function jogadaDaDificuldade(estado, regras, aleatorio) {
             if (opcao.tipo === 'alimentar') simulado = alimentarPredador(simulado, 'ia', opcao.predador, opcao.id, regras)
             else {
                 if (opcao.remover) simulado = removerCarta(simulado, 'ia', opcao.remover)
-                simulado = colocarCarta(simulado, 'ia', opcao.id, opcao.posicao, () => .5)
+                simulado = colocarCarta(simulado, 'ia', opcao.id, opcao.posicao, () => .5, regras)
             }
             simulado.ia.ofertaHabitat = []
             simulado.ia.acoes = 1
@@ -559,13 +621,13 @@ export function jogarTurnoIA(estado, aleatorio = Math.random, regras = {}) {
         const melhor = jogadaDaDificuldade(proximo, regras, aleatorio)
         const reservas = valorCartasNaMaoIA(proximo, regras)
         const piores = reservas.slice(0, 2)
-        if (dificuldade !== 'facil' && !p.trocaUsada && proximo.pilha.length && piores.length === 2 && piores.every(c => c.valor < (dificuldade === 'medio' ? 0 : 1.5))) {
+        if (dificuldade !== 'facil' && !p.trocaUsada && cartasNoBaralho(proximo, 'ia') && piores.length === 2 && piores.every(c => c.valor < (dificuldade === 'medio' ? 0 : 1.5))) {
             proximo = trocarCartas(proximo, 'ia', piores.map(c => c.copia.idDaCopia))
             continue
         }
         const custoMelhor = melhor?.tipo === 'colocar' ? p.mao.find(c => c.idDaCopia === melhor.id).carta.custo : 0
         // Reserva energia para a melhor colocação e limita compras especulativas.
-        if (compras < (dificuldade === 'facil' || dificuldade === 'medio' ? 1 : 2) && p.mao.length < (dificuldade === 'facil' ? 2 : dificuldade === 'medio' ? 4 : 5) && p.energia > 1 && proximo.pilha.length &&
+        if (compras < (dificuldade === 'facil' || dificuldade === 'medio' ? 1 : 2) && p.mao.length < (dificuldade === 'facil' ? 2 : dificuldade === 'medio' ? 4 : 5) && p.energia > 1 && cartasNoBaralho(proximo, 'ia') &&
             (!(melhor?.valor > .1) || p.energia >= custoMelhor + 2)) {
             proximo = comprarCarta(proximo, 'ia'); compras++
             continue
@@ -574,7 +636,7 @@ export function jogarTurnoIA(estado, aleatorio = Math.random, regras = {}) {
             if (melhor.tipo === 'alimentar') proximo = alimentarPredador(proximo, 'ia', melhor.predador, melhor.id, regras)
             else {
                 if (melhor.remover) proximo = removerCarta(proximo, 'ia', melhor.remover)
-                proximo = colocarCarta(proximo, 'ia', melhor.id, melhor.posicao, aleatorio)
+                proximo = colocarCarta(proximo, 'ia', melhor.id, melhor.posicao, aleatorio, regras)
                 if (proximo.ia.ofertaHabitat.length) {
                     const oferta = proximo.ia.ofertaHabitat
                     const paraAvaliar = projecaoIA(proximo)

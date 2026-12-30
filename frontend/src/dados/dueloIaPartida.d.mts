@@ -3,7 +3,7 @@ export type CartaDueloCampo = { copia: CartaDoBaralho; copias: CartaDoBaralho[];
 export type ObjetivoDuelo = { id: string; valor: number; titulo: string; descricao: string; meta: number }
 export type DificuldadeIA = 'facil' | 'medio' | 'dificil' | 'divindade'
 export type ParticipanteDuelo = {
-    mao: CartaDoBaralho[]; vegetacao: (CartaDueloCampo | null)[]; animais: (CartaDueloCampo | null)[]
+    mao: CartaDoBaralho[]; baralho: CartaDoBaralho[]; descarte: CartaDoBaralho[]; vegetacao: (CartaDueloCampo | null)[]; animais: (CartaDueloCampo | null)[]
     energia: number; pontos: number; desafio: ObjetivoDuelo | null; ofertaDesafios: ObjetivoDuelo[]
     resultadosDesafios: { bloco: number; carta: ObjetivoDuelo; progresso: number; ajuste: number }[]
     campos: { vegetacao: number[]; animais: number[] }; acoes: number; compraUsada: boolean; trocaUsada: boolean
@@ -18,19 +18,23 @@ export type DueloEstado = {
     preparacao: import('./dueloIaCore.mjs').PreparacaoDuelo | null
     jogador: ParticipanteDuelo | null; ia: ParticipanteDuelo | null
     primeiro: 'jogador' | 'ia'; vez: 'jogador' | 'ia' | null
-    clima: string; bloco: number; rodada: number; pilha: CartaDoBaralho[] | null
-    descarte: CartaDoBaralho[]; historico: string[]
+    clima: string; bloco: number; rodada: number; pilha?: CartaDoBaralho[] | null
+    descarte?: CartaDoBaralho[]; historico: string[]
+    expulsaoPendente?: { lado: 'jogador'; ladoOponente: 'ia'; idPredador: string; opcoes: string[] } | null
     resultado: { vencedor: 'jogador' | 'ia' | 'empate'; criterio: string } | null
 }
 export const CLIMAS_DUELO: string[]
 export const DIFICULDADES_IA: DificuldadeIA[]
+export const PREDADORES_EXPULSAO: Set<string>
 export function migrarDesafiosNoFinal(estado: DueloEstado): DueloEstado
+export function cartasNoBaralho(estado: DueloEstado, lado: 'jogador' | 'ia'): number
 export function iniciarDuelo(cartas: Carta[], aleatorio?: () => number, dificuldade?: DificuldadeIA): DueloEstado
 export function escolherDificuldadeIA(estado: DueloEstado, dificuldade: DificuldadeIA): DueloEstado
 export function confirmarPreparacao(estado: DueloEstado, ids: string[], aleatorio?: () => number, regras?: Record<string, { presas: string[] }>, automatizarIa?: boolean): DueloEstado
 export function escolherDesafio(estado: DueloEstado, lado: 'jogador' | 'ia', id: string): DueloEstado
 export function comprarCarta(estado: DueloEstado, lado: 'jogador' | 'ia'): DueloEstado
-export function colocarCarta(estado: DueloEstado, lado: 'jogador' | 'ia', idDaCopia: string, posicao: number, aleatorio?: () => number): DueloEstado
+export function colocarCarta(estado: DueloEstado, lado: 'jogador' | 'ia', idDaCopia: string, posicao: number, aleatorio?: () => number, regras?: Record<string, { presas: string[] }>): DueloEstado
+export function resolverExpulsaoPredador(estado: DueloEstado, idPresa: string): DueloEstado
 export function escolherCartaHabitat(estado: DueloEstado, lado: 'jogador' | 'ia', idDaCopia: string): DueloEstado
 export function removerCarta(estado: DueloEstado, lado: 'jogador' | 'ia', idDaCopia: string): DueloEstado
 export function resolverTrocaClima(estado: DueloEstado, lado: 'jogador' | 'ia', ids?: string[]): DueloEstado

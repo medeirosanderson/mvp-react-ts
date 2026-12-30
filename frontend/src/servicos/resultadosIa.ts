@@ -93,9 +93,11 @@ export async function sincronizarResultadosIa(contaId: string): Promise<void> {
                     vencedor: registro.vencedor, pontosJogador: registro.pontosJogador, pontosIa: registro.pontosIa, versao: registro.versao }) })
             if (!resposta.ok) break
             const recompensa = await resposta.json().catch(() => null) as { bonusValidado?: boolean; xpGanho?: number; moedasGanhas?: number } | null
+            const xpGanho = recompensa?.xpGanho ?? 0
+            const moedasGanhas = recompensa?.moedasGanhas ?? 0
             const atual = ler(contaId).find(r => r.id === registro.id)
             if (!atual) continue
-            if (recompensa?.bonusValidado && !atual.bonusValidado) {
+            if (xpGanho > 0 || moedasGanhas > 0) {
                 const perfilId = (atual as RegistroDueloIa & { perfilId?: string }).perfilId
                 if (perfilId) {
                     try {
@@ -104,8 +106,8 @@ export async function sincronizarResultadosIa(contaId: string): Promise<void> {
                             if (p?.id !== perfilId) return p
                             const creditados: string[] = Array.isArray(p.duelosIaBonusIds) ? p.duelosIaBonusIds : []
                             if (creditados.includes(registro.id)) return p
-                            return { ...p, xp: (Number(p.xp) || 0) + (recompensa.xpGanho ?? 0),
-                                moedas: (Number(p.moedas) || 0) + (recompensa.moedasGanhas ?? 0), duelosIaBonusIds: [...creditados, registro.id] }
+                            return { ...p, xp: (Number(p.xp) || 0) + xpGanho,
+                                moedas: (Number(p.moedas) || 0) + moedasGanhas, duelosIaBonusIds: [...creditados, registro.id] }
                         })))
                     } catch { /* Histórico permanece e pode mostrar a recompensa mesmo se o perfil não estiver no armazenamento. */ }
                 }

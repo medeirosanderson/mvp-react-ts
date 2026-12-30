@@ -1,3 +1,4 @@
+import MesaAberta from './MesaAberta'
 import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -38,6 +39,7 @@ type PropriedadesTelaPreparacao = {
     nomeLocalHistoria?: string
     aoConcluirMissao?: (resultado: { venceu: boolean; motivo: string; pontuacao: number }) => void
     perfilSolo?: PerfilSolo
+    aoResultadoSolo?: (estado: EstadoJogoSolo) => void
     aoPartidaSoloCriada?: (idPartida: number, presetId: string) => void
 }
 
@@ -140,6 +142,7 @@ export default function TelaPreparacao({
     nomeLocalHistoria,
     aoConcluirMissao,
     perfilSolo,
+    aoResultadoSolo,
     aoPartidaSoloCriada,
 }: PropriedadesTelaPreparacao) {
     const [partidaSalva, setPartidaSalva] = useState<PartidaCriada | null>(null)
@@ -211,8 +214,29 @@ export default function TelaPreparacao({
         }
     }
 
+    const chaveEscolhas = perfilSolo ? 'biosdeck.escolhasSolo.' + perfilSolo.id : null
+    useEffect(() => {
+        if (!chaveEscolhas || !visaoJogador || idPartida === null || estadoJogo) return
+        try {
+            const salvo = JSON.parse(localStorage.getItem(chaveEscolhas) ?? 'null')
+            if (salvo?.id === idPartida && Array.isArray(salvo.ids)) {
+                setIdsCartasSelecionadas(visaoJogador.fileira.filter(c => salvo.ids.includes(c.idDaCopia))
+                    .slice(0, quantidadeEscolhas).map(c => c.idDaCopia))
+            }
+        } catch { /* A seleção pode ser refeita sem armazenamento local. */ }
+    }, [chaveEscolhas, idPartida, visaoJogador, estadoJogo, quantidadeEscolhas])
+
     function alternarSelecao(idDaCopia: string) {
         setIdsCartasSelecionadas((selecionadas) => alternarCartaDaEscolha(selecionadas, idDaCopia, quantidadeEscolhas))
+    }
+
+    function escolherNaMesa(id: string) {
+        const ids = alternarCartaDaEscolha(idsCartasSelecionadas, id, quantidadeEscolhas)
+        setIdsCartasSelecionadas(ids)
+        if (chaveEscolhas) {
+            try { localStorage.setItem(chaveEscolhas, JSON.stringify({ id: idPartida, ids })) }
+            catch { setErroCarregamento('Seleção disponível apenas nesta tela.') }
+        }
     }
 
     async function confirmarEscolha() {
@@ -270,7 +294,10 @@ export default function TelaPreparacao({
                     setErroCarregamento('')
                     setEstadoJogo(null)
                 }}
-                aoVoltar={aoVoltar}
+                aoVoltar={() => {
+                    if (estadoJogo.jogoConcluido && !configuracaoHistoria) aoResultadoSolo?.(estadoJogo)
+                    aoVoltar()
+                }}
                 aoVoltarAoCentroPesquisa={aoVoltarAoCentroPesquisa ?? aoVoltar}
                 aoAtualizarEstado={atualizarEstado}
                 configuracaoHistoria={configuracaoHistoria}
@@ -347,6 +374,10 @@ export default function TelaPreparacao({
             </main>
         )
     }
+
+    if (!configuracaoHistoria) return <MesaAberta recebidas={visaoJogador.maoInicial} oferta={visaoJogador.fileira}
+        ids={idsCartasSelecionadas} limite={quantidadeEscolhas} alternar={escolherNaMesa}
+        iniciar={confirmarEscolha} voltar={aoVoltar} ocupada={confirmandoEscolha} erro={erroCarregamento} />
 
     return (
         <main className="tela-inicial tela-preparacao tela-preparacao-cartas">

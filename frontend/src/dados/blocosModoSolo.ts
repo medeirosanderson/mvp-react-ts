@@ -47,3 +47,11 @@ export function avisoDoBlocoSoloAposTurno(
             : `O bloco ${novo.blocoAtual} termina quando você encerrar o turno ${limite}.`,
     }
 }
+
+export function avisoDePassagemSolo(anterior: PosicaoNoBloco, novo: PosicaoNoBloco & Pick<EstadoJogoSolo, 'limiteTurnosBlocoSolo'>): AvisoBlocoSolo | null {
+    if (novo.jogoConcluido || novo.blocoAtual !== anterior.blocoAtual || novo.turnoNoBloco <= anterior.turnoNoBloco) return null
+    return avisoDoBlocoSoloAposTurno(anterior, novo) ?? {
+        tema: 'bloco-solo', titulo: 'Novo turno', turnos: null,
+        orientacao: 'Turno ' + novo.turnoNoBloco + ' · Escolha sua próxima ação.',
+    }
+}

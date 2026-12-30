@@ -1,6 +1,7 @@
 import type { Carta, CartaDoBaralho } from '../tipos/Carta'
 export type PreparacaoDuelo = {
-    pilha: CartaDoBaralho[]
+    baralhoJogador: CartaDoBaralho[]
+    baralhoIA: CartaDoBaralho[]
     maoJogador: CartaDoBaralho[]
     maoIA: CartaDoBaralho[]
     ofertaJogador: CartaDoBaralho[]

@@ -31,6 +31,7 @@ export type ConquistaEmblemaSolo = {
     total: number
 }
 export type AvisoNivelSolo = { nivel: number; xpTotal: number; indice: number; total: number }
+export type RegistroPartidaSolo = { id: string; modo: 'solo'; criadoEm?: string; pontuacaoFinal: number }
 export type ProgressoCarreiraSolo = {
     pontuacoesRecentes: number[]
     recordeRanking?: number
@@ -42,6 +43,7 @@ export type ProgressoCarreiraSolo = {
     animaisRarosColocados: number
     especiesPredadorasAlimentadas: string[]
     partidasConcluidas: number
+    historicoPartidas: RegistroPartidaSolo[]
     composicoes: Record<string, number>
     avisosPendentes: ConquistaEmblemaSolo[]
     avisosPendentesNivel: AvisoNivelSolo[]
@@ -51,7 +53,7 @@ const chaveCarreira = (idPerfil: string) => `biosdeck.carreiraSolo.v1:${idPerfil
 const progressoVazio = (): ProgressoCarreiraSolo => ({
     pontuacoesRecentes: [], partidasRegistradas: [], maiorPontuacaoPartida: 0, pontuacaoAcumulada: 0,
     maiorPredacaoPartida: 0, predacoesAcumuladas: 0, animaisRarosColocados: 0, especiesPredadorasAlimentadas: [],
-    partidasConcluidas: 0, composicoes: { arvores: 0, arbustos: 0, rocha: 0, agua: 0, 'ecossistema-predadores': 0, 'ecossistema-raro': 0, 'ecossistema-multicultural': 0 }, avisosPendentes: [], avisosPendentesNivel: [],
+    partidasConcluidas: 0, historicoPartidas: [], composicoes: { arvores: 0, arbustos: 0, rocha: 0, agua: 0, 'ecossistema-predadores': 0, 'ecossistema-raro': 0, 'ecossistema-multicultural': 0 }, avisosPendentes: [], avisosPendentesNivel: [],
 })
 
 export function lerProgressoCarreiraSolo(idPerfil: string): ProgressoCarreiraSolo {
@@ -65,6 +67,14 @@ export function lerProgressoCarreiraSolo(idPerfil: string): ProgressoCarreiraSol
             pontuacoesRecentes: Array.isArray(dados.pontuacoesRecentes) ? dados.pontuacoesRecentes.filter((p): p is number => typeof p === 'number' && Number.isFinite(p)).slice(-10) : [],
             recordeRanking: typeof dados.recordeRanking === 'number' && Number.isFinite(dados.recordeRanking) ? dados.recordeRanking : undefined,
             partidasRegistradas: Array.isArray(dados.partidasRegistradas) ? dados.partidasRegistradas.filter(Number.isInteger) : [],
+            historicoPartidas: Array.isArray(dados.historicoPartidas) ? dados.historicoPartidas.filter((partida): partida is RegistroPartidaSolo =>
+                typeof partida?.id === 'string' && partida.modo === 'solo'
+                    && (partida.criadoEm === undefined || typeof partida.criadoEm === 'string') && Number.isFinite(partida.pontuacaoFinal)).slice(-10)
+                : (() => {
+                    const ids = Array.isArray(dados.partidasRegistradas) ? dados.partidasRegistradas.filter(Number.isInteger) : []
+                    const pontuacoes = Array.isArray(dados.pontuacoesRecentes) ? dados.pontuacoesRecentes.filter((p): p is number => typeof p === 'number' && Number.isFinite(p)).slice(-10) : []
+                    return pontuacoes.length ? ids.slice(-pontuacoes.length).map((id, indice) => ({ id: String(id), modo: 'solo' as const, pontuacaoFinal: Math.max(0, pontuacoes[indice]) })) : []
+                })(),
             especiesPredadorasAlimentadas: Array.isArray(dados.especiesPredadorasAlimentadas) ? dados.especiesPredadorasAlimentadas.filter((id): id is string => typeof id === 'string') : [],
             composicoes: { ...vazio.composicoes, ...(dados.composicoes ?? {}) },
             avisosPendentes: (() => {
@@ -126,6 +136,9 @@ export function registrarPartidaSolo(idPerfil: string, estado: EstadoJogoSolo, x
     }
     const carreira = { ...anterior, partidasRegistradas: [...anterior.partidasRegistradas, estado.idPartida], composicoes: { ...anterior.composicoes } }
     const finalRanking = Number.isFinite(estado.pontuacaoGeral) ? estado.pontuacaoGeral : 0
+    carreira.historicoPartidas = [...anterior.historicoPartidas, {
+        id: String(estado.idPartida), modo: 'solo' as const, criadoEm: new Date().toISOString(), pontuacaoFinal: Math.max(0, finalRanking),
+    }].slice(-10)
     carreira.pontuacoesRecentes = [...anterior.pontuacoesRecentes, finalRanking].slice(-10)
     const recordeAnterior = anterior.recordeRanking ?? (anterior.partidasConcluidas > 0 ? anterior.maiorPontuacaoPartida : finalRanking)
     carreira.recordeRanking = Math.max(recordeAnterior, finalRanking)

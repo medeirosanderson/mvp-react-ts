@@ -1429,22 +1429,30 @@ button.carta-visual {
     backdrop-filter: blur(3px);
 }
 
+html:has(body > .modal-escolha-habitat) {
+    overflow: hidden;
+}
+
 .modal-escolha-habitat {
     position: fixed;
     z-index: 11000;
     inset: 0;
     display: grid;
     place-items: center;
-    padding: clamp(12px, 3vw, 32px);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2vmin;
+    overflow: clip;
     background: rgba(18, 30, 23, .72);
     backdrop-filter: blur(4px);
 }
 
 .dialogo-escolha-habitat {
-    width: min(980px, calc(100vw - 28px));
-    max-height: min(92vh, 850px);
-    overflow: auto;
-    padding: clamp(18px, 3vw, 32px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 900px);
+    max-height: 96dvh;
+    padding: clamp(8px, 3vmin, 32px);
     color: #263a30;
     border: 1px solid #b8965e;
     border-radius: 18px;
@@ -1473,16 +1481,30 @@ button.carta-visual {
 }
 
 .opcoes-escolha-habitat {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: clamp(10px, 2vw, 20px);
-    margin: 22px auto 12px;
-    max-width: 820px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    container-type: size;
+    min-height: 0;
+    height: min(390px, 54dvh, 44vw);
+    gap: clamp(5px, 1.5vmin, 18px);
+    margin-top: clamp(8px, 2vmin, 22px);
+}
+
+/* Cada carta 2:3 respeita a altura restante e divide a largura com as demais. */
+.opcao-escolha-habitat {
+    flex: 0 1 66.66cqh;
+    min-width: 0;
 }
 
 .opcao-escolha-habitat .carta-com-detalhes {
     width: 100%;
+}
+
+.opcao-escolha-habitat .carta-com-detalhes:has(.carta-visual:focus-visible) .detalhes-carta {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(0, -50%);
 }
 
 .opcao-escolha-habitat .carta-visual {
@@ -1497,17 +1519,16 @@ button.carta-visual {
 }
 
 .nota-escolha-habitat {
-    margin-top: 14px !important;
+    margin-top: clamp(6px, 2vmin, 14px) !important;
     color: #6c705d;
     font-size: .88rem;
     text-align: center;
 }
 
-@media (max-width: 680px) {
-    .opcoes-escolha-habitat {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: 290px;
-    }
+@media (max-height: 540px), (max-width: 540px) {
+    .dialogo-escolha-habitat h2 { font-size: 1.2rem; margin: 2px 0 4px; }
+    .dialogo-escolha-habitat > p { font-size: .8rem; line-height: 1.25; }
+    .opcao-escolha-habitat .carta-visual .nome-destaque-carta { font-size: clamp(9px, 8cqw, 14px); }
 }
 
 .modal-ajuda-jogo .dialogo-ajuda-jogo {

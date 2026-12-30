@@ -14,7 +14,7 @@ function estado() {
     e.vez = 'ia'; e.primeiro = 'jogador'; e.clima = 'CALOR'; e.rodada = 11
     e.ia.ofertaDesafios = []; e.ia.desafio = null; e.ia.energia = 1
     e.ia.animais = [entrada(copia('fraca', 1)), entrada(copia('forte-1', 5)), entrada(copia('forte-2', 5)), entrada(copia('forte-3', 5))]
-    e.ia.campos = { vegetacao: [], animais: [] }; e.ia.mao = [copia('melhor', 8)]; e.pilha = []
+    e.ia.campos = { vegetacao: [], animais: [] }; e.ia.mao = [copia('melhor', 8)]; e.ia.baralho = []
     return e
 }
 test('reproduz ecossistema travado da política anterior e troca apenas a carta fraca', () => {
@@ -22,7 +22,7 @@ test('reproduz ecossistema travado da política anterior e troca apenas a carta 
     assert.equal(anterior(e, () => .3).ia.animais[0].carta.id, 'fraca')
     const depois = jogarTurnoIA(e, () => .3)
     assert.equal(depois.ia.animais[0].carta.id, 'melhor')
-    assert.ok(depois.descarte.some(c => c.carta.id === 'fraca'))
+    assert.ok(depois.ia.descarte.some(c => c.carta.id === 'fraca'))
     assert.deepEqual(depois.ia.animais.slice(1).map(c => c.carta.id), ['forte-1', 'forte-2', 'forte-3'])
 })
 test('posiciona afinidade no espaço afetado e não destrói o estado recebido', () => {
@@ -34,13 +34,13 @@ test('posiciona afinidade no espaço afetado e não destrói o estado recebido',
     assert.deepEqual(e, antes)
 })
 test('preserva energia da colocação em vez de comprar e perder a jogada', () => {
-    const e = estado(); e.ia.energia = 3; e.ia.mao[0].carta.custo = 3; e.pilha = [copia('compra', 1)]
+    const e = estado(); e.ia.energia = 3; e.ia.mao[0].carta.custo = 3; e.ia.baralho = [copia('compra', 1)]
     assert.equal(jogarTurnoIA(e, () => .3).ia.animais[0].carta.id, 'melhor')
 })
 test('troca duas cartas inúteis mesmo sendo baratas', () => {
-    const e = estado(); e.ia.energia = 5; e.ia.mao = [copia('ruim-1', 0), copia('ruim-2', 0)]; e.pilha = [copia('nova', 10)]
+    const e = estado(); e.ia.energia = 5; e.ia.mao = [copia('ruim-1', 0), copia('ruim-2', 0)]; e.ia.baralho = [copia('nova', 10)]
     const depois = jogarTurnoIA(e, () => .3)
-    assert.ok(depois.descarte.some(c => c.carta.id === 'ruim-1'))
+    assert.ok(depois.ia.descarte.some(c => c.carta.id === 'ruim-1'))
     assert.ok(depois.ia.animais.some(c => c?.carta.id === 'nova'))
 })
 test('objetivo seguro de maior valor vence objetivo barato incompatível', () => {
@@ -51,7 +51,7 @@ test('objetivo seguro de maior valor vence objetivo barato incompatível', () =>
 })
 test('avaliação é independente da mão adversária e da ordem secreta do monte', () => {
     const e = estado(), outro = structuredClone(e)
-    outro.jogador.mao = []; outro.pilha = [copia('secreta', 99)]
+    outro.jogador.mao = []; outro.ia.baralho = [copia('secreta', 99)]
     assert.deepEqual(analisarJogadasIA(e), analisarJogadasIA(outro))
 })
 
@@ -87,5 +87,5 @@ test('fusão mantém as cópias e não remove outra espécie para repetir a mesm
     const depois = jogarTurnoIA(e, () => .3)
     assert.equal(depois.ia.animais[1].copias.length, 2)
     assert.equal(depois.ia.animais[0].carta.id, 'fraca')
-    assert.equal(depois.descarte.length, e.descarte.length)
+    assert.equal(depois.ia.descarte.length, e.ia.descarte.length)
 })

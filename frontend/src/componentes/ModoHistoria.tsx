@@ -523,7 +523,7 @@ export default function ModoHistoria({ aoAbrirModoSolo, contaNick, aoSair, ativo
                     {pontoHub === 'loja' && <button className="botao-principal-historia" onClick={() => {
                         setLocalRetornoBaralho('pontoHub'); setMensagem(''); setErro(''); setTela('baralho')
                     }}>Consultar coleção</button>}
-                    <button className="botao-secundario-historia" onClick={() => setTela('hub')}>Voltar ao mapa</button>
+                    <button className="botao-retorno botao-secundario-historia" onClick={() => setTela('hub')}>Voltar ao mapa</button>
                 </div>
             </article>
         </main>
@@ -919,7 +919,7 @@ export default function ModoHistoria({ aoAbrirModoSolo, contaNick, aoSair, ativo
                                 <p>{acaoSave === 'atualizar' ? 'O progresso atualizado substituirá os dados salvos desta campanha.' : acaoSave === 'substituir' ? `O save “${slotDestino.nome}” será substituído pelo progresso atual.` : 'Uma nova campanha será criada neste espaço.'}</p>
                                 <div className="resumo-save-confirmacao"><span>Nome da campanha</span><strong>{nomeSave.trim()}</strong></div>
                                 <div className="acoes-dialogo-save">
-                                    <button type="button" className="botao-secundario-historia" disabled={salvando} onClick={() => setConfirmacaoFinalSave(false)}>Voltar</button>
+                                    <button type="button" className="botao-retorno botao-secundario-historia" disabled={salvando} onClick={() => setConfirmacaoFinalSave(false)}>Voltar</button>
                                     <button type="button" className="botao-principal-historia" disabled={salvando} onClick={() => void confirmarSalvamento()}>{salvando ? 'Salvando…' : 'Confirmar e salvar'}</button>
                                 </div>
                             </section>

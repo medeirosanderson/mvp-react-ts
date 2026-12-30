@@ -229,8 +229,8 @@ export function PainelPerfilSolo({
                         imagem="desafios.webp" aoAbrir={atalhos?.desafios ?? aoAbrirDesafios} />
                     <Atalho rotulo="Ranking Solo" descricao="Ver a classificação dos perfis"
                         imagem="ranking.webp" aoAbrir={atalhos?.ranking} />
-                    <Atalho rotulo="Histórico de partidas" descricao="Rever os dez duelos mais recentes contra a SábIA"
-                        imagem="ranking.webp" aoAbrir={atalhos?.historico} />
+                    <Atalho rotulo="Histórico de partidas" descricao="Rever as últimas partidas Solo e contra a SábIA"
+                        imagem="historico.png" aoAbrir={atalhos?.historico} />
                 </ul>
             </nav>
         </div>

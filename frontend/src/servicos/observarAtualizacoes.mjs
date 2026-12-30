@@ -17,7 +17,7 @@ export function observarAtualizacoes(registro, documento, aoDisponibilizar = () 
                 instalando.removeEventListener('statechange', aoMudarEstado)
             }
         }
-        instalando.addEventListener('statechange', aoMudarEstado)
+        instalando.addEventListener?.('statechange', aoMudarEstado)
         aoMudarEstado()
     }
 
@@ -35,7 +35,7 @@ export function observarAtualizacoes(registro, documento, aoDisponibilizar = () 
     }
 
     const aoVoltar = () => { void verificar() }
-    registro.addEventListener('updatefound', aoEncontrarAtualizacao)
+    registro.addEventListener?.('updatefound', aoEncontrarAtualizacao)
     documento.addEventListener('visibilitychange', aoVoltar)
     documento.defaultView?.addEventListener('focus', aoVoltar)
     const intervalo = globalThis.setInterval(aoVoltar, 60_000)
@@ -45,7 +45,7 @@ export function observarAtualizacoes(registro, documento, aoDisponibilizar = () 
     return () => {
         encerrado = true
         globalThis.clearInterval(intervalo)
-        registro.removeEventListener('updatefound', aoEncontrarAtualizacao)
+        registro.removeEventListener?.('updatefound', aoEncontrarAtualizacao)
         documento.removeEventListener('visibilitychange', aoVoltar)
         documento.defaultView?.removeEventListener('focus', aoVoltar)
     }

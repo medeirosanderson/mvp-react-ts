@@ -7,6 +7,7 @@ import { carregarComponente } from './auxiliares/carregarComponente.mjs'
 const Cartoes = await carregarComponente('/src/componentes/CartoesExpedicao.tsx')
 function render(total, pagina) {
     const registros = Array.from({length:total}, (_, i) => ({
+        modo:'sabia',
         id:String(i), vencedor:'jogador', pontosJogador:90-i, pontosIa:40,
         dificuldade:'medio', criadoEm:'2026-12-28T12:00:00Z', sincronizado:i !== 1,
         bonusValidado:i === 0, xpGanho:20, moedasGanhas:10
@@ -33,4 +34,14 @@ test('histórico curto evita páginas vazias', () => {
     assert.doesNotMatch(render(5,1), /Próxima página/)
     assert.match(render(7,2), /Partidas 6–7 de 7/)
     assert.match(render(3,2), /Partidas 1–3 de 3/)
+})
+
+test('o cartão Solo tem identificação visual própria e mostra a pontuação final', () => {
+    const solo = { id:'partida-42', modo:'solo', criadoEm:'2026-12-28T12:00:00Z', pontuacaoFinal:73 }
+    const html = renderToStaticMarkup(createElement(Cartoes, { registros:[solo], pagina:1 }))
+    assert.match(html, /data-modo="solo"/)
+    assert.match(html, /Partida Solo/)
+    assert.match(html, /73 pontos/)
+    assert.match(html, /Modo Solo/)
+    assert.match(html, /Solo e contra a SábIA/)
 })
