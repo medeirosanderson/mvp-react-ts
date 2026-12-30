@@ -42,14 +42,8 @@ export default function InstalacaoJogo() {
         if ('serviceWorker' in navigator && import.meta.env.PROD) {
             void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(registro => {
                 if (!ativo) return
-                if (registro.waiting) setAtualizacao(registro.waiting)
-                registro.addEventListener('updatefound', () => {
-                    const novo = registro.installing
-                    novo?.addEventListener('statechange', () => {
-                        if (novo.state === 'installed' && navigator.serviceWorker.controller) setAtualizacao(novo)
-                    })
-                })
-                pararVerificacao = observarAtualizacoes(registro, document)
+                if (registro.waiting && navigator.serviceWorker.controller) setAtualizacao(registro.waiting)
+                pararVerificacao = observarAtualizacoes(registro, document, setAtualizacao)
             }).catch(() => setErro('Não foi possível preparar a instalação. Tente novamente com conexão.'))
         }
         return () => {
@@ -65,9 +59,9 @@ export default function InstalacaoJogo() {
         catch { setErro('Use a opção Instalar aplicativo do seu navegador.') }
     }
     function atualizar() {
-        if (!window.confirm('Atualizar e reabrir o jogo? Termine sua jogada antes de continuar.')) return
+        if (!atualizacao) return
         navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
-        atualizacao?.postMessage('ATIVAR_ATUALIZACAO')
+        atualizacao.postMessage('ATIVAR_ATUALIZACAO')
     }
     async function entrarEmTelaCheia() {
         const ok = await solicitarTelaCheia(document)
@@ -79,10 +73,18 @@ export default function InstalacaoJogo() {
         }
     }
     if (!convite && !atualizacao && !erro && !oferecerTelaCheia) return null
-    return <aside aria-label="Instalação do BiOsDeck" style={{ position: 'fixed', bottom: 12, left: 12, zIndex: 10000, maxWidth: '90vw' }}>
-        {convite && <button className="botao" type="button" onClick={() => void instalar()}>Instalar BiOsDeck</button>}
-        {atualizacao && <button className="botao" type="button" onClick={atualizar}>Atualização disponível · Reabrir</button>}
-        {erro && !oferecerTelaCheia && <p role="status">{erro}</p>}
+    return <>
+        {(convite || (erro && !oferecerTelaCheia)) && <aside aria-label="Instalação do BiOsDeck" style={{ position: 'fixed', bottom: 12, left: 12, zIndex: 10000, maxWidth: '90vw' }}>
+            {convite && <button className="botao" type="button" onClick={() => void instalar()}>Instalar BiOsDeck</button>}
+            {erro && !oferecerTelaCheia && <p role="status">{erro}</p>}
+        </aside>}
+        {atualizacao && <aside aria-label="Atualização do BiOsDeck disponível" aria-live="polite" style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 12000, width: 'min(620px, calc(100vw - 28px))', boxSizing: 'border-box', padding: '16px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, border: '2px solid #a95c31', borderRadius: 16, background: '#f6e9ca', color: '#214a34', boxShadow: '0 8px 28px rgba(20, 24, 18, .42)' }}>
+            <div>
+                <strong style={{ display: 'block', fontSize: '1rem' }}>Atualização do BiOsDeck pronta</strong>
+                <span style={{ display: 'block', marginTop: 4, fontSize: '.9rem' }}>Quando terminar sua partida, atualize para carregar a nova versão.</span>
+            </div>
+            <button className="botao" type="button" onClick={atualizar} style={{ flex: '0 0 auto' }}>Atualizar agora</button>
+        </aside>}
         {oferecerTelaCheia && <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 11000, display: 'grid', placeItems: 'center', padding: 24, background: 'rgba(13, 26, 18, 0.78)' }}>
             <section role="dialog" aria-modal="true" aria-labelledby="titulo-tela-cheia" style={{ width: 'min(100%, 520px)', boxSizing: 'border-box', padding: '28px 32px', border: '2px solid #a95c31', borderRadius: 20, background: '#f6e9ca', color: '#214a34', textAlign: 'center', boxShadow: '0 18px 50px rgba(0,0,0,.35)' }}>
                 <h2 id="titulo-tela-cheia" style={{ margin: '0 0 12px' }}>Abrir BiOsDeck em tela cheia</h2>
@@ -91,5 +93,5 @@ export default function InstalacaoJogo() {
                 <button className="botao" type="button" onClick={() => void entrarEmTelaCheia()}>Entrar em tela cheia</button>
             </section>
         </div>}
-    </aside>
+    </>
 }

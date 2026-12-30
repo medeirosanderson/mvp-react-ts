@@ -1,4 +1,5 @@
 export function observarAtualizacoes(
-    registro: Pick<ServiceWorkerRegistration, 'update'>,
-    documento: Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>
+    registro: ServiceWorkerRegistration,
+    documento: Document,
+    aoDisponibilizar?: (worker: ServiceWorker) => void
 ): () => void
