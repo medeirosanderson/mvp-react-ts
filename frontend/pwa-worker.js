@@ -47,10 +47,13 @@ async function instalarRecursos() {
     await cache.put(META, new Response(JSON.stringify(REVISOES), { headers: { 'Content-Type': 'application/json' } }));
 }
 self.addEventListener('install', event => {
-    event.waitUntil(instalarRecursos());
+    event.waitUntil(instalarRecursos().then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
-    event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('biosdeck-pwa-') && key !== CACHE).map(key => caches.delete(key)))));
+    event.waitUntil(Promise.all([
+        self.clients.claim(),
+        caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('biosdeck-pwa-') && key !== CACHE).map(key => caches.delete(key))))
+    ]));
 });
 self.addEventListener('message', event => {
     if (event.data === 'ATIVAR_ATUALIZACAO') self.skipWaiting();
@@ -60,7 +63,19 @@ self.addEventListener('fetch', event => {
     const url = new URL(request.url);
     if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
     if (request.mode === 'navigate') {
-        event.respondWith(caches.open(CACHE).then(async cache => (await cache.match('/index.html')) || fetch(request)));
+        event.respondWith(caches.open(CACHE).then(async cache => {
+            try {
+                const response = await fetch(request, { cache: 'no-cache' });
+                if (response.ok && response.type === 'basic' && response.headers.get('content-type')?.includes('text/html')) {
+                    await cache.put('/index.html', response.clone());
+                }
+                return response;
+            } catch {
+                const offline = await cache.match('/index.html');
+                if (offline) return offline;
+                throw new Error('Página offline indisponível');
+            }
+        }));
         return;
     }
     if (!/\.(?:js|css|png|webp|svg|jpg|jpeg|woff2?|webmanifest)$/.test(url.pathname)) return;

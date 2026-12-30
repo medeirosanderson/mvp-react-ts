@@ -26,12 +26,12 @@ test('manifest instala com identidade estável e janela própria', () => {
 })
 
 
-test('navegação offline usa a versão instalada e atualização aguarda autorização', async () => {
+test('navegação prioriza a versão online e usa a instalada sem rede', async () => {
     const eventos = {}, removidos = [], pedidos = []
     let pulou = false, rede = 0
     const cache = { match: async caminho => caminho === '/index.html' ? new Response('jogo local') : undefined }
     vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]').replace('__REVISOES__', '{}'), {
-        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f, skipWaiting: () => pulou = true }, URL,
+        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f, skipWaiting: () => pulou = true, clients: { claim: async () => {} } }, URL,
         caches: { open: async () => cache, keys: async () => ['biosdeck-pwa-antiga', 'biosdeck-pwa-teste', 'outro-app'], delete: async k => removidos.push(k) },
         fetch: async () => { rede++; throw new Error('offline') },
     })
@@ -43,4 +43,20 @@ test('navegação offline usa a versão instalada e atualização aguarda autori
     assert.equal(pulou, false)
     eventos.message({ data: 'ATIVAR_ATUALIZACAO' })
     assert.equal(pulou, true)
+})
+
+test('service worker ativa a versão recém-instalada sem depender da página antiga', async () => {
+    const eventos = {}
+    let pulou = false, assumiuControle = false
+    const cache = { put: async () => {} }
+    vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]').replace('__REVISOES__', '{}'), {
+        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f,
+            skipWaiting: async () => { pulou = true }, clients: { claim: async () => { assumiuControle = true } } }, URL,
+        caches: { open: async () => cache, keys: async () => [], delete: async () => true },
+        Promise, Response,
+    })
+    await new Promise((resolve, reject) => eventos.install({ waitUntil: p => p.then(resolve, reject) }))
+    await new Promise((resolve, reject) => eventos.activate({ waitUntil: p => p.then(resolve, reject) }))
+    assert.equal(pulou, true)
+    assert.equal(assumiuControle, true)
 })
