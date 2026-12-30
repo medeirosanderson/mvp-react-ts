@@ -37,7 +37,7 @@ test('navegação prioriza a versão online e usa a instalada sem rede', async (
     })
     eventos.fetch({ request: { url: 'https://jogo.test/', method: 'GET', mode: 'navigate' }, respondWith: p => pedidos.push(p) })
     assert.equal(await (await pedidos[0]).text(), 'jogo local')
-    assert.equal(rede, 0)
+    assert.equal(rede, 1)
     await new Promise((resolve, reject) => eventos.activate({ waitUntil: p => p.then(resolve, reject) }))
     assert.deepEqual(removidos, ['biosdeck-pwa-antiga'])
     assert.equal(pulou, false)
