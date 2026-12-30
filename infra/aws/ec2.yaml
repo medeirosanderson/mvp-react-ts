@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  VM de teste do backend BiOsDeck, com tamanho fixo e sem mecanismos automáticos
+  de escala ou substituição.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+  com.aws.cloudformation.Context:
+    arch: Uma instância EC2 ARM64, gerenciada pelo Systems Manager; sem grupo de escala.
+    must:
+      - Tipo fixo t4g.small aprovado para testes no plano gratuito; qualquer aumento requer autorização explícita do responsável.
+      - Não adicionar Auto Scaling, atualização automática de AMI, substituição automática ou aumento automático de disco.
+      - Créditos promocionais e saldo AWS não autorizam aumento de custo ou capacidade.
+      - Usar imagem AMI e subnet informadas explicitamente na criação.
+    ref:
+      - at: README.md
+        has: Contrato operacional da VM e etapas pendentes antes da API pública.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC existente escolhida para a VM.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subnet escolhida para a VM; use uma subnet pública para Session Manager e saída à internet.
+  Arm64AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: AMI Linux ARM64 revisada antes da implantação.
+  RootDeviceName:
+    Type: String
+    AllowedValues:
+      - /dev/xvda
+      - /dev/sda1
+    Description: Nome do dispositivo raiz informado nos detalhes da AMI escolhida.
+
+Resources:
+  RoleVmBiOsDeck:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Permite administrar a instância por Systems Manager sem abrir SSH público.
+        must:
+          - Não adicionar permissões de aplicação ou de leitura de segredos sem revisão explícita.
+        mutable: change-with-constraints
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  PerfilVmBiOsDeck:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref RoleVmBiOsDeck
+
+  GrupoSegurancaVm:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Mantém a VM sem portas de entrada enquanto HTTPS e o domínio da API não forem definidos.
+        must:
+          - Não abrir SSH público.
+          - Não expor a API antes da configuração aprovada de HTTPS e CORS.
+        mutable: review-required
+    Properties:
+      GroupDescription: BiOsDeck backend test VM - ingress disabled until HTTPS is configured
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  VmBackendBiOsDeck:
+    Type: AWS::EC2::Instance
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Hospeda Java e PostgreSQL juntos no ambiente de teste; uma VM fixa mantém custo previsível.
+        must:
+          - Não alterar tipo, AMI, volume ou quantidade de instâncias sem autorização explícita do responsável.
+          - Não criar mecanismo automático de escala, upgrade, atualização de AMI ou substituição.
+          - Não inferir autorização de saldo ou créditos promocionais disponíveis.
+          - O acesso administrativo deve usar Systems Manager; não habilitar SSH público.
+        mutable: review-required
+        mutability:
+          InstanceType: must-never-change
+          ImageId: must-never-change
+          BlockDeviceMappings: must-never-change
+    Properties:
+      ImageId: !Ref Arm64AmiId
+      InstanceType: t4g.small
+      IamInstanceProfile: !Ref PerfilVmBiOsDeck
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          SubnetId: !Ref SubnetId
+          GroupSet:
+            - !GetAtt GrupoSegurancaVm.GroupId
+      Monitoring: false
+      DisableApiTermination: true
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+      CreditSpecification:
+        CPUCredits: standard
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeType: gp3
+            VolumeSize: 30
+            Encrypted: true
+            DeleteOnTermination: false
+      Tags:
+        - Key: Project
+          Value: BiOsDeck
+        - Key: Environment
+          Value: Test
+        - Key: CostPolicy
+          Value: NoAutomaticUpgrade
+
+Outputs:
+  InstanceId:
+    Description: ID da instância EC2 de tamanho fixo.
+    Value: !Ref VmBackendBiOsDeck
+  SecurityGroupId:
+    Description: Grupo de segurança sem regras de entrada.
+    Value: !GetAtt GrupoSegurancaVm.GroupId

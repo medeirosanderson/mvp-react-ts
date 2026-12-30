@@ -279,7 +279,7 @@
 .duelo-ia-tela:not(.duelo-ia-em-jogo){box-sizing:border-box;width:calc(100% + 16px);height:calc(100dvh + 16px);min-height:0;margin:-8px;padding:18px clamp(18px,2vw,30px);overflow:hidden;display:grid;align-items:center}
 .duelo-ia-tela.duelo-ia-resultado{background:#263a2d url('/duelo/diario-campo-aberto.webp') center/cover fixed no-repeat}
 .duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo{width:min(100%,1240px);max-width:1240px;max-height:100%;gap:12px;grid-template-rows:auto minmax(0,1fr)}
-.duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo:has(.duelo-preparacao){height:min(700px,calc(100dvh - 36px));gap:0}
+.duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo:has(.duelo-preparacao){height:min(780px,calc(100dvh - 24px));gap:0}
 .duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo:has(.duelo-preparacao)>.duelo-ia-topo{border-bottom:0;border-radius:18px 18px 0 0}
 .duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo:has(.duelo-preparacao)>.duelo-preparacao{border-top:0;border-radius:0 0 18px 18px}
 .duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-topo{min-height:0;padding:10px 20px;border-radius:18px}
@@ -293,13 +293,20 @@
 .duelo-preparacao-acoes{display:flex;align-items:center;gap:16px}
 .duelo-preparacao-acoes p{margin:0;white-space:nowrap;color:#684c35}
 .duelo-preparacao-acoes p b{color:#a56628;font-size:1.3rem}
+.duelo-dificuldade{flex:0 0 auto;min-width:0;margin:0 0 12px;padding:4px 0 0;border:0}
+.duelo-dificuldade legend{padding:0 0 5px;color:#765034;font:800 .82rem var(--fonte-interface)}
+.duelo-dificuldade-opcoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.duelo-dificuldade-opcoes label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:5px 9px;border:1px solid #bda782;border-radius:9px;background:#fff7e8;color:#304b37;font:700 1rem var(--fonte-editorial);cursor:pointer;box-shadow:0 2px 5px #5b43212b}
+.duelo-dificuldade-opcoes input{width:17px;height:17px;margin:0;accent-color:#315b3e;cursor:pointer}
+.duelo-dificuldade-opcoes label.duelo-dificuldade-ativa{border:2px solid #315b3e;background:#e1ead7;box-shadow:0 0 0 2px #b7cba9}
+.duelo-dificuldade-opcoes label:focus-within{outline:3px solid #a26629;outline-offset:2px}
 .duelo-preparacao-grid{display:grid;flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px;align-items:stretch}
-.duelo-preparacao-grid>section{min-width:0;min-height:0;padding:15px;border:1px solid #c6d0b9;border-radius:15px;background:#e9efdc}
+.duelo-preparacao-grid>section{min-width:0;min-height:0;padding:12px;border:1px solid #c6d0b9;border-radius:15px;background:#e9efdc}
 .duelo-preparacao-grid>.duelo-preparacao-opcoes{border-color:#e0c89b;background:#f5e8cb}
-.duelo-preparacao-grid h3{margin:0 0 12px;font:700 1.25rem var(--fonte-editorial);color:#304b37}
+.duelo-preparacao-grid h3{margin:0 0 8px;font:700 1.25rem var(--fonte-editorial);color:#304b37}
 .duelo-preparacao-inicial .duelo-cartas{display:flex;gap:13px;padding:0}
-.duelo-preparacao-inicial .duelo-carta{width:min(43%,160px)}
-.duelo-preparacao-resumo{display:grid;align-content:center;gap:5px;min-height:112px;margin-top:12px;padding:12px 15px;border:1px solid #bfceb4;border-radius:13px;background:#e3ead8}
+.duelo-preparacao-inicial .duelo-carta{width:min(43%,140px)}
+.duelo-preparacao-resumo{display:grid;align-content:center;gap:4px;min-height:80px;margin-top:8px;padding:9px 13px;border:1px solid #bfceb4;border-radius:13px;background:#e3ead8}
 .duelo-preparacao-resumo h4{margin:0 0 3px;font:700 1.15rem var(--fonte-editorial)}
 .duelo-preparacao-resumo p{margin:0;color:#3c5942}
 .duelo-preparacao-resumo small{color:#6e614b;line-height:1.4}
@@ -307,7 +314,7 @@
 .duelo-oferta-contador b{color:#376144}
 .duelo-oferta-corpo{display:grid;grid-template-columns:minmax(0,.94fr) minmax(215px,1.06fr);gap:13px;align-items:center;min-height:0}
 .duelo-oferta-navegacao{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:6px;align-items:center;justify-items:center}
-.duelo-oferta-navegacao>.duelo-carta{width:min(100%,205px)}
+.duelo-oferta-navegacao>.duelo-carta{width:min(100%,180px)}
 .duelo-oferta-navegacao.duelo-oferta-ativa .carta-visual{box-shadow:0 0 0 4px #d5a63c,0 12px 22px #59401d63}
 .duelo-oferta-navegacao .detalhes-carta{display:none}
 .duelo-oferta-navegacao>button{width:32px;height:32px;padding:0;border:1px solid #afbb9c;border-radius:50%;background:#fff9e9;color:#31523c;font-size:1.4rem}
@@ -327,6 +334,7 @@
 .duelo-oferta-selecionar.duelo-oferta-selecionada{background:#e1eabd;border-color:#31543a;color:#31543a}
 .duelo-oferta-selecionar:disabled{opacity:.5}
 @media(max-width:900px){.duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo:has(.duelo-preparacao){height:auto;max-height:none}}
+@media(max-width:750px){.duelo-dificuldade-opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .duelo-resultado.diario-campo{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:none;padding:clamp(118px,13vh,146px) clamp(72px,7vw,112px) clamp(86px,8vh,112px);overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left}
 .duelo-ia-tela:not(.duelo-ia-em-jogo) .duelo-ia-conteudo:has(.diario-campo){display:grid;width:min(100%,1600px);max-width:1600px;height:100%;min-height:0;max-height:100%;grid-template-rows:minmax(0,1fr);gap:0}

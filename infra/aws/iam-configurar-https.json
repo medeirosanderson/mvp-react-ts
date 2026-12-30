@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InspectAmplifyGen3",
+      "Effect": "Allow",
+      "Action": [
+        "amplifygen3:ListApps",
+        "amplifygen3:ListDeploymentsForApp",
+        "amplifygen3:GetApp",
+        "amplifygen3:ListEnvironments",
+        "amplifygen3:GetEnvironment",
+        "amplifygen3:GetDeployment"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "ConfigureOnlyBiOsDeckHttpsGroup",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:RevokeSecurityGroupIngress"
+      ],
+      "Resource": "arn:aws:ec2:us-east-1:435517243591:security-group/sg-0f1fb757286c44ebb"
+    },
+    {
+      "Sid": "UpdateOnlyBiOsDeckStack",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:GetTemplate",
+        "cloudformation:GetStackPolicy",
+        "cloudformation:UpdateStack"
+      ],
+      "Resource": "arn:aws:cloudformation:us-east-1:435517243591:stack/biosdeck-backend-test/*"
+    }
+    ,{
+      "Sid": "ConfigureBiOsDeckFrontendBuild",
+      "Effect": "Allow",
+      "Action": "amplifygen3:UpdateApp",
+      "Resource": "arn:aws:amplifygen3:us-east-1:435517243591:app/biosdeck"
+    }
+  ]
+}

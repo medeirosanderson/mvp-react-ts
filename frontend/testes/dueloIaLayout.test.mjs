@@ -62,6 +62,16 @@ test('preparação e resultado do duelo ocupam a tela sem margem branca', () => 
     assert.match(css, /\.diario-paginas\{[^}]*grid-template-columns:/)
 })
 
+test('resultado aberto pelo histórico reutiliza a composição completa do caderno', () => {
+    const componente = readFileSync(new URL('../src/componentes/TelaHistoricoDueloIA.tsx', import.meta.url), 'utf8')
+    const cssHistorico = readFileSync(new URL('../src/componentes/TelaHistoricoDueloIA.css', import.meta.url), 'utf8')
+    const cssDuelo = readFileSync(new URL('../src/componentes/TelaDueloIA.css', import.meta.url), 'utf8')
+    assert.match(componente, /className="duelo-historico-cena duelo-ia-tela duelo-ia-resultado"/)
+    assert.match(componente, /<div className="duelo-ia-conteudo">[\s\S]*?<ResultadoDuelo/)
+    assert.match(cssDuelo, /\.duelo-ia-tela\.duelo-ia-resultado\{[^}]*diario-campo-aberto\.webp/)
+    assert.match(cssHistorico, /\.duelo-historico-recompensa\{[^}]*position:fixed/)
+})
+
 test('preparação usa duas colunas e resultado separa placar das estatísticas', () => {
     const chave = 'biosdeck.dueloIa.conta-teste.teste-telas'
     const armazenamento = globalThis.localStorage

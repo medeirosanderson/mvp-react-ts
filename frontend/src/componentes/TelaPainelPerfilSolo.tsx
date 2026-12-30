@@ -61,9 +61,10 @@ type PropsPainel = {
     aoAbandonarPartida?: () => Promise<boolean>
     abandonando?: boolean
     erroAbandono?: string
-    atalhos?: Partial<Record<'loja' | 'baralhos' | 'ranking' | 'desafios', () => void>>
+    atalhos?: Partial<Record<'loja' | 'baralhos' | 'ranking' | 'desafios' | 'historico', () => void>>
     aoAbrirDesafios?: () => void
     aoAbrirRanking?: () => void
+    aoAbrirHistoricoDuelo?: () => void
     aoAbrirLoja?: () => void
     aoAbrirBaralhos?: () => void
     aoAbrirBiblioteca?: () => void
@@ -228,6 +229,8 @@ export function PainelPerfilSolo({
                         imagem="desafios.webp" aoAbrir={atalhos?.desafios ?? aoAbrirDesafios} />
                     <Atalho rotulo="Ranking Solo" descricao="Ver a classificação dos perfis"
                         imagem="ranking.webp" aoAbrir={atalhos?.ranking} />
+                    <Atalho rotulo="Histórico de partidas" descricao="Rever os dez duelos mais recentes contra a SábIA"
+                        imagem="ranking.webp" aoAbrir={atalhos?.historico} />
                 </ul>
             </nav>
         </div>
@@ -274,7 +277,7 @@ export function PainelPerfilSolo({
 
 function formatarMeta(meta: number) { return new Intl.NumberFormat('pt-BR').format(meta) }
 
-export default function TelaPainelPerfilSolo({ perfil, idPartida, aoVoltar, aoAbrirPreparacaoNova, aoAbandonarPartida, aoAbrirDesafios, aoAbrirBaralhos, aoAbrirLoja, aoAbrirRanking, aoAbrirBiblioteca, aoAtualizarPerfil, contaAtiva = false }: {
+export default function TelaPainelPerfilSolo({ perfil, idPartida, aoVoltar, aoAbrirPreparacaoNova, aoAbandonarPartida, aoAbrirDesafios, aoAbrirBaralhos, aoAbrirLoja, aoAbrirRanking, aoAbrirHistoricoDuelo, aoAbrirBiblioteca, aoAtualizarPerfil, contaAtiva = false }: {
     perfil: PerfilSolo
     idPartida: number | null
     aoVoltar: () => void
@@ -282,6 +285,7 @@ export default function TelaPainelPerfilSolo({ perfil, idPartida, aoVoltar, aoAb
     aoAbandonarPartida: () => void
     aoAbrirDesafios?: () => void
     aoAbrirRanking?: () => void
+    aoAbrirHistoricoDuelo?: () => void
     aoAbrirLoja?: () => void
     aoAbrirBaralhos?: () => void
     aoAbrirBiblioteca?: () => void
@@ -367,7 +371,7 @@ export default function TelaPainelPerfilSolo({ perfil, idPartida, aoVoltar, aoAb
         erroAbandono={erroAbandono}
         erro={partida.tipo === 'indisponivel' ? 'Não foi possível consultar a partida.' : undefined}
         aoAbrirDesafios={aoAbrirDesafios}
-        atalhos={{ baralhos: aoAbrirBaralhos, loja: aoAbrirLoja, ranking: aoAbrirRanking }}
+        atalhos={{ baralhos: aoAbrirBaralhos, loja: aoAbrirLoja, ranking: aoAbrirRanking, historico: aoAbrirHistoricoDuelo }}
         aoAbrirBiblioteca={aoAbrirBiblioteca}
         avisos={avisos}
         avisosNivel={avisosNivel}

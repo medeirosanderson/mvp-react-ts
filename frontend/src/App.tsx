@@ -12,6 +12,7 @@ import TelaPreparacao from './componentes/TelaPreparacao'
 import TelaBibliotecaCombos from './componentes/TelaBibliotecaCombos'
 import TelaEscolhaModoSolo from './componentes/TelaEscolhaModoSolo'
 import TelaDueloIA from './componentes/TelaDueloIA'
+import TelaHistoricoDueloIA from './componentes/TelaHistoricoDueloIA'
 import type { PerfilSolo } from './dados/perfisSolo'
 import { migrarPresetsSolo } from './dados/baralhosSolo'
 import { abandonarPartidaSoloApi } from './servicos/api'
@@ -33,6 +34,7 @@ function App() {
     const [baralhosAbertos, setBaralhosAbertos] = useState(false)
     const [lojaAberta, setLojaAberta] = useState(false)
     const [rankingAberto, setRankingAberto] = useState(false)
+    const [historicoDueloAberto, setHistoricoDueloAberto] = useState(false)
     const [cartaBibliotecaId, setCartaBibliotecaId] = useState<string | null>(null)
     const idPartida = perfil?.partidaEmAndamentoId ?? null
 
@@ -61,7 +63,12 @@ function App() {
 
     useEffect(() => {
         if (!conta) return
-        const sincronizar = () => { void sincronizarResultadosIa(conta.id) }
+        const sincronizar = () => { void sincronizarResultadosIa(conta.id).then(() => {
+            try {
+                const perfis: PerfilSolo[] = JSON.parse(localStorage.getItem(CHAVE_PERFIS_CONTA) ?? '[]')
+                if (Array.isArray(perfis)) setPerfil(atual => atual ? perfis.find(item => item.id === atual.id) ?? atual : atual)
+            } catch { /* Perfil em memória segue válido se o cache estiver indisponível. */ }
+        }) }
         sincronizar()
         window.addEventListener('online', sincronizar)
         const intervalo = window.setInterval(sincronizar, 30000)
@@ -79,6 +86,7 @@ function App() {
         setModoRanqueadoEscolhido(false)
         setModoDueloAberto(false)
         setRankingAberto(false)
+        setHistoricoDueloAberto(false)
         setLojaAberta(false)
         setBaralhosAbertos(false)
         setDesafiosAbertos(false)
@@ -129,7 +137,9 @@ function App() {
             aoExcluir={() => undefined}
             nickConta={conta.nick}
         />}
-        {modoSoloAberto && perfil && (rankingAberto ? (
+        {modoSoloAberto && perfil && (historicoDueloAberto ? (
+            <TelaHistoricoDueloIA contaId={conta.id} aoVoltar={() => setHistoricoDueloAberto(false)} />
+        ) : rankingAberto ? (
             <TelaRankingSolo perfil={perfil} aoVoltar={() => setRankingAberto(false)} />
         ) : lojaAberta ? (
             <TelaLojaSolo perfil={perfil} aoVoltar={() => setLojaAberta(false)} aoAtualizarPerfil={atualizarPerfilLoja} aoAbrirBiblioteca={setCartaBibliotecaId} />
@@ -169,6 +179,7 @@ function App() {
                 aoAbrirBaralhos={() => setBaralhosAbertos(true)}
                 aoAbrirLoja={() => setLojaAberta(true)}
                 aoAbrirRanking={() => setRankingAberto(true)}
+                aoAbrirHistoricoDuelo={() => setHistoricoDueloAberto(true)}
                 aoAbrirBiblioteca={() => setCartaBibliotecaId('')}
                 aoAtualizarPerfil={atualizarPerfilSolo}
                 idPartida={idPartida}

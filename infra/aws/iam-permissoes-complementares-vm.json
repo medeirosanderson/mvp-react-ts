@@ -1,0 +1,90 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateSecurityGroupInApprovedVpc",
+      "Effect": "Allow",
+      "Action": "ec2:CreateSecurityGroup",
+      "Resource": [
+        "arn:aws:ec2:us-east-1:435517243591:vpc/vpc-0a3cf2c2444895581",
+        "arn:aws:ec2:us-east-1:435517243591:security-group/*"
+      ]
+    },
+    {
+      "Sid": "DeleteFailedTestStack",
+      "Effect": "Allow",
+      "Action": "cloudformation:DeleteStack",
+      "Resource": "arn:aws:cloudformation:us-east-1:435517243591:stack/biosdeck-backend-test/*"
+    },
+    {
+      "Sid": "InspectAgentPermissions",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:ListRolePolicies",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::435517243591:role/BiOsDeckAgent"
+    },
+    {
+      "Sid": "LaunchApprovedInstanceType",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:us-east-1:435517243591:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "ec2:InstanceType": "t4g.small",
+          "aws:RequestTag/Project": "BiOsDeck"
+        }
+      }
+    },
+    {
+      "Sid": "UseApprovedAmiAndSubnet",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:us-east-1::image/ami-01d69e138e815563d",
+        "arn:aws:ec2:us-east-1:435517243591:subnet/subnet-035da56500da62b34",
+        "arn:aws:ec2:us-east-1:435517243591:security-group/*"
+      ]
+    },
+    {
+      "Sid": "CreateInterfaceInApprovedSubnet",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:us-east-1:435517243591:network-interface/*",
+      "Condition": {
+        "ArnEquals": {
+          "ec2:Subnet": "arn:aws:ec2:us-east-1:435517243591:subnet/subnet-035da56500da62b34"
+        }
+      }
+    },
+    {
+      "Sid": "TagStackSecurityGroup",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": "arn:aws:ec2:us-east-1:435517243591:security-group/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "BiOsDeck"
+        }
+      }
+    },
+    {
+      "Sid": "InspectCreatedVmRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::435517243591:role/biosdeck-backend-test-*"
+    },
+    {
+      "Sid": "TagCreatedVmProfile",
+      "Effect": "Allow",
+      "Action": "iam:TagInstanceProfile",
+      "Resource": "arn:aws:iam::435517243591:instance-profile/biosdeck-backend-test-*"
+    }
+  ]
+}

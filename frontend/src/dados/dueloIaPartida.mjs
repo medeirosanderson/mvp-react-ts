@@ -1,6 +1,7 @@
 import { criarPreparacaoDuelo, escolherOferta, escolherOfertaIA } from './dueloIaCore.mjs'
 
 export const CLIMAS_DUELO = ['SECA_FORTE', 'TEMPO_SECO', 'TEMPORAL', 'CHEIA', 'CALOR_ESCALDANTE', 'PRIMEIRAS_CHUVAS', 'CHUVA_FORA_DE_EPOCA', 'VENTO_FORTE', 'CALOR']
+export const DIFICULDADES_IA = ['facil', 'medio', 'dificil', 'divindade']
 const CLIMA_AFINIDADE = { SECA_FORTE: 'Seca', TEMPO_SECO: 'Seca', VENTO_FORTE: 'Seca', CALOR: 'Calor', CALOR_ESCALDANTE: 'Calor', TEMPORAL: 'Chuva', CHEIA: 'Chuva', PRIMEIRAS_CHUVAS: 'Chuva', CHUVA_FORA_DE_EPOCA: 'Chuva' }
 const OBJETIVOS = [
     ['PONTOS_10', 5, 'Pontos de campo', 'Some 10 pontos após escolher.', 10],
@@ -72,11 +73,27 @@ function participante(mao, clima, usados, aleatorio) {
         campos: camposAfetados(clima, aleatorio), acoes: 1, compraUsada: false, trocaUsada: false, turno: 1, energiaPendente: 0, climaTrocaPendente: 0,
         ofertaHabitat: [], habitatPendente: null, habitatsUsados: [], predacoesDoDesafio: {}, predacoesComAproveitador: {} }
 }
-export function iniciarDuelo(cartas, aleatorio = Math.random) {
+export function iniciarDuelo(cartas, aleatorio = Math.random, dificuldade = 'dificil') {
+    if (!DIFICULDADES_IA.includes(dificuldade)) throw new Error('Dificuldade da SábIA inválida.')
     const preparacao = criarPreparacaoDuelo(cartas, aleatorio)
     const clima = CLIMAS_DUELO[Math.floor(aleatorio() * CLIMAS_DUELO.length)]
-    return { idLocal: globalThis.crypto.randomUUID(), fase: 'preparacao', preparacao, jogador: null, ia: null, primeiro: aleatorio() < .5 ? 'jogador' : 'ia',
+    return { desafiosNoFinal: true, dificuldade, idLocal: globalThis.crypto.randomUUID(), fase: 'preparacao', preparacao, jogador: null, ia: null, primeiro: aleatorio() < .5 ? 'jogador' : 'ia',
         vez: null, clima, bloco: 1, rodada: 1, pilha: null, descarte: [], historico: [], resultado: null }
+}
+export function escolherDificuldadeIA(estado, dificuldade) {
+    if (estado.fase !== 'preparacao') throw new Error('A dificuldade só pode mudar antes do duelo.')
+    if (!DIFICULDADES_IA.includes(dificuldade)) throw new Error('Dificuldade da SábIA inválida.')
+    return { ...estado, dificuldade }
+}
+export function migrarDesafiosNoFinal(estado) {
+    if (estado.desafiosNoFinal || estado.fase === 'resultado') return estado.dificuldade ? estado : { ...estado, dificuldade: 'dificil' }
+    const atualizado = structuredClone(estado)
+    for (const participante of [atualizado.jogador, atualizado.ia]) {
+        if (participante) participante.pontos -= participante.resultadosDesafios.reduce((total, r) => total + r.ajuste, 0)
+    }
+    atualizado.desafiosNoFinal = true
+    atualizado.dificuldade ??= 'dificil'
+    return atualizado
 }
 export function confirmarPreparacao(estado, idsEscolhidos, aleatorio = Math.random, regras = {}, automatizarIa = true) {
     if (estado.fase !== 'preparacao') throw new Error('Preparação já concluída.')
@@ -363,12 +380,14 @@ export function passarTurno(estado, lado, aleatorio = Math.random, regras = {}, 
                 }
                 if (participante.desafio) {
                     const ajuste = progresso >= participante.desafio.meta ? participante.desafio.valor : -participante.desafio.valor
-                    participante.pontos += ajuste
                     participante.resultadosDesafios.push({ bloco: proximo.bloco, carta: participante.desafio, progresso, ajuste })
                     participante.desafio = null
                 }
             }
             if (proximo.bloco === 3) {
+                for (const participante of [proximo.jogador, proximo.ia]) {
+                    participante.pontos += participante.resultadosDesafios.reduce((total, r) => total + r.ajuste, 0)
+                }
                 proximo.fase = 'resultado'; proximo.resultado = compararResultado(proximo); proximo.vez = null
                 return proximo
             }
@@ -484,29 +503,69 @@ function escolherObjetivoIA(estado, regras) {
     }
     return melhor ?? estado
 }
+function jogadaDaDificuldade(estado, regras, aleatorio) {
+    const opcoes = analisarJogadasIA(estado, regras)
+    const melhor = opcoes[0]
+    const dificuldade = estado.dificuldade ?? 'dificil'
+    if (!melhor || dificuldade === 'dificil') return melhor
+    const viaveis = opcoes.filter(opcao => opcao.valor > .1)
+    if (dificuldade === 'facil') {
+        // Considera poucas espécies, sem comparar todas as combinações de campo.
+        const cartasDistintas = viaveis.filter((opcao, indice, lista) =>
+            lista.findIndex(outra => outra.id === opcao.id && outra.tipo === opcao.tipo) === indice).slice(0, 4)
+        return cartasDistintas[Math.floor(aleatorio() * cartasDistintas.length)] ?? melhor
+    }
+    if (dificuldade === 'medio') {
+        const alternativa = viaveis.find(opcao => opcao.id !== melhor.id && opcao.valor >= melhor.valor - 1.5)
+        return alternativa && aleatorio() < .3 ? alternativa : melhor
+    }
+    // Divindade avalia uma segunda jogada possível com a própria mão. Não vê a pilha.
+    let escolhida = melhor, maiorValor = melhor.valor
+    for (const opcao of viaveis.slice(0, 4)) {
+        try {
+            let simulado = projecaoIA(estado)
+            if (opcao.tipo === 'alimentar') simulado = alimentarPredador(simulado, 'ia', opcao.predador, opcao.id, regras)
+            else {
+                if (opcao.remover) simulado = removerCarta(simulado, 'ia', opcao.remover)
+                simulado = colocarCarta(simulado, 'ia', opcao.id, opcao.posicao, () => .5)
+            }
+            simulado.ia.ofertaHabitat = []
+            simulado.ia.acoes = 1
+            simulado.ia.energia += 1 + energiaDeGrupos(simulado.ia)
+            const proxima = analisarJogadasIA(simulado, regras)[0]?.valor ?? 0
+            const valor = opcao.valor + Math.max(0, proxima) * .35
+            if (valor > maiorValor + .01) { escolhida = opcao; maiorValor = valor }
+        } catch { /* projeção indisponível: conserva a jogada legal já avaliada */ }
+    }
+    return escolhida
+}
 export function jogarTurnoIA(estado, aleatorio = Math.random, regras = {}) {
     let proximo = estado
     if (proximo.vez !== 'ia' || proximo.fase !== 'jogo') return proximo
+    const dificuldade = proximo.dificuldade ?? 'dificil'
     if (proximo.ia.climaTrocaPendente) {
         const piores = valorCartasNaMaoIA(proximo, regras).slice(0, 2)
         const ids = piores.length === 2 && piores.every(c => c.valor < 2) ? piores.map(c => c.copia.idDaCopia) : []
         proximo = resolverTrocaClima(proximo, 'ia', ids)
     }
-    if (proximo.ia.ofertaDesafios.length) proximo = escolherObjetivoIA(proximo, regras)
-    proximo = ajustarPosicoesIA(proximo)
+    if (proximo.ia.ofertaDesafios.length) {
+        if (dificuldade === 'facil') proximo = escolherDesafio(proximo, 'ia', proximo.ia.ofertaDesafios[0].id)
+        else proximo = escolherObjetivoIA(proximo, regras)
+    }
+    if (dificuldade === 'dificil' || dificuldade === 'divindade') proximo = ajustarPosicoesIA(proximo)
     let compras = 0
     for (let passo = 0; passo < 16 && proximo.ia.acoes > 0; passo++) {
         const p = proximo.ia
-        const melhor = analisarJogadasIA(proximo, regras)[0]
+        const melhor = jogadaDaDificuldade(proximo, regras, aleatorio)
         const reservas = valorCartasNaMaoIA(proximo, regras)
         const piores = reservas.slice(0, 2)
-        if (!p.trocaUsada && proximo.pilha.length && piores.length === 2 && piores.every(c => c.valor < 1.5)) {
+        if (dificuldade !== 'facil' && !p.trocaUsada && proximo.pilha.length && piores.length === 2 && piores.every(c => c.valor < (dificuldade === 'medio' ? 0 : 1.5))) {
             proximo = trocarCartas(proximo, 'ia', piores.map(c => c.copia.idDaCopia))
             continue
         }
         const custoMelhor = melhor?.tipo === 'colocar' ? p.mao.find(c => c.idDaCopia === melhor.id).carta.custo : 0
         // Reserva energia para a melhor colocação e limita compras especulativas.
-        if (compras < 2 && p.mao.length < 5 && p.energia > 1 && proximo.pilha.length &&
+        if (compras < (dificuldade === 'facil' || dificuldade === 'medio' ? 1 : 2) && p.mao.length < (dificuldade === 'facil' ? 2 : dificuldade === 'medio' ? 4 : 5) && p.energia > 1 && proximo.pilha.length &&
             (!(melhor?.valor > .1) || p.energia >= custoMelhor + 2)) {
             proximo = comprarCarta(proximo, 'ia'); compras++
             continue
@@ -526,7 +585,7 @@ export function jogarTurnoIA(estado, aleatorio = Math.random, regras = {}) {
                     proximo = escolherCartaHabitat(proximo, 'ia', escolhida.idDaCopia)
                 }
             }
-            proximo = ajustarPosicoesIA(proximo)
+            if (dificuldade === 'dificil' || dificuldade === 'divindade') proximo = ajustarPosicoesIA(proximo)
             continue
         }
         // Converte uma carta sem uso em energia; preserva cartas úteis para o próximo turno.

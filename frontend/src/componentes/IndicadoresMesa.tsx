@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './MesaCompacta.css'
 import './JanelasMesa.css'
 import { visuaisClimaticos } from '../dados/visuaisClimaticos'
@@ -17,6 +17,7 @@ type DadosMesa = {
     aoVoltar: () => void
     aoNovaPartida: () => void | Promise<void>
     pontosSabia?: number
+    parcialSabia?: number
     clima: string
     evento: string
     abrirSabia?: () => void
@@ -36,6 +37,22 @@ function ConfiguracaoMesa({ aoVoltar, aoNovaPartida, aoPausar }: Pick<DadosMesa,
     const [confirmando, setConfirmando] = useState(false)
     const [ocupado, setOcupado] = useState(false)
     const [erro, setErro] = useState('')
+
+    useEffect(() => {
+        function aoPressionar(evento: KeyboardEvent) {
+            if (evento.key !== 'Escape' || evento.repeat || evento.defaultPrevented) return
+            // O diálogo aberto recebe o Escape nativo para fechar.
+            if (document.querySelector('dialog[open]')) return
+            if (evento.target instanceof Element && evento.target.closest('input, textarea, select, [contenteditable="true"]')) return
+            if (!janela.current || janela.current.closest('[inert]')) return
+            evento.preventDefault()
+            setTelaCheia(!!document.fullscreenElement)
+            janela.current.showModal()
+            aoPausar?.(true)
+        }
+        document.addEventListener('keydown', aoPressionar)
+        return () => document.removeEventListener('keydown', aoPressionar)
+    }, [aoPausar])
 
     async function novaPartida() {
         setOcupado(true)
@@ -57,11 +74,19 @@ function ConfiguracaoMesa({ aoVoltar, aoNovaPartida, aoPausar }: Pick<DadosMesa,
                 janela.current?.showModal()
                 aoPausar?.(true)
             }}>
-            <img src="/icones/mesa-configuracao.png" alt="" />
+            <img src="/icones/mesa-menu.svg" alt="" />
         </button>
         <dialog className={ajustes ? "ajustes-mesa" : "pausa-mesa"} ref={janela} aria-labelledby="titulo-configuracao-mesa"
+            onClick={evento => {
+                if (ocupado || evento.target !== evento.currentTarget) return
+                const limites = evento.currentTarget.getBoundingClientRect()
+                if (evento.clientX < limites.left || evento.clientX > limites.right ||
+                    evento.clientY < limites.top || evento.clientY > limites.bottom) evento.currentTarget.close()
+            }}
             onCancel={e => { if (ocupado) e.preventDefault() }}
             onClose={() => { aoPausar?.(false); setAjustes(false); setConfirmando(false); setErro('') }}>
+            <button type="button" className="fechar-menu-pausa" aria-label="Fechar menu de pausa"
+                disabled={ocupado} onClick={() => janela.current?.close()}>×</button>
             {!ajustes ? <>
                 <h2 id="titulo-configuracao-mesa">Pausa</h2>
                 <div className="pausa-opcoes">
@@ -70,8 +95,6 @@ function ConfiguracaoMesa({ aoVoltar, aoNovaPartida, aoPausar }: Pick<DadosMesa,
                     <button type="button" onClick={aoVoltar}>Menu principal</button>
                 </div>
             </> : <>
-            <button type="button" className="fechar-alerta-efeito-campo botao-fechar-padronizado"
-                aria-label="Fechar configuração" disabled={ocupado} onClick={() => janela.current?.close()}>×</button>
             <img className="mesa-emblema-configuracao" src="/icones/mesa-configuracao.png" alt="" />
             <h2 id="titulo-configuracao-mesa">{confirmando ? 'Nova partida?' : 'Configuração'}</h2>
             <img className="mesa-flor-configuracao" src="/solo/escolha-modo/ornamento-flor-cobre.png" alt="" />
@@ -100,20 +123,21 @@ function ConfiguracaoMesa({ aoVoltar, aoNovaPartida, aoPausar }: Pick<DadosMesa,
     </div>
 }
 
-export default function IndicadoresMesa({ objetivo, aoNovaPartida, aoVoltar, pontosSabia, clima, evento, abrirSabia, aoPausar,
+export default function IndicadoresMesa({ objetivo, aoNovaPartida, aoVoltar, pontosSabia, parcialSabia, clima, evento, abrirSabia, aoPausar,
     turno, limite, pontos, parcial, energia, ganhoPorTurno }: DadosMesa) {
     const janelaClima = useRef<HTMLDialogElement>(null)
     const idClima = pontosSabia === undefined ? 'janela-detalhes-clima' : 'janela-detalhes-clima-duelo'
     const paisagem = visuaisClimaticos[evento]
     const icone = ['CALOR', 'CALOR_ESCALDANTE'].includes(evento) ? 'calor'
         : ['SECA_FORTE', 'TEMPO_SECO', 'VENTO_FORTE'].includes(evento) ? 'seca' : 'chuva'
-    const placar = `Geral: ${pontos}` + (parcial === undefined ? '' : ` · Parcial: ${parcial}`)
+    const placar = parcial === undefined ? `Geral: ${pontos}` : `Parcial atual: ${parcial}`
+    const resumoSabia = parcialSabia === undefined ? undefined : `Parcial atual: ${parcialSabia}`
     const reserva = `+${ganhoPorTurno} de energia por turno`
     return <header className="mesa-topo">
         <ConfiguracaoMesa aoPausar={aoPausar} aoNovaPartida={aoNovaPartida} aoVoltar={aoVoltar} />
         <div className="mesa-periodo">
             {objetivo}
-            <button type="button" className="mesa-selo mesa-clima" aria-controls={idClima} aria-haspopup="dialog" onClick={() => janelaClima.current?.showModal()}>
+            <button type="button" className="mesa-selo mesa-clima" data-clima={icone} aria-controls={idClima} aria-haspopup="dialog" onClick={() => janelaClima.current?.showModal()}>
                 <img src={`/icones/mesa-clima-${icone}.png`} alt="" />
                 <span>Clima: {clima}</span>
             </button>
@@ -127,20 +151,21 @@ export default function IndicadoresMesa({ objetivo, aoNovaPartida, aoVoltar, pon
                     <div><h3>{clima}</h3><p>{efeitosEventos[evento] ?? 'Evento climático ativo neste período.'}</p></div>
                 </section>
             </dialog>
-            <span className="mesa-selo"><img src="/icones/mesa-turno.png" alt="" />
+            <span className="mesa-selo mesa-turno"><img src="/icones/mesa-turno.png" alt="" />
                 Turno {turno}{limite != null && ` de ${limite}`}
             </span>
         </div>
         <div className="mesa-recursos">
-            <span className="mesa-selo" tabIndex={0} aria-label={placar} data-resumo={placar}>
+            <span className="mesa-selo mesa-pontos" tabIndex={0} aria-label={placar} data-resumo={placar}>
                 <img src="/icones/mesa-pontuacao.png" alt="" />{pontos}
             </span>
             {pontosSabia !== undefined && <button type="button" className="mesa-selo mesa-sabia"
+                data-resumo={resumoSabia}
                 aria-label={`Ver ecossistema da SábIA, ${pontosSabia} pontos`} aria-haspopup="dialog"
-                title="Ver ecossistema da SábIA" onClick={abrirSabia}>
+                onClick={abrirSabia}>
                 <small>SábIA</small> {pontosSabia}
             </button>}
-            <span className="mesa-selo" tabIndex={0} aria-label={`${energia} de energia. ${reserva}`} data-resumo={reserva}>
+            <span className="mesa-selo mesa-energia" tabIndex={0} aria-label={`${energia} de energia. ${reserva}`} data-resumo={reserva}>
                 <img src="/icones/energia-raio-xilogravura.png" alt="" />{energia}
             </span>
         </div>

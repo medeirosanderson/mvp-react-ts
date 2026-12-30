@@ -1,6 +1,7 @@
 import type { Carta, CartaDoBaralho } from '../tipos/Carta'
 export type CartaDueloCampo = { copia: CartaDoBaralho; copias: CartaDoBaralho[]; carta: Carta; bonus: number; alimentacoes: number; predador: boolean }
 export type ObjetivoDuelo = { id: string; valor: number; titulo: string; descricao: string; meta: number }
+export type DificuldadeIA = 'facil' | 'medio' | 'dificil' | 'divindade'
 export type ParticipanteDuelo = {
     mao: CartaDoBaralho[]; vegetacao: (CartaDueloCampo | null)[]; animais: (CartaDueloCampo | null)[]
     energia: number; pontos: number; desafio: ObjetivoDuelo | null; ofertaDesafios: ObjetivoDuelo[]
@@ -9,7 +10,10 @@ export type ParticipanteDuelo = {
     predacoes: number; progresso?: number; ofertaHabitat: CartaDoBaralho[]; habitatPendente: string | null; energiaPendente: number; cartasPontuadas: string[]; climaTrocaPendente: number
 }
 export type DueloEstado = {
+    dificuldade?: DificuldadeIA
+    desafiosNoFinal?: boolean
     idLocal?: string
+    autorizacaoId?: string
     fase: 'preparacao' | 'jogo' | 'resultado'
     preparacao: import('./dueloIaCore.mjs').PreparacaoDuelo | null
     jogador: ParticipanteDuelo | null; ia: ParticipanteDuelo | null
@@ -19,7 +23,10 @@ export type DueloEstado = {
     resultado: { vencedor: 'jogador' | 'ia' | 'empate'; criterio: string } | null
 }
 export const CLIMAS_DUELO: string[]
-export function iniciarDuelo(cartas: Carta[], aleatorio?: () => number): DueloEstado
+export const DIFICULDADES_IA: DificuldadeIA[]
+export function migrarDesafiosNoFinal(estado: DueloEstado): DueloEstado
+export function iniciarDuelo(cartas: Carta[], aleatorio?: () => number, dificuldade?: DificuldadeIA): DueloEstado
+export function escolherDificuldadeIA(estado: DueloEstado, dificuldade: DificuldadeIA): DueloEstado
 export function confirmarPreparacao(estado: DueloEstado, ids: string[], aleatorio?: () => number, regras?: Record<string, { presas: string[] }>, automatizarIa?: boolean): DueloEstado
 export function escolherDesafio(estado: DueloEstado, lado: 'jogador' | 'ia', id: string): DueloEstado
 export function comprarCarta(estado: DueloEstado, lado: 'jogador' | 'ia'): DueloEstado

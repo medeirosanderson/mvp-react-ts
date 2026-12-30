@@ -6,14 +6,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class ResultadoIaLocalControladorTest {
     @Test void aceitaEstatisticaSemTratarComoPontuacaoCompetitiva() {
         assertTrue(ResultadoIaLocalControlador.valido(new ResultadoIaLocalControlador.Resultado(
-            "conta", "123e4567-e89b-12d3-a456-426614174000", "jogador", 100, 90, 1)));
+            "conta", "123e4567-e89b-12d3-a456-426614174000", null, "dificil", "jogador", 100, 90, 1)));
     }
     @Test void rejeitaResultadoIncompletoOuVersaoDesconhecida() {
         assertFalse(ResultadoIaLocalControlador.valido(null));
         assertFalse(ResultadoIaLocalControlador.valido(new ResultadoIaLocalControlador.Resultado(
-            "conta", "invalido", "jogador", 100, 90, 1)));
+            "conta", "invalido", null, "dificil", "jogador", 100, 90, 1)));
         assertFalse(ResultadoIaLocalControlador.valido(new ResultadoIaLocalControlador.Resultado(
-            "conta", "123e4567-e89b-12d3-a456-426614174000", "jogador", 100, 90, 2)));
+            "conta", "123e4567-e89b-12d3-a456-426614174000", null, "dificil", "jogador", 100, 90, 2)));
     }
 
     @SuppressWarnings("unchecked")
@@ -25,9 +25,10 @@ class ResultadoIaLocalControladorTest {
         var resultados = proxy(br.com.ecossistemas.repositorio.ResultadoIaLocalRepositorio.class, (p,m,a) -> {
             fail("Não deve acessar os resultados sem autorização"); return null;
         });
-        var controlador = new ResultadoIaLocalControlador(resultados, contas);
+        var autorizacoes = proxy(br.com.ecossistemas.repositorio.AutorizacaoDueloIaRepositorio.class, (p,m,a) -> null);
+        var controlador = new ResultadoIaLocalControlador(resultados, contas, autorizacoes);
         var semSessao = proxy(jakarta.servlet.http.HttpServletRequest.class, (p,m,a) -> null);
-        var dados = new ResultadoIaLocalControlador.Resultado("B", "123e4567-e89b-12d3-a456-426614174000", "jogador", 20, 10, 1);
+        var dados = new ResultadoIaLocalControlador.Resultado("B", "123e4567-e89b-12d3-a456-426614174000", null, "dificil", "jogador", 20, 10, 1);
         assertEquals(401, controlador.registrar(dados, semSessao).getStatusCode().value());
         var sessao = proxy(jakarta.servlet.http.HttpSession.class, (p,m,a) -> "A");
         var request = proxy(jakarta.servlet.http.HttpServletRequest.class, (p,m,a) -> sessao);
@@ -37,17 +38,52 @@ class ResultadoIaLocalControladorTest {
         var contas = proxy(br.com.ecossistemas.repositorio.ContaJogadorRepositorio.class, (p,m,a) -> true);
         var salvo = new java.util.concurrent.atomic.AtomicBoolean(false);
         var gravacoes = new java.util.concurrent.atomic.AtomicInteger();
+        var resultadoSalvo = new java.util.concurrent.atomic.AtomicReference<br.com.ecossistemas.modelo.ResultadoIaLocal>();
         var resultados = proxy(br.com.ecossistemas.repositorio.ResultadoIaLocalRepositorio.class, (p,m,a) -> {
             if (m.getName().equals("existsById")) return salvo.get();
-            if (m.getName().equals("save")) { salvo.set(true); gravacoes.incrementAndGet(); return a[0]; }
+            if (m.getName().equals("findById")) return java.util.Optional.ofNullable(resultadoSalvo.get());
+            if (m.getName().equals("save")) { salvo.set(true); gravacoes.incrementAndGet(); resultadoSalvo.set((br.com.ecossistemas.modelo.ResultadoIaLocal)a[0]); return a[0]; }
             throw new AssertionError(m.getName());
         });
-        var controlador = new ResultadoIaLocalControlador(resultados, contas);
+        var autorizacoes = proxy(br.com.ecossistemas.repositorio.AutorizacaoDueloIaRepositorio.class, (p,m,a) -> null);
+        var controlador = new ResultadoIaLocalControlador(resultados, contas, autorizacoes);
         var sessao = proxy(jakarta.servlet.http.HttpSession.class, (p,m,a) -> "A");
         var request = proxy(jakarta.servlet.http.HttpServletRequest.class, (p,m,a) -> sessao);
-        var dados = new ResultadoIaLocalControlador.Resultado("A", "123e4567-e89b-12d3-a456-426614174000", "jogador", 20, 10, 1);
-        assertEquals(204, controlador.registrar(dados, request).getStatusCode().value());
-        assertEquals(204, controlador.registrar(dados, request).getStatusCode().value());
+        var dados = new ResultadoIaLocalControlador.Resultado("A", "123e4567-e89b-12d3-a456-426614174000", null, "dificil", "jogador", 20, 10, 1);
+        assertEquals(200, controlador.registrar(dados, request).getStatusCode().value());
+        assertEquals(200, controlador.registrar(dados, request).getStatusCode().value());
         assertEquals(1, gravacoes.get());
+    }
+
+    @Test void bonusApenasComPasseOnlineEUnicaVez() {
+        var contas = proxy(br.com.ecossistemas.repositorio.ContaJogadorRepositorio.class, (p,m,a) -> true);
+        var id = "123e4567-e89b-12d3-a456-426614174000";
+        var passe = new br.com.ecossistemas.modelo.AutorizacaoDueloIa("passe", "A", "medio", id);
+        var autorizacoes = proxy(br.com.ecossistemas.repositorio.AutorizacaoDueloIaRepositorio.class, (p,m,a) -> {
+            if (m.getName().equals("findById")) return java.util.Optional.of(passe);
+            if (m.getName().equals("save")) return a[0];
+            return null;
+        });
+        var salvo = new java.util.concurrent.atomic.AtomicReference<br.com.ecossistemas.modelo.ResultadoIaLocal>();
+        var resultados = proxy(br.com.ecossistemas.repositorio.ResultadoIaLocalRepositorio.class, (p,m,a) -> {
+            if (m.getName().equals("existsById")) return false;
+            if (m.getName().equals("save")) { salvo.set((br.com.ecossistemas.modelo.ResultadoIaLocal)a[0]); return a[0]; }
+            return null;
+        });
+        var controlador = new ResultadoIaLocalControlador(resultados, contas, autorizacoes);
+        var sessao = proxy(jakarta.servlet.http.HttpSession.class, (p,m,a) -> "A");
+        var request = proxy(jakarta.servlet.http.HttpServletRequest.class, (p,m,a) -> sessao);
+        var dados = new ResultadoIaLocalControlador.Resultado("A", id, "passe", "medio", "jogador", 40, 20, 1);
+        var resposta = controlador.registrar(dados, request).getBody();
+        assertTrue(resposta.bonusValidado());
+        assertEquals(20, resposta.xpGanho());
+        assertEquals(10, resposta.moedasGanhas());
+        assertTrue(passe.isUsada());
+
+        var semPasse = new ResultadoIaLocalControlador.Resultado("A", "123e4567-e89b-12d3-a456-426614174001", null, "divindade", "jogador", 80, 20, 1);
+        var offline = controlador.registrar(semPasse, request).getBody();
+        assertFalse(offline.bonusValidado());
+        assertEquals(0, offline.xpGanho());
+        assertEquals(0, offline.moedasGanhas());
     }
 }

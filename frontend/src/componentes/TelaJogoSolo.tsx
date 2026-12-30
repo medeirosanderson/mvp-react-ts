@@ -1256,7 +1256,7 @@ export default function TelaJogoSolo({
                     evento={estado.eventoClimaticoAtual}
 
                     turno={turnoAtual} limite={limiteTurnosVisivel}
-                    pontos={pontuacaoFinalVisivel}
+                    pontos={pontuacaoAtual(estado)}
                     parcial={configuracaoHistoria ? undefined : estado.pontuacaoParcial + (estado.jogoConcluido ? 0 : pontosHabitatNoBloco(estado))}
                     energia={estado.energia} ganhoPorTurno={1 + energiaExtraPorRodada + (configuracaoHistoria?.personagemFuncao === 'Cientista' ? 1 : 0)}
                 />

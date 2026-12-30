@@ -1,0 +1,73 @@
+services:
+  banco:
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    shm_size: 128m
+    pids_limit: 128
+    command:
+      - postgres
+      - -c
+      - shared_buffers=96MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - effective_cache_size=256MB
+      - -c
+      - max_connections=20
+      - -c
+      - max_parallel_workers=0
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ecossistemas}
+      POSTGRES_USER: ${POSTGRES_USER:-ecossistemas_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  api:
+    image: ${BIOSDECK_API_IMAGE:-biosdeck-api:local}
+    build:
+      context: ../../backend
+      dockerfile: ../infra/aws/Dockerfile
+    restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      ECOSSISTEMAS_DB_URL: jdbc:postgresql://banco:5432/${POSTGRES_DB:-ecossistemas}
+      ECOSSISTEMAS_DB_USERNAME: ${POSTGRES_USER:-ecossistemas_app}
+      ECOSSISTEMAS_DB_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:?Defina GOOGLE_OAUTH_CLIENT_ID no arquivo .env}
+      ECOSSISTEMAS_COOKIE_SECURE: "true"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "1"
+      SERVER_TOMCAT_THREADS_MAX: "20"
+      SERVER_TOMCAT_THREADS_MIN_SPARE: "2"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  dados-postgres:

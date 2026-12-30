@@ -127,9 +127,28 @@ test('predadores não recebem energia própria e Tempo Seco concede dois pontos 
 
 test('Traíra recebe dois pontos por predação, sem energia própria', () => {
     assert.match(regrasPredacao.traira.resumo, /\+2 pontos por predação/)
+    assert.ok(regrasPredacao.traira.presas.includes('acara'))
     const carta = readFileSync(new URL('../src/dados/cartasCaatinga.ts', import.meta.url), 'utf8')
     assert.match(carta, /traira.*recebe \+2 pontos/)
     assert.doesNotMatch(carta, /traira.*recebe \+2 pontos e \+1 energia/)
+})
+
+test('Onça-parda pode predar o Tamanduá-bandeira recém-adicionado ao catálogo', () => {
+    assert.ok(regrasPredacao['onca-parda'].presas.includes('tamandua-bandeira'))
+    assert.match(regrasPredacao['onca-parda'].resumo, /tamanduá-bandeira/)
+})
+
+test('predadores de serpentes e aves incluem as presas novas revisadas', () => {
+    for (const predador of ['carcara', 'seriema', 'gaviao-caboclo']) {
+        assert.ok(regrasPredacao[predador].presas.includes('jararaca'), `${predador} pode predar Jararaca`)
+        assert.ok(regrasPredacao[predador].presas.includes('falsa-coral'), `${predador} pode predar Falsa-coral`)
+    }
+    assert.ok(regrasPredacao['cobra-coral'].presas.includes('falsa-coral'))
+    for (const presa of ['asa-branca', 'galo-da-campina', 'periquito-da-caatinga']) {
+        assert.ok(regrasPredacao['jiboia-da-caatinga'].presas.includes(presa))
+    }
+    assert.ok(!regrasPredacao['jiboia-da-caatinga'].presas.includes('caititu'))
+    assert.ok(regrasPredacao['mao-pelada'].presas.includes('pitu'))
 })
 
 test('Juazeiro com Baraúna mantém o bônus recorrente sem depender de Aroeira removida', () => {

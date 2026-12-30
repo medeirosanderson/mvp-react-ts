@@ -1,7 +1,7 @@
 import { realceMao, type RealceMao } from './realceMao'
 import IndicadoresMesa, { posicaoNoLeque } from './IndicadoresMesa'
 import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
-import { registrarResultadoIa } from '../servicos/resultadosIa'
+import { autorizarDueloIa, registrarResultadoIa } from '../servicos/resultadosIa'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import type { DragEvent } from 'react'
@@ -11,9 +11,9 @@ import { regrasPredacao } from '../dados/regrasPredacao'
 import { visuaisClimaticos } from '../dados/visuaisClimaticos'
 import { efeitosEventos } from '../dados/resumoEventoClimatico'
 import {
-    alimentarPredador, comprarCarta, confirmarPreparacao, descartarDaMao, energiaDeGrupos, escolherCartaHabitat, escolherDesafio, iniciarDuelo,
-    colocarCarta, jogarTurnoIA, moverCarta, passarTurno, pontuacaoAtual, pontosCarta, progressoObjetivo, removerCarta, resolverTrocaClima, resumoFinalParticipante, trocarCartas,
-    type CartaDueloCampo, type DueloEstado, type ParticipanteDuelo,
+    alimentarPredador, comprarCarta, confirmarPreparacao, descartarDaMao, energiaDeGrupos, escolherCartaHabitat, escolherDesafio, escolherDificuldadeIA, iniciarDuelo,
+    colocarCarta, jogarTurnoIA, migrarDesafiosNoFinal, moverCarta, passarTurno, pontuacaoAtual, pontosCarta, progressoObjetivo, removerCarta, resolverTrocaClima, resumoFinalParticipante, trocarCartas,
+    type CartaDueloCampo, type DificuldadeIA, type DueloEstado, type ParticipanteDuelo,
 } from '../dados/dueloIaPartida.mjs'
 import type { CartaDoBaralho } from '../tipos/Carta'
 import { CartaVisual, calcularBonusDoClima } from './TelaJogoSolo'
@@ -32,6 +32,12 @@ const ROTULOS_CLIMA: Record<string, string> = {
     CALOR_ESCALDANTE: 'Calor Escaldante', PRIMEIRAS_CHUVAS: 'Primeiras Chuvas',
     CHUVA_FORA_DE_EPOCA: 'Chuva Fora de Época', VENTO_FORTE: 'Vento Forte', CALOR: 'Calor',
 }
+const NIVEIS_SABIA: { id: DificuldadeIA; nome: string }[] = [
+    { id: 'facil', nome: 'Fácil' },
+    { id: 'medio', nome: 'Médio' },
+    { id: 'dificil', nome: 'Difícil' },
+    { id: 'divindade', nome: 'Divindade' },
+]
 
 type FaixaBonusDuelo = { chave: string; tipo: 'energia' | 'pontos' | 'colocacao'; ganho: string; origem: string }
 type FaixaBonusDueloTemporaria = FaixaBonusDuelo & { expiraEm: number }
@@ -124,7 +130,7 @@ function climaFavoravelDuelo(participante: ParticipanteDuelo, entrada: CartaDuel
 function estadoInicial(chave: string): DueloEstado {
     try {
         const salvo = JSON.parse(localStorage.getItem(chave) ?? 'null') as DueloEstado | null
-        if (salvo && ['preparacao', 'jogo', 'resultado'].includes(salvo.fase) && salvo.clima && salvo.primeiro) return salvo
+        if (salvo && ['preparacao', 'jogo', 'resultado'].includes(salvo.fase) && salvo.clima && salvo.primeiro) return migrarDesafiosNoFinal(salvo)
     } catch { /* nova partida após armazenamento inválido */ }
     return iniciarDuelo(cartasCaatinga)
 }
@@ -172,7 +178,7 @@ function Ecossistema({ titulo, participante, clima, ativo, editavel = false, sel
     </section>
 }
 
-function ResultadoDuelo({ estado, jogador, ia, aoJogarNovamente, aoVoltar }: {
+export function ResultadoDuelo({ estado, jogador, ia, aoJogarNovamente, aoVoltar }: {
     estado: DueloEstado; jogador: ParticipanteDuelo; ia: ParticipanteDuelo; aoJogarNovamente: () => void; aoVoltar: () => void
 }) {
     const resumo = resumoFinalParticipante(jogador, estado.clima)
@@ -288,7 +294,7 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
         setFaixasAguardando({})
     }, [faixasAguardando, estado.jogador?.ofertaHabitat.length, estado.jogador?.climaTrocaPendente])
     useEffect(() => {
-        try { localStorage.setItem(chave, JSON.stringify(estado)); registrarResultadoIa(contaId, estado) }
+        try { localStorage.setItem(chave, JSON.stringify(estado)); registrarResultadoIa(contaId, estado, perfilId) }
         catch { setErro('Armazenamento local indisponível. Mantenha a partida aberta para continuar.') }
     }, [chave, contaId, estado])
     useEffect(() => {
@@ -303,6 +309,14 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
     function executar(acao: () => DueloEstado) {
         try { setEstado(acao()); setErro(''); setAvisoEnergia(null); setSelecionada(null); setMovimento(null); setTroca([]); setTrocaAtiva(false); setTrocaClimaAtiva(false) }
         catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível realizar a ação.') }
+    }
+    async function confirmarInicioDuelo() {
+        try {
+            const autorizacaoId = await autorizarDueloIa(estado.dificuldade ?? 'dificil', estado.idLocal ?? '')
+            const pronto = { ...estado, ...(autorizacaoId ? { autorizacaoId } : {}) }
+            setEstado(confirmarPreparacao(pronto, escolhidas, Math.random, regrasPredacao, false))
+            setErro('')
+        } catch (falha) { setErro(falha instanceof Error ? falha.message : 'Não foi possível iniciar o duelo.') }
     }
     async function baixarCopia(copia: CartaDoBaralho, posicao: number) {
         if (colocando || !raiz.current || !estado.jogador) return
@@ -375,13 +389,22 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
         <div className={`duelo-ia-conteudo ${partidaAtiva ? 'caderno-jogo' : ''}`}>
             <header className="duelo-ia-topo"><div><p>PARTIDA LIVRE · SEM RANKING</p><h1>Duelo contra SábIA</h1></div>
                 <div className="duelo-ia-topo-acoes"><button type="button" onClick={aoVoltar}>← Modos de jogo</button>
-                    {estado.fase !== 'resultado' && <button type="button" onClick={() => { setEstado(iniciarDuelo(cartasCaatinga)); setEscolhidas([]); setIndiceOferta(0); setSelecionada(null); setFaixasPorCarta({}); setFaixasAguardando({}); setErro('') }}>Nova partida</button>}</div></header>
+                    {estado.fase !== 'resultado' && <button type="button" onClick={() => { setEstado(iniciarDuelo(cartasCaatinga, Math.random, estado.dificuldade)); setEscolhidas([]); setIndiceOferta(0); setSelecionada(null); setFaixasPorCarta({}); setFaixasAguardando({}); setErro('') }}>Nova partida</button>}</div></header>
             {erro && <div className="modal-alerta-efeito-campo duelo-aviso-ia duelo-aviso-erro"><section className="dialogo-alerta-efeito-campo" role="alertdialog" aria-modal="true" aria-labelledby="duelo-titulo-aviso-erro"><div className="duelo-aviso-miolo"><span className="duelo-aviso-selo" aria-hidden="true">!</span><div className="duelo-aviso-texto"><span className="sobretitulo-alerta-efeito-campo">AÇÃO INDISPONÍVEL</span><h2 id="duelo-titulo-aviso-erro">Não foi possível fazer a jogada</h2><p>{erro}</p></div></div><footer className="duelo-aviso-rodape"><button className="botao-continuar-alerta-efeito" type="button" onClick={() => setErro('')}>Entendi</button></footer></section></div>}
 
             {estado.fase === 'preparacao' && estado.preparacao && <section className="duelo-preparacao" aria-labelledby="duelo-titulo-preparacao">
                 <header className="duelo-preparacao-cabecalho"><div><span>PREPARAÇÃO INICIAL</span><h2 id="duelo-titulo-preparacao">Escolha suas cartas</h2></div>
-                    <div className="duelo-preparacao-acoes"><p aria-live="polite"><b>{escolhidas.length}/3</b> escolhidas · faltam {3 - escolhidas.length}</p><button className="duelo-acao-principal" type="button" disabled={escolhidas.length !== 3} onClick={() => executar(() => confirmarPreparacao(estado, escolhidas, Math.random, regrasPredacao, false))}>Começar duelo →</button></div>
+                    <div className="duelo-preparacao-acoes"><p aria-live="polite"><b>{escolhidas.length}/3</b> escolhidas · faltam {3 - escolhidas.length}</p><button className="duelo-acao-principal" type="button" disabled={escolhidas.length !== 3} onClick={() => void confirmarInicioDuelo()}>Começar duelo →</button></div>
                 </header>
+                <fieldset className="duelo-dificuldade" aria-label="Dificuldade da SábIA">
+                    <legend>Dificuldade da SábIA</legend>
+                    <div className="duelo-dificuldade-opcoes">{NIVEIS_SABIA.map(nivel =>
+                        <label key={nivel.id} className={estado.dificuldade === nivel.id ? 'duelo-dificuldade-ativa' : ''}>
+                            <input type="radio" name="dificuldade-sabia" value={nivel.id} checked={(estado.dificuldade ?? 'dificil') === nivel.id}
+                                onChange={() => setEstado(atual => escolherDificuldadeIA(atual, nivel.id))} />
+                            <span>{nivel.nome}</span>
+                        </label>)}</div>
+                </fieldset>
                 <div className="duelo-preparacao-grid">
                     <section className="duelo-preparacao-inicial" aria-label="Cartas iniciais recebidas"><h3>Sua mão inicial</h3>
                         <div className="duelo-cartas">{estado.preparacao.maoJogador.map(c => <CartaDoDuelo key={c.idDaCopia} copia={c} />)}</div>
@@ -398,12 +421,12 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
             </section>}
 
             {partidaAtiva && <>
-                <div className="duelo-estado-partida"><strong>{estado.vez === 'jogador' ? 'Seu turno' : 'Turno da SábIA'}</strong><span>Pilha compartilhada: {estado.pilha?.length ?? 0} cartas</span></div>
+                <div className="duelo-estado-partida"><strong>{estado.vez === 'jogador' ? 'Seu turno' : 'Turno da SábIA'}</strong><span>SábIA: {NIVEIS_SABIA.find(nivel => nivel.id === (estado.dificuldade ?? 'dificil'))?.nome} · Pilha compartilhada: {estado.pilha?.length ?? 0} cartas</span></div>
                 <IndicadoresMesa
                     aoVoltar={aoMenuPrincipal}
                     aoNovaPartida={() => {
                         setPausado(false)
-                        setEstado(iniciarDuelo(cartasCaatinga))
+                        setEstado(iniciarDuelo(cartasCaatinga, Math.random, estado.dificuldade))
                         setEscolhidas([])
                         setIndiceOferta(0)
                         setSelecionada(null)
@@ -418,6 +441,7 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
                         setFaixasAguardando({})
                     }}
                     pontosSabia={pontuacaoAtual(ia, estado.clima)}
+                    parcialSabia={pontuacaoAtual(ia, estado.clima) - ia.pontos}
                     abrirSabia={() => {
                         setVendoSabia(true)
                         janelaSabia.current?.showModal()
@@ -436,6 +460,9 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
                     <button type="button" className="fechar-caderno" aria-label="Fechar ecossistema da SábIA"
                         onClick={() => janelaSabia.current?.close()}>×</button>
                     <h2 id="titulo-ecossistema-sabia">Ecossistema da SábIA</h2>
+                    <span className="placar-painel-sabia" aria-label={`Pontuação geral da SábIA: ${pontuacaoAtual(ia, estado.clima)}`}>
+                        <small>SábIA</small> <strong>{pontuacaoAtual(ia, estado.clima)}</strong>
+                    </span>
                     {vendoSabia && <Ecossistema titulo="Cartas em campo da SábIA" participante={ia}
                         clima={estado.clima} ativo={false} selecionada={null} />}
                 </dialog>
@@ -522,7 +549,7 @@ export default function TelaDueloIA({ perfilId, contaId, aoVoltar, aoMenuPrincip
                 </section>, document.body,
             )}
 
-            {estado.fase === 'resultado' && jogador && ia && <ResultadoDuelo estado={estado} jogador={jogador} ia={ia} aoVoltar={aoVoltar} aoJogarNovamente={() => { setEstado(iniciarDuelo(cartasCaatinga)); setEscolhidas([]); setIndiceOferta(0); setFaixasPorCarta({}); setFaixasAguardando({}) }} />}
+            {estado.fase === 'resultado' && jogador && ia && <ResultadoDuelo estado={estado} jogador={jogador} ia={ia} aoVoltar={aoVoltar} aoJogarNovamente={() => { setEstado(iniciarDuelo(cartasCaatinga, Math.random, estado.dificuldade)); setEscolhidas([]); setIndiceOferta(0); setFaixasPorCarta({}); setFaixasAguardando({}) }} />}
         </div>
     </main>
 }

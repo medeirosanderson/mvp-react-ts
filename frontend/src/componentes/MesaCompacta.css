@@ -18,6 +18,10 @@
     gap:12px;
     margin-bottom:clamp(8px, 2vh, 26px);
 }
+/* Deslocamento relativo dentro da reserva de 68px do duelo, sem alterar o fluxo. */
+@media (min-width:1051px) {
+    .duelo-ia-em-jogo .duelo-ia-conteudo.caderno-jogo > .mesa-topo { top:-46px }
+}
 .mesa-periodo, .mesa-recursos { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:nowrap }
 .mesa-recursos { justify-self:end }
 .mesa-topo .mesa-selo, .mesa-jogo .mesa-acoes > .botao {
@@ -38,12 +42,7 @@
 .mesa-topo .mesa-selo img,.mesa-acoes > button > img { width:34px; height:34px; object-fit:contain }
 .mesa-topo .mesa-selo.mesa-clima { cursor:pointer; color:#243517 }
 .mesa-topo .mesa-selo.mesa-clima img { object-fit:contain }
-.mesa-topo .mesa-recursos .mesa-sabia {
-    background:#263f30;
-    color:#fff1cd;
-    cursor:pointer;
-}
-.mesa-topo .mesa-recursos .mesa-sabia:is(:hover,:focus-visible) { background:#406345 }
+.mesa-topo .mesa-recursos .mesa-sabia { cursor:pointer }
 .mesa-sabia small { font-size:.76em }
 .mesa-recursos [data-resumo] { position:relative }
 .mesa-recursos .mesa-selo { font-size:23px; cursor:help }
@@ -61,37 +60,94 @@
     font-size:15px;
 }
 .mesa-topo .mesa-periodo .objetivos-flutuantes-historia {
-    position:static;
+    position:relative;
     margin:0;
     min-width:0;
     width:auto;
-    border-radius:18px;
-    background:#923f20;
-    border-color:#ffcf8c;
-    box-shadow:inset 0 -3px 4px #4d1e1633, 0 4px 10px #331f1652;
 }
 .mesa-topo .mesa-periodo .objetivos-flutuantes-historia > button {
     min-height:42px;
     padding:3px 14px 3px 8px;
     gap:7px;
-    color:#fff6d9;
+    color:inherit;
     font-size:clamp(15px,1.25vw,20px);
 }
 .mesa-periodo .objetivos-flutuantes-historia > button img {
     width:clamp(24px,2.4vw,34px);
     height:auto;
 }
-.mesa-topo .mesa-periodo .objetivos-flutuantes-historia:hover { background:#ac5028 }
 .mesa-configuracao { justify-self:start }
 .mesa-configuracao button { cursor:pointer }
 .mesa-topo .mesa-configuracao > button.mesa-selo {
     aspect-ratio:1;
     padding:4px;
-    background:#263f30;
-    border-color:#ffcf8c;
-    border-radius:50%;
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
 }
-.mesa-configuracao > button:hover { filter:brightness(1.16) }
+.mesa-configuracao > .mesa-selo img { filter:drop-shadow(0 2px 2px #20130399) }
+.mesa-configuracao > .mesa-selo:hover img { transform:rotate(15deg) }
+/* Moldura de caderno. O ::after fica livre para os detalhes de pontos e energia. */
+.mesa-topo :is(.mesa-periodo, .mesa-recursos) > :is(.mesa-selo, .objetivos-flutuantes-historia),
+.mesa-jogo .area-mao :is(.mesa-acoes, .acoes-carta-mao) > .botao {
+    position:relative;
+    overflow:visible;
+    border:1px solid transparent;
+    border-radius:0;
+    background:var(--cor-controle,#fff2dd);
+    color:#303921;
+    box-shadow:0 2px 6px #2d1b1340;
+    --ponta:5px;
+}
+.mesa-topo :is(.mesa-periodo, .mesa-recursos) > :is(.mesa-selo, .objetivos-flutuantes-historia)::before,
+.mesa-jogo .area-mao :is(.mesa-acoes, .acoes-carta-mao) > .botao::before,
+.mesa-jogo .rotulo-zona::before,
+.mesa-jogo .placar-painel-sabia::before,
+.mesa-jogo dialog.ecossistema-sabia::before {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    inset:calc(-1 * var(--ponta));
+    --tinta:var(--linha-acao,#655441cc);
+    --horizontal:linear-gradient(90deg,transparent,var(--tinta) 6px,var(--tinta) calc(100% - 6px),transparent);
+    --vertical:linear-gradient(transparent,var(--tinta) 6px,var(--tinta) calc(100% - 6px),transparent);
+    background:
+        var(--horizontal) top var(--ponta) left / 100% 1.5px no-repeat,
+        var(--horizontal) bottom var(--ponta) left / 100% 1.5px no-repeat,
+        var(--vertical) left var(--ponta) top / 1.5px 100% no-repeat,
+        var(--vertical) right var(--ponta) top / 1.5px 100% no-repeat;
+}
+.mesa-topo :is(.mesa-periodo, .mesa-recursos) > :is(button.mesa-selo, .objetivos-flutuantes-historia):is(:hover,:focus-within) {
+    filter:brightness(1.06);
+}
+.mesa-topo .objetivos-flutuantes-historia { --cor-controle:#e7be98 }
+.mesa-topo .mesa-clima[data-clima="calor"] { --cor-controle:#f2c788 }
+.mesa-topo .mesa-clima[data-clima="seca"] { --cor-controle:#dec89e }
+.mesa-topo .mesa-clima[data-clima="chuva"] { --cor-controle:#c7dce0 }
+.mesa-topo .mesa-turno { --cor-controle:#d6dfc0 }
+.mesa-topo .mesa-pontos { --cor-controle:#ead59f }
+.mesa-topo .mesa-sabia { --cor-controle:#c5d0b1 }
+.mesa-topo .mesa-energia { --cor-controle:#f5de98 }
+.mesa-jogo .zona-vegetacao .rotulo-zona {
+    background:#97ad74;
+    color:#233821;
+}
+.mesa-jogo .zona-animais .rotulo-zona {
+    background:#c69f72;
+    color:#422c1b;
+}
+.mesa-jogo :is(.zona-vegetacao,.zona-animais) .rotulo-zona {
+    --ponta:4px;
+    position:relative;
+    top:-10px;
+    overflow:visible;
+    border:1px solid transparent;
+    border-radius:0;
+    box-shadow:0 2px 6px #2d1b1340;
+}
+@media(max-width:1150px) {
+    .mesa-topo :is(.mesa-periodo, .mesa-recursos) > :is(.mesa-selo, .objetivos-flutuantes-historia) { --ponta:3px }
+}
 .mesa-configuracao dialog {
     box-sizing:border-box;
     width:min(364px,92vw);
@@ -157,35 +213,29 @@
     gap:7px;
     min-width:0;
 }
+.mesa-jogo .mesa-comandos .acoes-carta-mao { gap:9px }
 .mesa-jogo .mesa-comandos .acoes-carta-mao .botao {
+    --ponta:4px;
     width:100%;
     height:auto;
     min-height:34px;
     padding:5px 8px;
     font-size:clamp(12px, .92vw, 15px);
     line-height:1.15;
-    border-radius:12px;
+    font-weight:750;
 }
 .mesa-jogo .mesa-comandos .acoes-carta-mao .botao-descartar {
     order:1;
     min-height:40px;
     margin-bottom:7px;
-    color:#fff7de;
-    font-weight:750;
-    border:1px solid #f5bd85;
-    box-shadow:0 3px 0 #682c1e,0 7px 13px #1d110a85;
 }
-.mesa-comandos .botao-descartar:enabled:hover { filter:brightness(1.12) }
 .mesa-acoes {
     display:grid;
     grid-template-columns:minmax(0,1fr);
     justify-items:stretch;
     gap:10px;
     padding:clamp(10px,1.2vw,18px);
-    background:#202f11e8;
-    border:2px solid #988341;
-    border-radius:24px;
-    box-shadow:0 5px 15px #23170766;
+    border:2px solid transparent;
 }
 .mesa-jogo .area-mao .mesa-acoes > .botao {
     height:auto;
@@ -193,18 +243,30 @@
     min-width:0;
     padding:5px 8px;
     font-size:clamp(15px,1.24vw,21px);
-    border-radius:15px;
+    --ponta:clamp(3px,.45dvh,5px);
 }
 .mesa-jogo .mesa-acoes .texto-troca-manual b,.mesa-jogo .mesa-acoes .texto-comprar-carta b,
 .mesa-jogo .mesa-acoes .botao-passar > span:last-child { font:inherit; max-width:none; white-space:normal }
 .mesa-jogo .area-mao .mesa-acoes > :is(.botao-passar,.troca-manual-ativa) {
-    background:#ffc940;
-    border-color:#ffe199;
     min-height:50px;
-    color:#402e06;
+}
+.mesa-jogo .area-mao .mesa-acoes > .botao-comprar { background:#ffcf54 }
+.mesa-jogo .area-mao .mesa-acoes > .botao-trocar-cartas { background:#e4c393 }
+.mesa-jogo .area-mao .mesa-acoes > .troca-manual-ativa { background:#d8ad71 }
+.mesa-jogo .area-mao .mesa-acoes > .botao-passar,
+.mesa-jogo .area-mao .acoes-carta-mao > .botao-predacao,
+.mesa-jogo .area-mao .acoes-carta-mao > .botao-descartar {
+    background:#345b3e;
+    color:#fff6de;
+    --linha-acao:#ffedc6cc;
+}
+.mesa-jogo .area-mao .acoes-carta-mao > .botao-descartar { background:#a43d2b }
+.mesa-jogo .area-mao .acoes-carta-mao > .botao-predacao { background:#47643e }
+.mesa-jogo .area-mao :is(.mesa-acoes, .acoes-carta-mao) > .botao:enabled:is(:hover,:focus-visible) {
+    filter:brightness(1.1);
 }
 .mesa-acoes button:disabled { opacity:.62 }
-.mesa-acoes button:enabled:hover,.mesa-clima:hover { filter:brightness(1.09) }
+.mesa-clima:hover { filter:brightness(1.09) }
 .mesa-jogo .area-mao:has(.mesa-acoes) > :is(.duelo-instrucao,.duelo-acoes-secundarias) { grid-column:1/-1 }
 .mesa-jogo .area-mao:has(.mesa-acoes) > :is(.mao-vazia,.navegacao-mao) {
     grid-area:1/1;

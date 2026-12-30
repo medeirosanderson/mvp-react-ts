@@ -4,7 +4,7 @@ import { cartasCaatinga } from '../src/dados/cartasCaatinga.ts'
 import { regrasPredacao } from '../src/dados/regrasPredacao.ts'
 import {
     iniciarDuelo, confirmarPreparacao, escolherDesafio, colocarCarta, escolherCartaHabitat,
-    passarTurno, jogarTurnoIA, comprarCarta, trocarCartas, descartarDaMao, alimentarPredador, resolverTrocaClima, pontuacaoAtual, maiorGrupo, compararResultado, moverCarta, removerCarta, resumoFinalParticipante,
+    passarTurno, jogarTurnoIA, comprarCarta, trocarCartas, descartarDaMao, alimentarPredador, resolverTrocaClima, pontuacaoAtual, maiorGrupo, compararResultado, moverCarta, removerCarta, resumoFinalParticipante, migrarDesafiosNoFinal, escolherDificuldadeIA,
 } from '../src/dados/dueloIaPartida.mjs'
 
 const cartas = Array.from({ length: 100 }, (_, i) => ({
@@ -17,6 +17,67 @@ const iniciar = () => {
     const inicial = iniciarDuelo(cartas, sorteio)
     return confirmarPreparacao(inicial, inicial.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia), sorteio)
 }
+
+test('dificuldade é escolhida antes do duelo e persiste ao retomar uma partida', () => {
+    const inicial = iniciarDuelo(cartas, sorteio)
+    assert.equal(inicial.dificuldade, 'dificil')
+    const escolhido = escolherDificuldadeIA(inicial, 'divindade')
+    assert.equal(inicial.dificuldade, 'dificil')
+    assert.equal(escolhido.dificuldade, 'divindade')
+    const ids = escolhido.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia)
+    const pronto = confirmarPreparacao(JSON.parse(JSON.stringify(escolhido)), ids, sorteio)
+    assert.equal(pronto.dificuldade, 'divindade')
+    assert.throws(() => escolherDificuldadeIA(pronto, 'facil'), /antes do duelo/)
+    assert.throws(() => escolherDificuldadeIA(inicial, 'impossivel'), /inválida/)
+    const legado = structuredClone(pronto)
+    delete legado.dificuldade
+    assert.equal(migrarDesafiosNoFinal(legado).dificuldade, 'dificil')
+})
+
+test('níveis compartilham regras e mão; o fácil prioriza menos que o difícil', () => {
+    const inicial = iniciarDuelo(cartas, () => .9)
+    const ids = inicial.preparacao.ofertaJogador.slice(0, 3).map(c => c.idDaCopia)
+    const base = confirmarPreparacao(inicial, ids, () => .9, {}, false)
+    base.ia.ofertaDesafios = []
+    base.ia.mao = [7, 6, 5, 4].map((pontos, indice) => ({
+        idDaCopia: `nivel-${indice}`, carta: { ...cartas[indice + 1], id: `nivel-${indice}`, pontosBase: pontos },
+    }))
+    base.pilha = []
+    const resultados = Object.fromEntries(['facil', 'medio', 'dificil', 'divindade'].map(dificuldade => {
+        const estado = jogarTurnoIA({ ...structuredClone(base), dificuldade }, () => .9)
+        assert.equal(estado.vez, 'jogador')
+        assert.equal(estado.dificuldade, dificuldade)
+        assert.equal(estado.ia.animais.filter(Boolean).length + estado.ia.vegetacao.filter(Boolean).length, 1)
+        assert.equal(estado.ia.mao.length, 3)
+        return [dificuldade, estado]
+    }))
+    assert.ok(pontuacaoAtual(resultados.dificil.ia, base.clima) > pontuacaoAtual(resultados.facil.ia, base.clima))
+    assert.ok(pontuacaoAtual(resultados.divindade.ia, base.clima) > 0)
+})
+
+test('penalidade de desafio fica pendente até o encerramento', () => {
+    let estado = iniciar()
+    estado.jogador.ofertaDesafios = []
+    estado.jogador.desafio = { id: 'PONTOS_25', valor: 15, titulo: 'Teste', descricao: '', meta: 999 }
+    for (let i = 0; i < 12; i++) estado = passarTurno(estado, 'jogador', sorteio)
+    assert.equal(estado.jogador.resultadosDesafios[0].ajuste, -15)
+    assert.equal(estado.jogador.pontos, 0)
+    const antigo = structuredClone(estado)
+    delete antigo.desafiosNoFinal
+    antigo.jogador.pontos = -15
+    const migrado = migrarDesafiosNoFinal(antigo)
+    assert.equal(migrado.jogador.pontos, 0)
+    assert.deepEqual(migrarDesafiosNoFinal(migrado), migrado)
+    for (let bloco = 2; bloco <= 3; bloco++) {
+        estado.jogador.ofertaDesafios = []
+        estado.ia.ofertaDesafios = []
+        estado.ia.desafio = null
+        for (let i = 0; i < 12; i++) estado = passarTurno(estado, 'jogador', sorteio)
+    }
+    assert.equal(estado.fase, 'resultado')
+    assert.equal(estado.jogador.pontos, -15)
+    assert.deepEqual(migrarDesafiosNoFinal(estado), estado)
+})
 
 test('preparação separa mãos, IA age no próprio turno e a pilha não duplica cartas', () => {
     const estado = iniciar()
