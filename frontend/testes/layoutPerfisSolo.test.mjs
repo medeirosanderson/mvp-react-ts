@@ -7,6 +7,7 @@ const componente = readFileSync(new URL('../src/componentes/TelaPerfisSolo.tsx',
 const painelCss = readFileSync(new URL('../src/componentes/TelaPainelPerfilSolo.css', import.meta.url), 'utf8')
 const painel = readFileSync(new URL('../src/componentes/TelaPainelPerfilSolo.tsx', import.meta.url), 'utf8')
 const cabecalhoCss = readFileSync(new URL('../src/componentes/CabecalhoPerfilSolo.css', import.meta.url), 'utf8')
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 
 test('ações do perfil têm o mesmo tamanho, ficam empilhadas e usam o rótulo Editar', () => {
     assert.match(css, /\.acoes-cartao-perfil\s*\{[^}]*flex-direction:\s*column/s)
@@ -37,4 +38,9 @@ test('Sair, Biblioteca e Voltar mantêm seus preenchimentos contidos e compactos
     assert.match(cabecalhoCss, /box-sizing:\s*border-box;\s*min-width:\s*104px;\s*min-height:\s*40px;\s*max-width:\s*100%/)
     assert.match(cabecalhoCss, /\.cabecalho-perfil-solo-biblioteca\s*\{[^}]*min-height:\s*40px;[^}]*max-width:\s*100%/s)
     assert.match(painelCss, /cabecalho-perfil-solo-acoes > button \{ min-width: 116px; min-height: 42px; padding: 5px 10px; \}/)
+})
+
+test('o aviso de sincronização não cobre controles durante partidas ou outros painéis', () => {
+    assert.match(app, /const avisoSincronizacaoVisivel = sincronizacaoPendente && modoSoloAberto && perfil !== null[\s\S]*&&\s*!preparacaoAberta[\s\S]*&&\s*!rankingAberto[\s\S]*&&\s*!historicoDueloAberto[\s\S]*&&\s*!lojaAberta[\s\S]*&&\s*!baralhosAbertos[\s\S]*&&\s*!desafiosAbertos[\s\S]*&&\s*cartaBibliotecaId === null/)
+    assert.match(app, /\{avisoSincronizacaoVisivel && <div className="aviso-sincronizacao-perfis" role="status">/)
 })

@@ -42,6 +42,9 @@ function App() {
     const [historicoDueloAberto, setHistoricoDueloAberto] = useState(false)
     const [cartaBibliotecaId, setCartaBibliotecaId] = useState<string | null>(null)
     const idPartida = perfil?.partidaEmAndamentoId ?? null
+    const avisoSincronizacaoVisivel = sincronizacaoPendente && modoSoloAberto && perfil !== null
+        && !preparacaoAberta && !rankingAberto && !historicoDueloAberto && !lojaAberta
+        && !baralhosAbertos && !desafiosAbertos && cartaBibliotecaId === null
 
     function definirSincronizacaoPendente(pendente: boolean) {
         sincronizacaoPendenteRef.current = pendente
@@ -273,7 +276,7 @@ function App() {
             aoAbrirCarta={setCartaBibliotecaId}
             aoVoltar={() => setCartaBibliotecaId(null)}
         />}
-        {sincronizacaoPendente && <div className="aviso-sincronizacao-perfis" role="status">Progresso salvo neste dispositivo; aguardando sincronização com a conta.</div>}
+        {avisoSincronizacaoVisivel && <div className="aviso-sincronizacao-perfis" role="status">Progresso salvo neste dispositivo; aguardando sincronização com a conta.</div>}
     </>
 }
 
