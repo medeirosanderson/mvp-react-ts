@@ -3,6 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const css = readFileSync(new URL('../src/componentes/TelaBaralhosSolo.css', import.meta.url), 'utf8')
+test('loja e baralhos compartilham as molduras dos painéis e das ações da mesa', () => {
+    const estilos = readFileSync('src/index.css', 'utf8')
+    const mesa = readFileSync('src/componentes/MesaCompacta.css', 'utf8')
+    for (const classe of ['loja-solo-pagina', 'baralhos-solo-pagina-ampla', 'baralhos-solo-colecao']) {
+        assert.ok(estilos.includes('.' + classe), classe)
+    }
+    for (const acao of ['loja-solo-compra', 'baralhos-solo-controles-modal', 'baralhos-solo-preset-numero', 'filtros-cartas-botao']) {
+        assert.ok(mesa.includes('.' + acao), acao)
+    }
+})
 const cssDesafios = readFileSync(new URL('../src/componentes/TelaDesafiosSolo.css', import.meta.url), 'utf8')
 const componente = readFileSync(new URL('../src/componentes/TelaBaralhosSolo.tsx', import.meta.url), 'utf8')
 const cabecalhoSolo = readFileSync(new URL('../src/componentes/CabecalhoPerfilSolo.tsx', import.meta.url), 'utf8')

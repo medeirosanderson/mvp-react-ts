@@ -4,6 +4,7 @@ import CabecalhoPerfilSolo from './CabecalhoPerfilSolo'
 import { progressoNivelSolo } from '../dados/progressaoSoloCore.mjs'
 import { migrarPresetsSolo } from '../dados/baralhosSolo'
 import { cartasCaatinga } from '../dados/cartasCaatinga'
+import { gravarPerfisContaLocais } from '../servicos/perfisContaApi'
 import { classeSeloHabitat } from '../dados/estiloHabitat'
 import { regrasPredacao } from '../dados/regrasPredacao'
 import { raridadeConservacaoCarta } from '../dados/raridadeConservacao'
@@ -262,7 +263,7 @@ export default function TelaPerfisSolo({ aoVoltar, aoContinuar, aoExcluir, nickC
 
     function gravar(lista: PerfilSolo[]) {
         try {
-            localStorage.setItem(chavePerfis, JSON.stringify(lista))
+            gravarPerfisContaLocais(lista)
             setPerfis(lista)
             return true
         } catch {
@@ -305,7 +306,7 @@ export default function TelaPerfisSolo({ aoVoltar, aoContinuar, aoExcluir, nickC
     return <main className={`tela-perfis-solo${nickConta ? ' tela-perfis-conta' : ''}`}>
         <div className="cena-perfis-solo">
             <CabecalhoPerfilSolo aoVoltar={aoVoltar} selecaoPerfis rotuloVoltar={nickConta ? 'Sair' : undefined}
-                logoImagem={nickConta ? '/branding/biosdeck-logo-perfil.png' : undefined} />
+                logoImagem={nickConta ? '/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png' : undefined} />
             <section className="selecao-perfis-solo" aria-labelledby="titulo-perfis">
                 <div className="barra-perfis-solo">
                     <h1 id="titulo-perfis"><img src="/perfis-solo/titulo.svg" alt="Seus perfis" /></h1>

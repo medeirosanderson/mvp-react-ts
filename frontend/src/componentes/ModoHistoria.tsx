@@ -441,7 +441,7 @@ export default function ModoHistoria({ aoAbrirModoSolo, contaNick, aoSair, ativo
                 <section className="painel-entrada-historia">
                     <span className="sobretitulo-historia">CAATINGA · MODOS DE JOGO</span>
                     <h1 className="titulo-marca-acessivel">BiOsDeck</h1>
-                    <img className="logo-biosdeck" src="/branding/biosdeck-logo-menu-inicial.png" alt="BiOsDeck" />
+                    <img className="logo-biosdeck" src="/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png" alt="BiOsDeck" />
                     <p>Construa a vida, carta por carta.</p>
                     {erro && <p className="aviso-historia erro-historia" role="alert">{erro}</p>}
                     <div className="acoes-entrada-historia">

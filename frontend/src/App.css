@@ -24,3 +24,17 @@
     padding: 8px;
     font-size: 1rem;
 }
+
+.aviso-sincronizacao-perfis {
+    position: fixed;
+    z-index: 1200;
+    right: 16px;
+    bottom: 16px;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid #9b6b38;
+    background: #f5e6c9;
+    color: #33452d;
+    box-shadow: 0 4px 14px #1c241c55;
+    font: 600 .9rem/1.35 var(--fonte-interface);
+}

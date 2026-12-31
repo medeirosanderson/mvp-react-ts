@@ -1,6 +1,6 @@
 import { registrarPartidaSolo } from './dados/emblemasSolo'
 import { sincronizarResultadosIa } from './servicos/resultadosIa'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ModoHistoria from './componentes/ModoHistoria'
 import TelaPainelPerfilSolo from './componentes/TelaPainelPerfilSolo'
@@ -19,12 +19,16 @@ import { migrarPresetsSolo } from './dados/baralhosSolo'
 import { abandonarPartidaSoloApi } from './servicos/api'
 import TelaAcessoConta from './componentes/TelaAcessoConta'
 import { consultarSessaoContaApi, sairContaApi, type ContaSessao } from './servicos/contasApi'
+import { CHAVE_PERFIS_CONTA, EVENTO_PERFIS_CONTA_ALTERADOS, gravarPerfisContaLocais, lerPerfisContaLocais,
+    salvarPerfisContaApi, sincronizarPerfisContaApi } from './servicos/perfisContaApi'
 import './componentes/BotaoFecharPadronizado.css'
-
-const CHAVE_PERFIS_CONTA = 'biosdeck.perfisConta.v1'
 
 function App() {
     const [conta, setConta] = useState<ContaSessao | null>(null)
+    const [contaPendente, setContaPendente] = useState<ContaSessao | null>(null)
+    const [erroCargaPerfis, setErroCargaPerfis] = useState('')
+    const [sincronizacaoPendente, setSincronizacaoPendente] = useState(false)
+    const sincronizacaoPendenteRef = useRef(false)
     const [sessaoConsultada, setSessaoConsultada] = useState(false)
     const [modoSoloAberto, setModoSoloAberto] = useState(false)
     const [perfil, setPerfil] = useState<PerfilSolo | null>(null)
@@ -39,24 +43,43 @@ function App() {
     const [cartaBibliotecaId, setCartaBibliotecaId] = useState<string | null>(null)
     const idPartida = perfil?.partidaEmAndamentoId ?? null
 
-    function entrarNaConta(contaAtiva: ContaSessao) {
-        setConta(contaAtiva)
-        setModoSoloAberto(true)
+    function definirSincronizacaoPendente(pendente: boolean) {
+        sincronizacaoPendenteRef.current = pendente
+        setSincronizacaoPendente(pendente)
+    }
+
+    async function entrarNaConta(contaAtiva: ContaSessao) {
+        setContaPendente(contaAtiva)
+        setErroCargaPerfis('')
         try {
-            const dados: unknown = JSON.parse(localStorage.getItem(CHAVE_PERFIS_CONTA) ?? '[]')
-            const perfis: PerfilSolo[] = Array.isArray(dados) ? dados : []
+            const perfis: PerfilSolo[] = await sincronizarPerfisContaApi(lerPerfisContaLocais())
+            localStorage.setItem(CHAVE_PERFIS_CONTA, JSON.stringify(perfis))
             const existente = perfis.find(item => typeof item?.nome === 'string'
                 && item.nome.toLocaleLowerCase('pt-BR') === contaAtiva.nick.toLocaleLowerCase('pt-BR'))
+            setConta(contaAtiva)
+            setModoSoloAberto(true)
             setPerfil(existente ?? null)
+            setContaPendente(null)
+            definirSincronizacaoPendente(false)
         } catch {
-            setPerfil(null)
+            const perfilLocal = lerPerfisContaLocais().find(item => typeof item?.nome === 'string'
+                && item.nome.toLocaleLowerCase('pt-BR') === contaAtiva.nick.toLocaleLowerCase('pt-BR'))
+            if (perfilLocal) {
+                setConta(contaAtiva)
+                setModoSoloAberto(true)
+                setPerfil(perfilLocal)
+                setContaPendente(null)
+                definirSincronizacaoPendente(true)
+            } else {
+                setErroCargaPerfis('Não foi possível carregar o progresso salvo na sua conta. Tente novamente quando a conexão estiver disponível. Se o perfil ainda está em outro computador, abra o jogo nele primeiro para enviar o progresso antigo à conta.')
+            }
         }
     }
 
     useEffect(() => {
         let ativo = true
         void consultarSessaoContaApi()
-            .then(contaAtiva => { if (ativo && contaAtiva) entrarNaConta(contaAtiva) })
+            .then(async contaAtiva => { if (ativo && contaAtiva) await entrarNaConta(contaAtiva) })
             .catch(() => { if (ativo) setConta(null) })
             .finally(() => { if (ativo) setSessaoConsultada(true) })
         return () => { ativo = false }
@@ -64,9 +87,45 @@ function App() {
 
     useEffect(() => {
         if (!conta) return
+        let timer: number | undefined
+        let emCurso = false
+        let repetir = false
+        const sincronizar = async () => {
+            if (!navigator.onLine) { definirSincronizacaoPendente(true); return }
+            if (emCurso) { repetir = true; return }
+            emCurso = true
+            try {
+                await salvarPerfisContaApi(lerPerfisContaLocais())
+                const perfis = lerPerfisContaLocais()
+                setPerfil(atual => atual ? perfis.find(item => item.id === atual.id) ?? atual : atual)
+                definirSincronizacaoPendente(false)
+            } catch { definirSincronizacaoPendente(true) }
+            finally {
+                emCurso = false
+                if (repetir) { repetir = false; void sincronizar() }
+            }
+        }
+        const agendar = () => {
+            definirSincronizacaoPendente(true)
+            if (timer !== undefined) window.clearTimeout(timer)
+            timer = window.setTimeout(() => { void sincronizar() }, 350)
+        }
+        window.addEventListener(EVENTO_PERFIS_CONTA_ALTERADOS, agendar)
+        window.addEventListener('online', sincronizar)
+        const intervalo = window.setInterval(() => { if (sincronizacaoPendenteRef.current) void sincronizar() }, 30000)
+        return () => {
+            window.removeEventListener(EVENTO_PERFIS_CONTA_ALTERADOS, agendar)
+            window.removeEventListener('online', sincronizar)
+            if (timer !== undefined) window.clearTimeout(timer)
+            window.clearInterval(intervalo)
+        }
+    }, [conta])
+
+    useEffect(() => {
+        if (!conta) return
         const sincronizar = () => { void sincronizarResultadosIa(conta.id).then(() => {
             try {
-                const perfis: PerfilSolo[] = JSON.parse(localStorage.getItem(CHAVE_PERFIS_CONTA) ?? '[]')
+                const perfis: PerfilSolo[] = lerPerfisContaLocais()
                 if (Array.isArray(perfis)) setPerfil(atual => atual ? perfis.find(item => item.id === atual.id) ?? atual : atual)
             } catch { /* Perfil em memória segue válido se o cache estiver indisponível. */ }
         }) }
@@ -80,6 +139,8 @@ function App() {
         await sairContaApi()
         voltarAoCentro()
         setConta(null)
+        setContaPendente(null)
+        setErroCargaPerfis('')
     }
 
     function voltarAoCentro() {
@@ -97,18 +158,16 @@ function App() {
 
     function atualizarPerfilSolo(atualizado: PerfilSolo) {
         try {
-            const perfis: unknown = JSON.parse(localStorage.getItem(CHAVE_PERFIS_CONTA) ?? '[]')
-            if (Array.isArray(perfis)) localStorage.setItem(CHAVE_PERFIS_CONTA, JSON.stringify(
-                perfis.map(item => item?.id === atualizado.id ? atualizado : item)
-            ))
+            const perfis = lerPerfisContaLocais()
+            gravarPerfisContaLocais(perfis.map(item => item.id === atualizado.id ? atualizado : item))
         } catch { /* O perfil em memória continua disponível durante a sessão. */ }
         setPerfil(atualizado)
     }
 
     function atualizarPerfilLoja(atualizado: PerfilSolo) {
-        const perfis: PerfilSolo[] = JSON.parse(localStorage.getItem(CHAVE_PERFIS_CONTA) ?? '[]')
+        const perfis: PerfilSolo[] = lerPerfisContaLocais()
         if (!Array.isArray(perfis) || !perfis.some(item => item.id === atualizado.id)) throw new Error('Perfil não encontrado para salvar a compra.')
-        localStorage.setItem(CHAVE_PERFIS_CONTA, JSON.stringify(perfis.map(item => item.id === atualizado.id ? atualizado : item)))
+        gravarPerfisContaLocais(perfis.map(item => item.id === atualizado.id ? atualizado : item))
         setPerfil(atualizado)
     }
 
@@ -120,8 +179,20 @@ function App() {
 
     if (!sessaoConsultada) return <main className="tela-acesso-conta tela-carregando-acesso">
         <section className="painel-acesso-conta" aria-live="polite">
-            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-menu-inicial.png" alt="BiOsDeck" />
+            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png" alt="BiOsDeck" />
             <p className="descricao-acesso-conta">Verificando sua conta…</p>
+        </section>
+    </main>
+
+    if (contaPendente) return <main className="tela-acesso-conta tela-carregando-acesso">
+        <section className="painel-acesso-conta" aria-labelledby="titulo-sincronizacao-perfis" aria-live="polite">
+            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png" alt="BiOsDeck" />
+            <h1 id="titulo-sincronizacao-perfis">{erroCargaPerfis ? 'Seu progresso não carregou' : 'Sincronizando seu progresso…'}</h1>
+            {erroCargaPerfis && <>
+                <p className="erro-acesso-conta" role="alert">{erroCargaPerfis}</p>
+                <button className="botao-entrar-conta" type="button" onClick={() => void entrarNaConta(contaPendente)}>Tentar novamente</button>
+                <button className="alternar-modo-acesso" type="button" onClick={() => void encerrarSessao()}>Voltar ao login</button>
+            </>}
         </section>
     </main>
 
@@ -202,6 +273,7 @@ function App() {
             aoAbrirCarta={setCartaBibliotecaId}
             aoVoltar={() => setCartaBibliotecaId(null)}
         />}
+        {sincronizacaoPendente && <div className="aviso-sincronizacao-perfis" role="status">Progresso salvo neste dispositivo; aguardando sincronização com a conta.</div>}
     </>
 }
 

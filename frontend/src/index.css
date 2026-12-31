@@ -25,10 +25,13 @@ body,
 }
 
 /* Os cantos ficam fixos e só os trechos retos da moldura se estendem. */
+.painel-solo-modal-fundo > .painel-solo-modal-abandono,
 .painel-solo-painel > .painel-solo-folha,
 .expedicoes > .expedicoes-papel:not(.expedicao-detalhe-solo),
 .desafios-solo-cena .desafios-solo-pagina,
 .baralhos-solo-pagina.ranking-solo-pagina,
+.baralhos-solo-pagina:is(.loja-solo-pagina, .baralhos-solo-pagina-ampla),
+dialog.janela-solo:has(.baralhos-solo-colecao),
 .biblioteca-combos-modo-detalhe .biblioteca-combos-janela-detalhe > .biblioteca-combos-detalhe,
 dialog.janela-solo:has(.loja-solo-ficha, .baralhos-solo-ficha-modal, .painel-solo-janela-emblemas),
 .escolha-modo-solo-painel[aria-labelledby],

@@ -47,7 +47,7 @@
     margin: 0 auto;
 }
 .painel-perfil-solo .cabecalho-perfil-solo-acoes { inset-inline: 0; gap: 16px; }
-.painel-perfil-solo .cabecalho-perfil-solo-acoes > button { min-width: 132px; min-height: 48px; }
+.painel-perfil-solo .cabecalho-perfil-solo-acoes > button { min-width: 116px; min-height: 42px; padding: 5px 10px; }
 .painel-perfil-solo .cabecalho-perfil-solo-voltar { margin-right: auto; inset: auto; }
 @media (max-width: 1100px) {
     .painel-perfil-solo .cabecalho-perfil-solo { height: 144px; }
@@ -56,7 +56,7 @@
 }
 @media (max-width: 560px) {
     .painel-perfil-solo .cabecalho-perfil-solo-acoes { gap: 10px; flex-wrap: wrap; }
-    .painel-perfil-solo .cabecalho-perfil-solo-acoes > button { min-width: 0; padding: 6px; gap: 4px; font-size: .8rem; }
+    .painel-perfil-solo .cabecalho-perfil-solo-acoes > button { min-width: 0; min-height: 37px; padding: 5px 8px; gap: 4px; font-size: .76rem; }
     .painel-perfil-solo .cabecalho-perfil-solo-acoes > button :is(img,span:first-child) { display: none; }
 }
 
@@ -128,14 +128,16 @@
     line-height: 1.12;
     font-weight: 850;
 }
+.painel-solo-carreira h1 + .painel-solo-rotulos-xp { margin-top: 7px; }
 .painel-solo-rotulos-xp { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1px 8px; font-size: .94rem; }
 .painel-solo-rotulos-xp span { color: #5b5439; }
+.painel-solo-xp-progresso { justify-content: flex-end; }
 .painel-solo-carreira progress {
     appearance: none;
     display: block;
     width: 100%;
     height: 14px;
-    margin: 6px 0;
+    margin: 10px 0 6px;
     border: 0;
     border-radius: 999px;
     background: #203c24;
@@ -272,19 +274,15 @@
     display: grid;
     place-items: center;
     padding: 22px;
+    overflow: auto;
     background: #18251b78;
 }
 .painel-solo-modal-abandono {
     position: relative;
     width: min(100%, 650px);
     padding: clamp(30px, 4vw, 58px) clamp(25px, 4.5vw, 66px) 36px;
-    border: 4px solid #a64a21;
-    border-radius: 23px;
-    outline: 2px solid #f4d39b;
-    outline-offset: -10px;
     color: #254229;
     background: #f7e9c9 var(--papel) center / 334px 242px repeat;
-    box-shadow: 0 8px 0 #843918, 0 18px 50px #1d241d66;
     text-align: center;
 }
 .painel-solo-modal-abandono h2 { margin: 0 36px 24px; font: 700 clamp(1.65rem, 3vw, 2.35rem)/1.15 Georgia,serif; }
@@ -306,11 +304,23 @@
     line-height: 1;
 }
 .painel-solo-modal-acoes { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 31px; }
-.painel-solo-modal-acoes button { min-width: 190px; padding: 13px 21px; border-radius: 13px; font-weight: 800; }
+.painel-solo-modal-acoes button {
+    --ponta: 6px;
+    --linha-acao: #ffedc6cc;
+    position: relative;
+    overflow: visible;
+    min-width: min(190px, 100%);
+    padding: 13px 21px;
+    border-radius: 0;
+    font-weight: 800;
+    box-shadow: 0 2px 6px #2d1b1340;
+}
+.painel-solo-modal-acoes button:enabled:hover { filter: brightness(1.1); }
+.painel-solo-modal-acoes button:focus-visible { outline: 2px solid #254229; outline-offset: 4px; }
 .painel-solo-modal-manter { border: 2px solid #193020; color: #fff1d3; background: linear-gradient(#365b3b,#243f2a); }
 .painel-solo-modal-confirmar { border: 2px solid #732b1b; color: #fff1d3; background: #a63220; }
 .painel-solo-modal-acoes button:disabled,.painel-solo-modal-fechar:disabled { cursor: progress; opacity: .7; }
-@media(max-width:520px) { .painel-solo-modal-acoes { gap: 9px; } .painel-solo-modal-acoes button { width: 100%; } }
+@media(max-width:520px) { .painel-solo-modal-acoes button { width: 100%; } }
 
 /* O perfil mostra uma única fileira; a coleção completa fica no diálogo. */
 .painel-solo-conquistas-titulo { display:flex; align-items:center; justify-content:space-between; gap:12px; }

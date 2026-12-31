@@ -100,6 +100,13 @@
     --ponta:5px;
 }
 :is(.cabecalho-perfil-solo-acoes button,.conta-conectada-inicio button,.escolha-modo-solo-cabecalho button,.expedicoes header button,.duelo-historico-retorno,.biblioteca-combos-voltar,.acao-voltar-jogo,.botao-voltar-historia,.voltar-mesa-revelacao,.voltar-selecao-cartas,.voltar-menu-solo,.mesa-aberta header button,.mesa-confirmar button,.duelo-ia-topo-acoes button:first-child)::before,
+.painel-solo-modal-acoes button::before,
+:is(.baralhos-solo-pagina, .janela-solo) :is(
+    .baralhos-solo-botao-loja, .baralhos-solo-preset-numero, .baralhos-solo-editar-nome,
+    .baralhos-solo-acao-carta-flutuante, .baralhos-solo-saldo, .filtros-cartas-botao,
+    .filtros-cartas-painel header button, .loja-solo-compra > button,
+    .baralhos-solo-controles-modal button, .loja-solo-biblioteca, .baralhos-solo-biblioteca
+)::before,
 .painel-solo-menu :is(.painel-solo-principal, .painel-solo-secao)::before,
 .mesa-topo :is(.mesa-periodo, .mesa-recursos) > :is(.mesa-selo, .objetivos-flutuantes-historia)::before,
 .mesa-jogo .area-mao :is(.mesa-acoes, .acoes-carta-mao) > .botao::before,

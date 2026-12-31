@@ -18,7 +18,7 @@ export default defineConfig({
       hash.update(readFileSync(resolve('pwa-worker.js')))
       for (const arquivo of todos.sort()) { hash.update(relative(dist, arquivo)); hash.update(readFileSync(arquivo)) }
       const recursos = todos.map(p => '/' + relative(dist, p).replaceAll('\\', '/')).filter(p =>
-        p === '/index.html' || p === '/manifest.webmanifest' || p.startsWith('/assets/') || p.startsWith('/pwa/') || p.startsWith('/cartas/guache-otimizada/') || p.startsWith('/duelo/') || p.startsWith('/icones/') || p.includes('-otimizada.webp') || p === '/branding/biosdeck-logo-menu-inicial.png')
+        p === '/index.html' || p === '/manifest.webmanifest' || p.startsWith('/assets/') || p.startsWith('/pwa/') || p.startsWith('/cartas/guache-otimizada/') || p.startsWith('/duelo/') || p.startsWith('/icones/') || p.includes('-otimizada.webp') || p.startsWith('/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.'))
       const revisoes = Object.fromEntries(recursos.map(caminho => [caminho, createHash('sha256').update(readFileSync(resolve(dist, '.' + caminho))).digest('hex')]))
       const worker = readFileSync(resolve('pwa-worker.js'), 'utf8')
         .replace('__VERSION__', hash.digest('hex').slice(0, 16)).replace('__RECURSOS__', JSON.stringify(recursos)).replace('__REVISOES__', JSON.stringify(revisoes))

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 test('login e cadastro usam uma única logo maior no alto e dentro do pergaminho', async () => {
     const componente = await readFile(new URL('../src/componentes/TelaAcessoConta.tsx', import.meta.url), 'utf8')
     const estilos = await readFile(new URL('../src/componentes/TelaAcessoConta.css', import.meta.url), 'utf8')
-    assert.match(componente, /<section className=\{`painel-acesso-conta[^\n]+>\s*<img className="logo-acesso-conta" src="\/branding\/biosdeck-logo-perfil\.png"/)
+    assert.match(componente, /<section className=\{`painel-acesso-conta[^\n]+>\s*<img className="logo-acesso-conta" src="\/branding\/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes\.png"/)
     assert.equal((componente.match(/className="logo-acesso-conta"/g) ?? []).length, 1)
     assert.match(estilos, /\.logo-acesso-conta\s*\{[^}]*width:\s*clamp\(190px, 16vw, 250px\)/s)
     assert.match(estilos, /\.painel-acesso-conta\s*\{[^}]*transform:\s*translateY\(-4dvh\)/s)

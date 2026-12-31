@@ -142,7 +142,7 @@ export function PainelPerfilSolo({
 
     return <main className={`painel-perfil-solo painel-solo-cena fundo-telas-solo${contaAtiva ? ' painel-perfil-conta' : ''}`}>
         <CabecalhoPerfilSolo aoVoltar={() => contaAtiva ? setConfirmacaoSaida(true) : aoVoltar()} rotuloVoltar={contaAtiva ? 'Sair' : 'Voltar aos perfis'}
-            logoImagem={contaAtiva ? '/branding/biosdeck-logo-perfil.png' : undefined} aoAbrirBiblioteca={aoAbrirBiblioteca}
+            logoImagem={contaAtiva ? '/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png' : undefined} aoAbrirBiblioteca={aoAbrirBiblioteca}
             voltandoIndisponivel={salvando} />
 
         <div className="painel-solo-painel">
@@ -156,11 +156,9 @@ export function PainelPerfilSolo({
                         <h1 id="nome-painel-perfil" title={perfil.nome}>{perfil.nome}</h1>
                         <div className="painel-solo-rotulos-xp">
                             <strong>XP de carreira</strong>
-                            <span>{numero.format(xp)} XP acumulados</span>
                         </div>
                         <progress aria-label={progresso.proximo === null ? 'Nível máximo alcançado' : `Progresso para o nível ${progresso.nivel + 1}`} value={progresso.percentual} max={100} />
-                        <div className="painel-solo-rotulos-xp">
-                            <span>{progresso.proximo === null ? 'Nível máximo' : `Nível ${progresso.nivel + 1}`}</span>
+                        <div className="painel-solo-rotulos-xp painel-solo-xp-progresso">
                             <strong>{progresso.proximo === null ? `${numero.format(xp)} XP` : `${numero.format(progresso.atual)} / ${numero.format(progresso.necessario)} XP`}</strong>
                         </div>
                     </div>

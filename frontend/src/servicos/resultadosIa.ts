@@ -1,4 +1,5 @@
 import { fetchApi } from './urlApi.ts'
+import { gravarPerfisContaLocais, lerPerfisContaLocais } from './perfisContaApi.ts'
 import type { DueloEstado } from '../dados/dueloIaPartida.mjs'
 
 export type RegistroDueloIa = {
@@ -101,14 +102,14 @@ export async function sincronizarResultadosIa(contaId: string): Promise<void> {
                 const perfilId = (atual as RegistroDueloIa & { perfilId?: string }).perfilId
                 if (perfilId) {
                     try {
-                        const perfis = JSON.parse(localStorage.getItem('biosdeck.perfisConta.v1') ?? '[]')
-                        if (Array.isArray(perfis)) localStorage.setItem('biosdeck.perfisConta.v1', JSON.stringify(perfis.map(p => {
+                        const perfis = lerPerfisContaLocais()
+                        if (Array.isArray(perfis)) gravarPerfisContaLocais(perfis.map(p => {
                             if (p?.id !== perfilId) return p
                             const creditados: string[] = Array.isArray(p.duelosIaBonusIds) ? p.duelosIaBonusIds : []
                             if (creditados.includes(registro.id)) return p
                             return { ...p, xp: (Number(p.xp) || 0) + xpGanho,
                                 moedas: (Number(p.moedas) || 0) + moedasGanhas, duelosIaBonusIds: [...creditados, registro.id] }
-                        })))
+                        }))
                     } catch { /* Histórico permanece e pode mostrar a recompensa mesmo se o perfil não estiver no armazenamento. */ }
                 }
             }

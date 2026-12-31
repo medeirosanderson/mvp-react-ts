@@ -12,7 +12,7 @@ test('os fundos preservam as dimensões e a marca e os retratos preservam a tran
         dimensoesWebpSemPerda(caminho)
     }
     for (const caminho of [
-        'branding/biosdeck-logo.webp', 'historia/personagens/renato.webp', 'historia/personagens/potira.webp',
+        'branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.webp', 'historia/personagens/renato.webp', 'historia/personagens/potira.webp',
         'historia/personagens/joana.webp', 'historia/personagens/helena.webp', 'historia/personagens/antonio.webp',
     ]) {
         assert.equal(dimensoesWebpSemPerda(caminho).possuiAlfa, true, caminho)

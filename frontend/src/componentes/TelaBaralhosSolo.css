@@ -335,3 +335,25 @@
 
 
 .baralhos-solo-biblioteca { justify-self:start; margin:8px 0; }
+
+/* As listas continuam com rolagem própria dentro da moldura. */
+:is(.baralhos-solo-pagina, .janela-solo) :is(.baralhos-solo-painel, .filtros-cartas-painel) {
+    border-radius: 0;
+    border-image: url('./moldura-painel.svg') 12 / 8px / 5px stretch;
+}
+.janela-solo-ampla:has(.baralhos-solo-colecao) .janela-solo-conteudo { padding: 6px; }
+:is(.baralhos-solo-pagina, .janela-solo) :is(
+    .baralhos-solo-botao-loja, .baralhos-solo-preset-numero, .baralhos-solo-editar-nome,
+    .baralhos-solo-acao-carta-flutuante, .baralhos-solo-saldo, .filtros-cartas-botao,
+    .filtros-cartas-painel header button, .loja-solo-compra > button,
+    .baralhos-solo-controles-modal button, .loja-solo-biblioteca, .baralhos-solo-biblioteca
+) {
+    --ponta: 6px;
+    border-radius: 0;
+    overflow: visible;
+    &:not(.baralhos-solo-acao-carta-flutuante) { position: relative; }
+    &:is(.baralhos-solo-botao-loja, .baralhos-solo-preset-numero.ativo, .baralhos-solo-saldo,
+        .filtros-cartas-botao, .loja-solo-compra > button:enabled, .baralhos-solo-controles-modal button,
+        .loja-solo-biblioteca, .baralhos-solo-biblioteca) { --linha-acao: #ffedc6cc; }
+    &:is(.baralhos-solo-preset-numero, .baralhos-solo-acao-carta-flutuante, .baralhos-solo-editar-nome) { --ponta: 4px; }
+}

@@ -72,7 +72,7 @@ export default function TelaNomesJogadores({
             <section className="painel-inicial painel-nomes" aria-labelledby="titulo-inicio">
                 <button className="voltar-menu-solo" type="button" onClick={aoVoltarAoMenu}>← Voltar</button>
                 <span className="sobretitulo-solo">MODO SOLO · CAATINGA</span>
-                <h1 id="titulo-inicio" className="titulo-logo-solo"><img src="/branding/biosdeck-logo.webp" alt="BiOsDeck" /></h1>
+                <h1 id="titulo-inicio" className="titulo-logo-solo"><img src="/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.webp" alt="BiOsDeck" /></h1>
                 <p className="texto-inicial">Construa um ecossistema da Caatinga usando fauna, vegetação e clima a seu favor.</p>
 
                 <CampoNomeJogador

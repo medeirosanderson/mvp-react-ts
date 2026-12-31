@@ -12,7 +12,7 @@ import './TelaAcessoConta.css'
 
 type ModoAcesso = 'entrar' | 'cadastro'
 
-export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta: ContaSessao) => void }) {
+export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta: ContaSessao) => Promise<void> | void }) {
     const [modo, setModo] = useState<ModoAcesso>('entrar')
     const [nick, setNick] = useState('')
     const [senha, setSenha] = useState('')
@@ -33,7 +33,7 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
         }
         setOcupado(true)
         try {
-            aoAutenticar(await entrarComGoogleApi(credential))
+            await aoAutenticar(await entrarComGoogleApi(credential))
         } catch (falha) {
             if (falha instanceof ErroContaApi && falha.codigo === 'GOOGLE_NAO_VINCULADO') {
                 setModo('cadastro')
@@ -82,13 +82,13 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
         setOcupado(true)
         try {
             if (modo === 'entrar') {
-                aoAutenticar(await entrarContaApi(nick, senha))
+                await aoAutenticar(await entrarContaApi(nick, senha))
                 return
             }
             if (!idTokenGoogle) throw new Error('Continue com o Google para vincular sua conta antes de finalizar o cadastro.')
             if (!requisitosSenha.valida) throw new Error('A senha precisa cumprir todos os requisitos exibidos antes de criar a conta.')
             if (senha !== confirmarSenha) throw new Error('As senhas não conferem.')
-            aoAutenticar(await cadastrarContaApi(nick, senha, idTokenGoogle))
+            await aoAutenticar(await cadastrarContaApi(nick, senha, idTokenGoogle))
         } catch (falha) {
             setErro(falha instanceof Error ? falha.message : 'Não foi possível concluir o acesso.')
         } finally {
@@ -107,7 +107,7 @@ export default function TelaAcessoConta({ aoAutenticar }: { aoAutenticar: (conta
 
     return <main className="tela-acesso-conta">
         <section className={`painel-acesso-conta ${modo === 'cadastro' ? 'painel-acesso-cadastro' : 'painel-acesso-login'}`} aria-labelledby="titulo-acesso-conta">
-            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-perfil.png" alt="BiOsDeck" />
+            <img className="logo-acesso-conta" src="/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png" alt="BiOsDeck" />
             <img className="ornamento-acesso ornamento-acesso-superior" src="/duelo/icone-ramo-composicao.png" alt="" aria-hidden="true" />
             <img className="ornamento-acesso ornamento-acesso-inferior" src="/duelo/icone-ramo-composicao.png" alt="" aria-hidden="true" />
             <h1 id="titulo-acesso-conta">{modo === 'entrar' ? 'Entrar na sua conta' : 'Criar sua conta'}</h1>

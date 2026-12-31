@@ -41,6 +41,8 @@ export type PerfilSolo = {
     presetAtivoId?: string
     partidaEmAndamentoId?: number
     slot?: number
+    duelosIaBonusIds?: string[]
+    atualizadoEm?: number
 }
 
 export function distribuirPerfisSolo(perfis: readonly PerfilSolo[]) {

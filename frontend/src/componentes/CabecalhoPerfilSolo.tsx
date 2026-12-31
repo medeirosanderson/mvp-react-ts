@@ -13,7 +13,7 @@ export default function CabecalhoPerfilSolo({
     aoVoltar, rotuloVoltar = 'Voltar', voltandoIndisponivel = false, selecaoPerfis = false, aoAbrirBiblioteca, logoImagem,
 }: Props) {
     return <header className={`cabecalho-perfil-solo${selecaoPerfis ? ' cabecalho-perfil-solo-selecao' : ''}`} aria-label="BiOsDeck">
-        <img className="cabecalho-perfil-solo-logo-imagem" src={logoImagem ?? '/branding/biosdeck-logo-perfil.png'} alt="BiOsDeck" />
+        <img className="cabecalho-perfil-solo-logo-imagem" src={logoImagem ?? '/branding/biosdeck-logo-xilogravura-verde-cobre-folhas-verdes.png'} alt="BiOsDeck" />
         <div className="cabecalho-perfil-solo-acoes">
             <button type="button" className={`cabecalho-perfil-solo-voltar${rotuloVoltar === 'Sair' ? ' cabecalho-perfil-solo-sair' : ''}`} onClick={aoVoltar}
                 aria-label={rotuloVoltar} disabled={voltandoIndisponivel}>
