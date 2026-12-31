@@ -28,7 +28,8 @@ public class ResultadoIaLocalControlador {
     public record Autorizacao(String dificuldade, String partidaId) {}
     public record Passe(String id) {}
     public record Recompensa(String partidaId, String dificuldade, String vencedor, int pontosJogador, int pontosIa,
-            boolean bonusValidado, int xpGanho, int moedasGanhas, java.time.Instant recebidoEm) {}
+            boolean bonusValidado, int xpGanho, int moedasGanhas, int xpPorPontuacao, int moedasPorPontuacao,
+            int bonusVitoriaXp, int bonusVitoriaMoedas, java.time.Instant recebidoEm) {}
     @PostMapping("/autorizacoes")
     public ResponseEntity<Passe> autorizar(@RequestBody Autorizacao dados, HttpServletRequest request) {
         String contaId = contaAutenticada(request);
@@ -57,12 +58,15 @@ public class ResultadoIaLocalControlador {
                 && Duration.between(passe.getCriadaEm(), java.time.Instant.now()).toDays() <= 30;
         }
         boolean bonusValidado = passeValido && dados.vencedor().equals("jogador");
-        int xp = passeValido ? (Math.max(0, dados.pontosJogador()) / 10) * 5
-            + (bonusValidado ? xp(dados.dificuldade()) : 0) : 0;
-        int moedas = passeValido ? (Math.max(0, dados.pontosJogador()) / 5) * 2
-            + (bonusValidado ? moedas(dados.dificuldade()) : 0) : 0;
+        int xpPorPontuacao = passeValido ? (Math.max(0, dados.pontosJogador()) / 10) * 5 : 0;
+        int moedasPorPontuacao = passeValido ? (Math.max(0, dados.pontosJogador()) / 5) * 2 : 0;
+        int bonusVitoriaXp = bonusValidado ? xp(dados.dificuldade()) : 0;
+        int bonusVitoriaMoedas = bonusValidado ? moedas(dados.dificuldade()) : 0;
+        int xp = xpPorPontuacao + bonusVitoriaXp;
+        int moedas = moedasPorPontuacao + bonusVitoriaMoedas;
         var salvo = resultados.save(new ResultadoIaLocal(contaId, dados.id(), dados.vencedor(), dados.pontosJogador(),
-            dados.pontosIa(), dados.versao(), dados.dificuldade(), bonusValidado, xp, moedas));
+            dados.pontosIa(), dados.versao(), dados.dificuldade(), bonusValidado, xp, moedas,
+            xpPorPontuacao, moedasPorPontuacao, bonusVitoriaXp, bonusVitoriaMoedas));
         if (passeValido) { passe.marcarUsada(); autorizacoes.save(passe); }
         return ResponseEntity.ok(resposta(salvo));
     }
@@ -75,7 +79,8 @@ public class ResultadoIaLocalControlador {
     }
     private Recompensa resposta(ResultadoIaLocal r) {
         return new Recompensa(r.getPartidaId(), r.getDificuldade(), r.getVencedor(), r.getPontosJogador(),
-            r.getPontosIa(), r.isBonusValidado(), r.getXpGanho(), r.getMoedasGanhas(), r.getRecebidoEm());
+            r.getPontosIa(), r.isBonusValidado(), r.getXpGanho(), r.getMoedasGanhas(), r.getXpPorPontuacao(),
+            r.getMoedasPorPontuacao(), r.getBonusVitoriaXp(), r.getBonusVitoriaMoedas(), r.getRecebidoEm());
     }
     private String contaAutenticada(HttpServletRequest request) {
         var sessao = request.getSession(false);

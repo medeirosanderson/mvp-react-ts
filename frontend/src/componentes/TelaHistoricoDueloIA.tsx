@@ -8,6 +8,15 @@ import CartoesExpedicao from './CartoesExpedicao'
 
 export type RegistroHistorico = ({ modo: 'sabia' } & RegistroDueloIa) | RegistroPartidaSolo
 
+function textoRecompensa(registro: RegistroDueloIa) {
+    if (registro.bonusValidado && (registro.bonusVitoriaXp ?? 0) > 0 && (registro.bonusVitoriaMoedas ?? 0) > 0) {
+        return `Bônus de vitória: +${registro.bonusVitoriaXp} XP · +${registro.bonusVitoriaMoedas} moedas. Total recebido: +${registro.xpGanho} XP · +${registro.moedasGanhas} moedas.`
+    }
+    if (registro.bonusValidado) return `Bônus validado · total salvo: +${registro.xpGanho} XP · +${registro.moedasGanhas} moedas.`
+    if (registro.xpGanho > 0 || registro.moedasGanhas > 0) return `Recompensa por pontuação: +${registro.xpGanho} XP · +${registro.moedasGanhas} moedas.`
+    return 'Resultado salvo · aguardando conexão e verificação'
+}
+
 export default function TelaHistoricoDueloIA({ contaId, perfilId, aoVoltar }: { contaId: string; perfilId: string; aoVoltar: () => void }) {
     const [pagina, setPagina] = useState(1)
     const solo = () => lerProgressoCarreiraSolo(perfilId).historicoPartidas.map(partida => partida satisfies RegistroHistorico)
@@ -40,9 +49,8 @@ export default function TelaHistoricoDueloIA({ contaId, perfilId, aoVoltar }: { 
     if (selecionado?.modo === 'sabia' && selecionado.estado?.jogador && selecionado.estado.ia) return <main className="duelo-historico-cena duelo-ia-tela duelo-ia-resultado">
 
         <div className="duelo-ia-conteudo">
-            {(selecionado.bonusValidado || !selecionado.sincronizado) && <div className="duelo-historico-recompensa">{selecionado.bonusValidado
-                ? `Bônus validado · +${selecionado.xpGanho} XP · +${selecionado.moedasGanhas} moedas`
-                : 'Resultado salvo · aguardando conexão e verificação'}</div>}
+            {(selecionado.bonusValidado || !selecionado.sincronizado || selecionado.xpGanho > 0 || selecionado.moedasGanhas > 0)
+                && <div className="duelo-historico-recompensa">{textoRecompensa(selecionado)}</div>}
             <ResultadoDuelo estado={selecionado.estado} jogador={selecionado.estado.jogador} ia={selecionado.estado.ia}
                 aoVoltar={() => setSelecionado(null)} />
         </div>

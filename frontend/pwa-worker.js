@@ -50,10 +50,20 @@ self.addEventListener('install', event => {
     event.waitUntil(instalarRecursos().then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
-    event.waitUntil(Promise.all([
-        self.clients.claim(),
-        caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('biosdeck-pwa-') && key !== CACHE).map(key => caches.delete(key))))
-    ]));
+    event.waitUntil((async () => {
+        const chaves = await caches.keys();
+        const anteriores = chaves.filter(key => key.startsWith('biosdeck-pwa-') && key !== CACHE);
+        await self.clients.claim();
+        // Clientes que ainda executam o bundle anterior não conhecem o novo
+        // evento de controllerchange. Navegue-os para que recebam o HTML atual.
+        if (anteriores.length) {
+            const paginas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+            for (const pagina of paginas) {
+                try { void pagina.navigate(pagina.url).catch(() => null); } catch { /* a página pode estar fechando */ }
+            }
+        }
+        await Promise.all(anteriores.map(key => caches.delete(key)));
+    })());
 });
 self.addEventListener('message', event => {
     if (event.data === 'ATIVAR_ATUALIZACAO') self.skipWaiting();

@@ -1,20 +1,27 @@
 export function observarAtualizacoes(registro, documento, aoDisponibilizar = () => {}) {
     let encerrado = false
     let verificando = false
+    let workerAcionado
+    const janela = documento.defaultView
+    const serviceWorker = janela?.navigator?.serviceWorker
 
-    const publicarSeDisponivel = () => {
-        if (!encerrado && registro.waiting && documento.defaultView?.navigator?.serviceWorker?.controller) {
-            aoDisponibilizar(registro.waiting)
-        }
+    const ativarSeDisponivel = () => {
+        const aguardando = registro.waiting
+        if (encerrado || !aguardando || !serviceWorker?.controller || aguardando === workerAcionado) return
+        workerAcionado = aguardando
+        aoDisponibilizar(aguardando)
+        // O worker novo já sabe pular a espera no install. A mensagem cobre
+        // instalações antigas que ainda dependem do comando do cliente.
+        aguardando.postMessage?.('ATIVAR_ATUALIZACAO')
     }
 
     const aoEncontrarAtualizacao = () => {
         const instalando = registro.installing
         if (!instalando) return
         const aoMudarEstado = () => {
-            if (instalando.state === 'installed') publicarSeDisponivel()
+            if (instalando.state === 'installed') ativarSeDisponivel()
             if (instalando.state === 'installed' || instalando.state === 'redundant') {
-                instalando.removeEventListener('statechange', aoMudarEstado)
+                instalando.removeEventListener?.('statechange', aoMudarEstado)
             }
         }
         instalando.addEventListener?.('statechange', aoMudarEstado)
@@ -22,31 +29,24 @@ export function observarAtualizacoes(registro, documento, aoDisponibilizar = () 
     }
 
     const verificar = async () => {
-        if (encerrado || verificando || documento.visibilityState === 'hidden') return
+        if (encerrado || verificando) return
         verificando = true
         try {
             await registro.update()
-            publicarSeDisponivel()
+            ativarSeDisponivel()
         } catch {
-            // Uma falha de rede não deve interromper o jogo nem a checagem seguinte.
+            // A próxima abertura fará uma nova tentativa se a rede falhar aqui.
         } finally {
             verificando = false
         }
     }
 
-    const aoVoltar = () => { void verificar() }
     registro.addEventListener?.('updatefound', aoEncontrarAtualizacao)
-    documento.addEventListener('visibilitychange', aoVoltar)
-    documento.defaultView?.addEventListener('focus', aoVoltar)
-    const intervalo = globalThis.setInterval(aoVoltar, 60_000)
-    publicarSeDisponivel()
+    ativarSeDisponivel()
     void verificar()
 
     return () => {
         encerrado = true
-        globalThis.clearInterval(intervalo)
         registro.removeEventListener?.('updatefound', aoEncontrarAtualizacao)
-        documento.removeEventListener('visibilitychange', aoVoltar)
-        documento.defaultView?.removeEventListener('focus', aoVoltar)
     }
 }

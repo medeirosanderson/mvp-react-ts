@@ -16,10 +16,15 @@ public class ResultadoIaLocal {
     @Column private boolean bonusValidado;
     @Column private int xpGanho;
     @Column private int moedasGanhas;
+    @Column private int xpPorPontuacao;
+    @Column private int moedasPorPontuacao;
+    @Column private int bonusVitoriaXp;
+    @Column private int bonusVitoriaMoedas;
     private Instant recebidoEm;
     protected ResultadoIaLocal() {}
     public ResultadoIaLocal(String contaId, String partidaId, String vencedor, int pontosJogador, int pontosIa, int versao,
-            String dificuldade, boolean bonusValidado, int xpGanho, int moedasGanhas) {
+            String dificuldade, boolean bonusValidado, int xpGanho, int moedasGanhas, int xpPorPontuacao,
+            int moedasPorPontuacao, int bonusVitoriaXp, int bonusVitoriaMoedas) {
         this.id = contaId + ":" + partidaId;
         this.contaId = contaId;
         this.vencedor = vencedor;
@@ -30,6 +35,10 @@ public class ResultadoIaLocal {
         this.bonusValidado = bonusValidado;
         this.xpGanho = xpGanho;
         this.moedasGanhas = moedasGanhas;
+        this.xpPorPontuacao = xpPorPontuacao;
+        this.moedasPorPontuacao = moedasPorPontuacao;
+        this.bonusVitoriaXp = bonusVitoriaXp;
+        this.bonusVitoriaMoedas = bonusVitoriaMoedas;
         this.recebidoEm = Instant.now();
     }
     public String getId() { return id; }
@@ -42,5 +51,9 @@ public class ResultadoIaLocal {
     public boolean isBonusValidado() { return bonusValidado; }
     public int getXpGanho() { return xpGanho; }
     public int getMoedasGanhas() { return moedasGanhas; }
+    public int getXpPorPontuacao() { return xpPorPontuacao; }
+    public int getMoedasPorPontuacao() { return moedasPorPontuacao; }
+    public int getBonusVitoriaXp() { return bonusVitoriaXp; }
+    public int getBonusVitoriaMoedas() { return bonusVitoriaMoedas; }
     public Instant getRecebidoEm() { return recebidoEm; }
 }

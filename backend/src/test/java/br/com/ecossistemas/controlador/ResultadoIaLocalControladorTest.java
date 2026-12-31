@@ -73,11 +73,15 @@ class ResultadoIaLocalControladorTest {
         var controlador = new ResultadoIaLocalControlador(resultados, contas, autorizacoes);
         var sessao = proxy(jakarta.servlet.http.HttpSession.class, (p,m,a) -> "A");
         var request = proxy(jakarta.servlet.http.HttpServletRequest.class, (p,m,a) -> sessao);
-        var dados = new ResultadoIaLocalControlador.Resultado("A", id, "passe", "medio", "jogador", 40, 20, 1);
+        var dados = new ResultadoIaLocalControlador.Resultado("A", id, "passe", "medio", "jogador", 81, 54, 1);
         var resposta = controlador.registrar(dados, request).getBody();
         assertTrue(resposta.bonusValidado());
-        assertEquals(45, resposta.xpGanho());
-        assertEquals(28, resposta.moedasGanhas());
+        assertEquals(65, resposta.xpGanho());
+        assertEquals(44, resposta.moedasGanhas());
+        assertEquals(40, resposta.xpPorPontuacao());
+        assertEquals(32, resposta.moedasPorPontuacao());
+        assertEquals(25, resposta.bonusVitoriaXp());
+        assertEquals(12, resposta.bonusVitoriaMoedas());
         assertTrue(passe.isUsada());
 
         var semPasse = new ResultadoIaLocalControlador.Resultado("A", "123e4567-e89b-12d3-a456-426614174001", null, "divindade", "jogador", 80, 20, 1);
@@ -85,6 +89,21 @@ class ResultadoIaLocalControladorTest {
         assertFalse(offline.bonusValidado());
         assertEquals(0, offline.xpGanho());
         assertEquals(0, offline.moedasGanhas());
+    }
+
+    @Test void bonusDeVitoriaUsaOsValoresAprovadosEmCadaDificuldade() {
+        int[][] esperados = {{13, 6}, {25, 12}, {43, 18}, {60, 30}};
+        String[] dificuldades = {"facil", "medio", "dificil", "divindade"};
+        for (int i = 0; i < dificuldades.length; i++) {
+            var resposta = registrarVitoriaComPasse(dificuldades[i], i);
+            assertTrue(resposta.bonusValidado());
+            assertEquals(esperados[i][0], resposta.xpGanho(), dificuldades[i]);
+            assertEquals(esperados[i][1], resposta.moedasGanhas(), dificuldades[i]);
+            assertEquals(esperados[i][0], resposta.bonusVitoriaXp(), dificuldades[i]);
+            assertEquals(esperados[i][1], resposta.bonusVitoriaMoedas(), dificuldades[i]);
+            assertEquals(0, resposta.xpPorPontuacao());
+            assertEquals(0, resposta.moedasPorPontuacao());
+        }
     }
 
     @Test void derrotaOnlineRecebeRecompensaBaseSemBonusDeVitoria() {
@@ -105,5 +124,26 @@ class ResultadoIaLocalControladorTest {
         assertFalse(resposta.bonusValidado());
         assertEquals(10, resposta.xpGanho());
         assertEquals(8, resposta.moedasGanhas());
+        assertEquals(10, resposta.xpPorPontuacao());
+        assertEquals(8, resposta.moedasPorPontuacao());
+        assertEquals(0, resposta.bonusVitoriaXp());
+        assertEquals(0, resposta.bonusVitoriaMoedas());
+    }
+
+    private static ResultadoIaLocalControlador.Recompensa registrarVitoriaComPasse(String nivel, int indice) {
+        var contas = proxy(br.com.ecossistemas.repositorio.ContaJogadorRepositorio.class, (p,m,a) -> true);
+        var id = "123e4567-e89b-12d3-a456-42661417400" + indice;
+        var passe = new br.com.ecossistemas.modelo.AutorizacaoDueloIa("passe-" + nivel, "A", nivel, id);
+        var autorizacoes = proxy(br.com.ecossistemas.repositorio.AutorizacaoDueloIaRepositorio.class, (p,m,a) -> {
+            if (m.getName().equals("findById")) return java.util.Optional.of(passe);
+            return a == null || a.length == 0 ? null : a[0];
+        });
+        var resultados = proxy(br.com.ecossistemas.repositorio.ResultadoIaLocalRepositorio.class, (p,m,a) ->
+            m.getName().equals("save") ? a[0] : false);
+        var controlador = new ResultadoIaLocalControlador(resultados, contas, autorizacoes);
+        var sessao = proxy(jakarta.servlet.http.HttpSession.class, (p,m,a) -> "A");
+        var request = proxy(jakarta.servlet.http.HttpServletRequest.class, (p,m,a) -> sessao);
+        return controlador.registrar(new ResultadoIaLocalControlador.Resultado("A", id, "passe-" + nivel, nivel,
+            "jogador", 0, 0, 1), request).getBody();
     }
 }

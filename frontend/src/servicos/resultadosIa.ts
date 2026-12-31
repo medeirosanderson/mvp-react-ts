@@ -7,8 +7,10 @@ export type RegistroDueloIa = {
     dificuldade: 'facil' | 'medio' | 'dificil' | 'divindade'; versao: number; estado?: DueloEstado
     criadoEm: string; autorizacaoId?: string; sincronizado: boolean; bonusValidado: boolean
     xpGanho: number; moedasGanhas: number
+    xpPorPontuacao?: number; moedasPorPontuacao?: number; bonusVitoriaXp?: number; bonusVitoriaMoedas?: number
 }
 const chave = (contaId: string) => `biosdeck.resultadosIa.v2.${contaId}`
+export const EVENTO_RESULTADO_IA_SINCRONIZADO = 'biosdeck:resultado-ia-sincronizado'
 function ler(contaId: string): RegistroDueloIa[] {
     try {
         const atual = localStorage.getItem(chave(contaId))
@@ -54,14 +56,17 @@ export async function consultarHistoricoDueloIa(contaId: string): Promise<Regist
     try {
         const resposta = await fetchApi('/api/conta/resultados-ia', { credentials: 'same-origin' })
         if (!resposta.ok) return listarHistoricoDueloIa(contaId)
-        const remoto = await resposta.json() as { partidaId: string; dificuldade: RegistroDueloIa['dificuldade']; vencedor: RegistroDueloIa['vencedor']; pontosJogador: number; pontosIa: number; bonusValidado: boolean; xpGanho: number; moedasGanhas: number; recebidoEm: string }[]
+        const remoto = await resposta.json() as { partidaId: string; dificuldade: RegistroDueloIa['dificuldade']; vencedor: RegistroDueloIa['vencedor']; pontosJogador: number; pontosIa: number; bonusValidado: boolean; xpGanho: number; moedasGanhas: number; xpPorPontuacao?: number; moedasPorPontuacao?: number; bonusVitoriaXp?: number; bonusVitoriaMoedas?: number; recebidoEm: string }[]
         const locais = ler(contaId)
         const combinados = remoto.map(item => {
             const local = locais.find(r => r.id === item.partidaId)
             return { id: item.partidaId, vencedor: item.vencedor, pontosJogador: item.pontosJogador, pontosIa: item.pontosIa,
                 dificuldade: item.dificuldade, versao: 1, estado: local?.estado, criadoEm: item.recebidoEm,
                 autorizacaoId: local?.autorizacaoId, sincronizado: true, bonusValidado: item.bonusValidado,
-                xpGanho: item.xpGanho, moedasGanhas: item.moedasGanhas, ...(local && 'perfilId' in local ? { perfilId: (local as RegistroDueloIa & { perfilId?: string }).perfilId } : {}) } satisfies RegistroDueloIa
+                xpGanho: item.xpGanho, moedasGanhas: item.moedasGanhas, xpPorPontuacao: item.xpPorPontuacao,
+                moedasPorPontuacao: item.moedasPorPontuacao, bonusVitoriaXp: item.bonusVitoriaXp,
+                bonusVitoriaMoedas: item.bonusVitoriaMoedas,
+                ...(local && 'perfilId' in local ? { perfilId: (local as RegistroDueloIa & { perfilId?: string }).perfilId } : {}) } satisfies RegistroDueloIa
         })
         const remotosIds = new Set(combinados.map(r => r.id))
         const historico = [...locais.filter(r => !remotosIds.has(r.id)), ...combinados]
@@ -82,18 +87,29 @@ export async function autorizarDueloIa(dificuldade: RegistroDueloIa['dificuldade
     } catch { return null }
 }
 
-const emCurso = new Set<string>()
-export async function sincronizarResultadosIa(contaId: string): Promise<void> {
-    if (emCurso.has(contaId)) return
-    emCurso.add(contaId)
+const emCurso = new Map<string, Promise<void>>()
+export function sincronizarResultadosIa(contaId: string, partidaPrioritaria?: string): Promise<void> {
+    const existente = emCurso.get(contaId)
+    if (existente) return partidaPrioritaria
+        ? existente.then(() => sincronizarResultadosIa(contaId, partidaPrioritaria))
+        : existente
+    const sincronizacao = executarSincronizacaoResultadosIa(contaId, partidaPrioritaria)
+    const compartilhada = sincronizacao.finally(() => {
+        if (emCurso.get(contaId) === compartilhada) emCurso.delete(contaId)
+    })
+    emCurso.set(contaId, compartilhada)
+    return compartilhada
+}
+
+async function executarSincronizacaoResultadosIa(contaId: string, partidaPrioritaria?: string): Promise<void> {
     try {
-        for (const registro of ler(contaId).filter(r => !r.sincronizado)) {
+        for (const registro of ler(contaId).filter(r => !r.sincronizado && (!partidaPrioritaria || r.id === partidaPrioritaria))) {
             const resposta = await fetchApi('/api/conta/resultados-ia', { method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contaId, id: registro.id,
                     autorizacaoId: registro.autorizacaoId ?? null, dificuldade: registro.dificuldade,
                     vencedor: registro.vencedor, pontosJogador: registro.pontosJogador, pontosIa: registro.pontosIa, versao: registro.versao }) })
             if (!resposta.ok) break
-            const recompensa = await resposta.json().catch(() => null) as { bonusValidado?: boolean; xpGanho?: number; moedasGanhas?: number } | null
+            const recompensa = await resposta.json().catch(() => null) as { bonusValidado?: boolean; xpGanho?: number; moedasGanhas?: number; xpPorPontuacao?: number; moedasPorPontuacao?: number; bonusVitoriaXp?: number; bonusVitoriaMoedas?: number } | null
             const xpGanho = recompensa?.xpGanho ?? 0
             const moedasGanhas = recompensa?.moedasGanhas ?? 0
             const atual = ler(contaId).find(r => r.id === registro.id)
@@ -114,8 +130,11 @@ export async function sincronizarResultadosIa(contaId: string): Promise<void> {
                 }
             }
             localStorage.setItem(chave(contaId), JSON.stringify(ler(contaId).map(r => r.id === registro.id ? { ...r, sincronizado: true,
-                bonusValidado: !!recompensa?.bonusValidado, xpGanho: recompensa?.xpGanho ?? 0, moedasGanhas: recompensa?.moedasGanhas ?? 0 } : r)))
+                bonusValidado: !!recompensa?.bonusValidado, xpGanho: recompensa?.xpGanho ?? 0, moedasGanhas: recompensa?.moedasGanhas ?? 0,
+                xpPorPontuacao: recompensa?.xpPorPontuacao ?? 0, moedasPorPontuacao: recompensa?.moedasPorPontuacao ?? 0,
+                bonusVitoriaXp: recompensa?.bonusVitoriaXp ?? 0, bonusVitoriaMoedas: recompensa?.bonusVitoriaMoedas ?? 0 } : r)))
+            if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_RESULTADO_IA_SINCRONIZADO,
+                { detail: { contaId, partidaId: registro.id } }))
         }
     } catch { /* Resultado e histórico ficam na fila até a conexão voltar. */ }
-    finally { emCurso.delete(contaId) }
 }

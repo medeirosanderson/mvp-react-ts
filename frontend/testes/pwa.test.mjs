@@ -31,7 +31,8 @@ test('navegação prioriza a versão online e usa a instalada sem rede', async (
     let pulou = false, rede = 0
     const cache = { match: async caminho => caminho === '/index.html' ? new Response('jogo local') : undefined }
     vm.runInNewContext(source.replace('__VERSION__', 'teste').replace('__RECURSOS__', '[]').replace('__REVISOES__', '{}'), {
-        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f, skipWaiting: () => pulou = true, clients: { claim: async () => {} } }, URL,
+        self: { location: { origin: 'https://jogo.test' }, addEventListener: (n,f) => eventos[n] = f, skipWaiting: () => pulou = true,
+            clients: { claim: async () => {}, matchAll: async () => [] } }, URL,
         caches: { open: async () => cache, keys: async () => ['biosdeck-pwa-antiga', 'biosdeck-pwa-teste', 'outro-app'], delete: async k => removidos.push(k) },
         fetch: async () => { rede++; throw new Error('offline') },
     })
@@ -59,4 +60,18 @@ test('service worker ativa a versão recém-instalada sem depender da página an
     await new Promise((resolve, reject) => eventos.activate({ waitUntil: p => p.then(resolve, reject) }))
     assert.equal(pulou, true)
     assert.equal(assumiuControle, true)
+})
+
+test('service worker navega clientes antigos ao ativar uma versão nova', async () => {
+    const eventos = {}, navegadas = [], removidas = []
+    const pagina = { url: 'https://jogo.test/', navigate: async url => { navegadas.push(url) } }
+    vm.runInNewContext(source.replace('__VERSION__', 'nova').replace('__RECURSOS__', '[]').replace('__REVISOES__', '{}'), {
+        self: { location: { origin: 'https://jogo.test' }, addEventListener: (nome, fn) => eventos[nome] = fn,
+            clients: { claim: async () => {}, matchAll: async opcoes => { assert.equal(opcoes.type, 'window'); assert.equal(opcoes.includeUncontrolled, true); return [pagina] } } },
+        URL, Promise,
+        caches: { keys: async () => ['biosdeck-pwa-antiga', 'biosdeck-pwa-nova'], delete: async chave => { removidas.push(chave); return true } },
+    })
+    await new Promise((resolve, reject) => eventos.activate({ waitUntil: promessa => promessa.then(resolve, reject) }))
+    assert.deepEqual(navegadas, [pagina.url])
+    assert.deepEqual(removidas, ['biosdeck-pwa-antiga'])
 })

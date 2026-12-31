@@ -58,10 +58,21 @@ export default function InstalacaoJogo() {
         try { await convite.prompt(); await convite.userChoice; setConvite(null) }
         catch { setErro('Use a opção Instalar aplicativo do seu navegador.') }
     }
-    function atualizar() {
+    async function atualizar() {
         if (!atualizacao) return
-        navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
-        atualizacao.postMessage('ATIVAR_ATUALIZACAO')
+        try {
+            const registro = await navigator.serviceWorker.getRegistration('/')
+            const aguardando = registro?.waiting
+            if (aguardando) {
+                aguardando.postMessage('ATIVAR_ATUALIZACAO')
+                return
+            }
+            // Se a versão nova já assumiu o controle, atualiza a página agora.
+            setAtualizacao(null)
+            window.location.reload()
+        } catch {
+            setErro('Não foi possível concluir a atualização. Feche e abra o jogo para tentar novamente.')
+        }
     }
     async function entrarEmTelaCheia() {
         const ok = await solicitarTelaCheia(document)
@@ -80,10 +91,10 @@ export default function InstalacaoJogo() {
         </aside>}
         {atualizacao && <aside aria-label="Atualização do BiOsDeck disponível" aria-live="polite" style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 12000, width: 'min(620px, calc(100vw - 28px))', boxSizing: 'border-box', padding: '16px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, border: '2px solid #a95c31', borderRadius: 16, background: '#f6e9ca', color: '#214a34', boxShadow: '0 8px 28px rgba(20, 24, 18, .42)' }}>
             <div>
-                <strong style={{ display: 'block', fontSize: '1rem' }}>Atualização do BiOsDeck pronta</strong>
-                <span style={{ display: 'block', marginTop: 4, fontSize: '.9rem' }}>Quando terminar sua partida, atualize para carregar a nova versão.</span>
+                <strong style={{ display: 'block', fontSize: '1rem' }}>Atualização do BiOsDeck em andamento</strong>
+                <span style={{ display: 'block', marginTop: 4, fontSize: '.9rem' }}>O jogo está aplicando a nova versão automaticamente.</span>
             </div>
-            <button className="botao" type="button" onClick={atualizar} style={{ flex: '0 0 auto' }}>Atualizar agora</button>
+            <button className="botao" type="button" onClick={() => void atualizar()} style={{ flex: '0 0 auto' }}>Reiniciar agora</button>
         </aside>}
         {oferecerTelaCheia && <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 11000, display: 'grid', placeItems: 'center', padding: 24, background: 'rgba(13, 26, 18, 0.78)' }}>
             <section role="dialog" aria-modal="true" aria-labelledby="titulo-tela-cheia" style={{ width: 'min(100%, 520px)', boxSizing: 'border-box', padding: '28px 32px', border: '2px solid #a95c31', borderRadius: 20, background: '#f6e9ca', color: '#214a34', textAlign: 'center', boxShadow: '0 18px 50px rgba(0,0,0,.35)' }}>

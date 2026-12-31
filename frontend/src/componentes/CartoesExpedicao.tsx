@@ -52,8 +52,12 @@ export default function CartoesExpedicao({ registros, pagina, mudarPagina, abrir
                             <span><strong>{resultado[p.vencedor]}</strong><time dateTime={p.criadoEm}>{data(p.criadoEm)}</time></span>
                             <strong className="expedicao-placar">Você {p.pontosJogador} × {p.pontosIa} SábIA</strong>
                             <span><strong>{nivel[p.dificuldade]}</strong>
-                                <small>{p.bonusValidado ? `+${p.xpGanho} XP · +${p.moedasGanhas} moedas`
-                                    : p.sincronizado ? 'Sem bônus' : 'Aguardando verificação'}</small>
+                                {p.bonusValidado && (p.bonusVitoriaXp ?? 0) > 0 && (p.bonusVitoriaMoedas ?? 0) > 0 ? <>
+                                    <small>Bônus de vitória: +{p.bonusVitoriaXp} XP · +{p.bonusVitoriaMoedas} moedas</small>
+                                    <small>Total recebido: +{p.xpGanho} XP · +{p.moedasGanhas} moedas</small>
+                                </> : p.bonusValidado ? <small>Bônus validado · total salvo: +{p.xpGanho} XP · +{p.moedasGanhas} moedas</small>
+                                    : p.xpGanho > 0 || p.moedasGanhas > 0 ? <small>Recompensa por pontuação: +{p.xpGanho} XP · +{p.moedasGanhas} moedas</small>
+                                        : p.sincronizado ? <small>Sem bônus</small> : <small>Aguardando verificação</small>}
                             </span>
                             <b aria-hidden="true">→</b>
                         </button>}

@@ -3,7 +3,7 @@ import { alternarCartaDaEscolha } from '../dados/selecaoInicial'
 import { realceMao, type RealceMao } from './realceMao'
 import IndicadoresMesa, { posicaoNoLeque } from './IndicadoresMesa'
 import { useAnteciparCartas } from '../servicos/useAnteciparCartas'
-import { autorizarDueloIa, registrarResultadoIa } from '../servicos/resultadosIa'
+import { autorizarDueloIa, EVENTO_RESULTADO_IA_SINCRONIZADO, listarHistoricoDueloIa, registrarResultadoIa, sincronizarResultadosIa, type RegistroDueloIa } from '../servicos/resultadosIa'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import type { DragEvent } from 'react'
@@ -140,6 +140,20 @@ export function lerDuelo(chave: string): DueloEstado | undefined {
     return undefined
 }
 
+type EstadoRecompensaDuelo = 'calculando' | 'pendente' | RegistroDueloIa
+function textoRecompensaDuelo(recompensa: EstadoRecompensaDuelo) {
+    if (recompensa === 'calculando') return 'Calculando e registrando as recompensas…'
+    if (recompensa === 'pendente' || !recompensa.sincronizado) return 'Resultado salvo neste dispositivo; será sincronizado ao reconectar.'
+    if (recompensa.bonusValidado && (recompensa.bonusVitoriaXp ?? 0) > 0 && (recompensa.bonusVitoriaMoedas ?? 0) > 0) {
+        return `Bônus de vitória: +${recompensa.bonusVitoriaXp} XP · +${recompensa.bonusVitoriaMoedas} moedas. Total recebido: +${recompensa.xpGanho} XP · +${recompensa.moedasGanhas} moedas.`
+    }
+    if (recompensa.bonusValidado) return `Bônus validado · total salvo: +${recompensa.xpGanho} XP · +${recompensa.moedasGanhas} moedas.`
+    if (recompensa.xpGanho > 0 || recompensa.moedasGanhas > 0) {
+        return `Recompensa por pontuação: +${recompensa.xpGanho} XP · +${recompensa.moedasGanhas} moedas.`
+    }
+    return 'Partida registrada. Recompensa indisponível sem um passe online válido.'
+}
+
 function CartaDoDuelo({ copia, realce, selecionada, aoClicar, pontos, aoArrastar }: {
     copia: CartaDoBaralho; realce?: RealceMao; selecionada?: boolean; aoClicar?: () => void; pontos?: number; aoArrastar?: (evento: DragEvent<HTMLButtonElement>) => void
 }) {
@@ -256,6 +270,7 @@ export default function TelaDueloIA({ novaAposResultado = false, perfilId, conta
     const [avisoIa, setAvisoIa] = useState<string | null>(null)
     const [avisoNovoClima, setAvisoNovoClima] = useState<string | null>(null)
     const [avisoBloco, setAvisoBloco] = useState<AvisoBlocoSolo | null>(null)
+    const [recompensaResultado, setRecompensaResultado] = useState<EstadoRecompensaDuelo | null>(null)
     const momentoAnterior = useRef(estado)
     useEffect(() => {
         const avisos = avisosDaTransicaoDuelo(momentoAnterior.current, estado)
@@ -308,8 +323,31 @@ export default function TelaDueloIA({ novaAposResultado = false, perfilId, conta
         setFaixasAguardando({})
     }, [faixasAguardando, estado.jogador?.ofertaHabitat.length, estado.jogador?.climaTrocaPendente])
     useEffect(() => {
-        try { localStorage.setItem(chave, JSON.stringify({ ...estado, escolhasIniciais: estado.fase === 'preparacao' ? escolhidas : undefined })); registrarResultadoIa(contaId, estado, perfilId) }
+        let ativo = true
+        const atualizarRecompensa = (partidaId: string) => {
+            const registro = listarHistoricoDueloIa(contaId).find(item => item.id === partidaId)
+            if (ativo && registro) setRecompensaResultado(registro)
+        }
+        const aoSincronizarResultado = (evento: Event) => {
+            const detalhe = (evento as CustomEvent<{ contaId?: string; partidaId?: string }>).detail
+            if (detalhe?.contaId === contaId && typeof detalhe.partidaId === 'string' && detalhe.partidaId === estado.idLocal) atualizarRecompensa(detalhe.partidaId)
+        }
+        window.addEventListener(EVENTO_RESULTADO_IA_SINCRONIZADO, aoSincronizarResultado)
+        try {
+            localStorage.setItem(chave, JSON.stringify({ ...estado, escolhasIniciais: estado.fase === 'preparacao' ? escolhidas : undefined }))
+            registrarResultadoIa(contaId, estado, perfilId)
+            if (estado.fase === 'resultado' && estado.idLocal) {
+                setRecompensaResultado('calculando')
+                const partidaId = estado.idLocal
+                void sincronizarResultadosIa(contaId, partidaId).then(() => {
+                    if (!ativo) return
+                    atualizarRecompensa(partidaId)
+                    if (!listarHistoricoDueloIa(contaId).some(item => item.id === partidaId)) setRecompensaResultado('pendente')
+                })
+            } else setRecompensaResultado(null)
+        }
         catch { setErro('Armazenamento local indisponível. Mantenha a partida aberta para continuar.') }
+        return () => { ativo = false; window.removeEventListener(EVENTO_RESULTADO_IA_SINCRONIZADO, aoSincronizarResultado) }
     }, [chave, contaId, estado, escolhidas, perfilId])
     useEffect(() => {
         if (pausado || estado.fase !== 'jogo' || estado.vez !== 'ia' || avisoNovoClima || avisoIa) return
@@ -563,7 +601,10 @@ export default function TelaDueloIA({ novaAposResultado = false, perfilId, conta
                 </section>, document.body,
             )}
 
-            {estado.fase === 'resultado' && jogador && ia && <ResultadoDuelo estado={estado} jogador={jogador} ia={ia} aoVoltar={aoVoltar} aoJogarNovamente={() => { setEstado(iniciarDuelo(cartasCaatinga, Math.random, estado.dificuldade)); setEscolhidas([]); setFaixasPorCarta({}); setFaixasAguardando({}) }} />}
+            {estado.fase === 'resultado' && jogador && ia && <>
+                {recompensaResultado && <div className={`duelo-recompensa-final ${recompensaResultado === 'pendente' || (typeof recompensaResultado !== 'string' && !recompensaResultado.sincronizado) ? 'duelo-recompensa-pendente' : ''}`} role="status" aria-live="polite">{textoRecompensaDuelo(recompensaResultado)}</div>}
+                <ResultadoDuelo estado={estado} jogador={jogador} ia={ia} aoVoltar={aoVoltar} aoJogarNovamente={() => { setEstado(iniciarDuelo(cartasCaatinga, Math.random, estado.dificuldade)); setEscolhidas([]); setFaixasPorCarta({}); setFaixasAguardando({}) }} />
+            </>}
         </div>
     </main>
 }

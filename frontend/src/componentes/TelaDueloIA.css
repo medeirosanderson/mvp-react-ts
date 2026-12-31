@@ -9,6 +9,8 @@
 .duelo-ia-tela:not(.duelo-ia-em-jogo) button:disabled{cursor:not-allowed;opacity:.5}
 .duelo-ia-topo-acoes button,.duelo-acoes button,.duelo-instrucao button{padding:11px 15px;border:1px solid #9e6c3c;border-radius:10px;background:#fff6e2;color:#284331}
 .duelo-ia-erro{margin:0;padding:13px 18px;border-radius:12px;background:#b73b28;color:white;font-weight:700}
+.duelo-recompensa-final{position:fixed;top:10px;left:50%;z-index:1250;box-sizing:border-box;width:max-content;max-width:min(92vw,760px);padding:10px 16px;transform:translateX(-50%);border:1px solid #b9a06c;border-radius:8px;background:#e3ebd4;color:#294c31;box-shadow:0 5px 16px #1b241a55;text-align:center;font:800 .93rem/1.35 var(--fonte-interface,Arial,sans-serif)}
+.duelo-recompensa-pendente{border-color:#c58a48;background:#fff0d3;color:#79502c}
 .duelo-preparacao,.duelo-painel-jogador,.duelo-resultado{padding:22px 26px}
 .duelo-preparacao h2,.duelo-painel-jogador h2,.duelo-resultado h2{margin:0 0 10px;font:700 2rem Georgia,serif}
 .duelo-preparacao h3{margin:24px 0 10px;font:700 1.4rem Georgia,serif}
