@@ -3,6 +3,7 @@ import { regrasPredacao } from './regrasPredacao'
 import { raridadeConservacaoCarta } from './raridadeConservacao.ts'
 import { fecharAvisoDaFila, xpPorNovosMarcos } from './emblemasSoloCore.mjs'
 import { moedasBaseDaPartidaSolo, niveisAlcancadosSolo, xpBaseDaPartidaSolo } from './progressaoSoloCore.mjs'
+import { gravarCarreiraSoloLocal, lerCarreiraSoloLocal } from './armazenamentoCarreiraSolo.mjs'
 
 export const FAMILIAS_EMBLEMAS_SOLO = [
     { id: 'pontuacao-partida', categoria: 'pontuacao', titulo: 'Retrato de Campo', descricao: 'Alcance uma pontuação maior em uma partida Solo.', unidade: 'pontos', marcos: [60, 80, 100, 120, 150] },
@@ -33,6 +34,7 @@ export type ConquistaEmblemaSolo = {
 export type AvisoNivelSolo = { nivel: number; xpTotal: number; indice: number; total: number }
 export type RegistroPartidaSolo = { id: string; modo: 'solo'; criadoEm?: string; pontuacaoFinal: number }
 export type ProgressoCarreiraSolo = {
+    atualizadoEm?: number
     pontuacoesRecentes: number[]
     recordeRanking?: number
     partidasRegistradas: number[]
@@ -49,21 +51,21 @@ export type ProgressoCarreiraSolo = {
     avisosPendentesNivel: AvisoNivelSolo[]
 }
 
-const chaveCarreira = (idPerfil: string) => `biosdeck.carreiraSolo.v1:${idPerfil}`
+const CHAVE_PERFIS_CONTA = 'biosdeck.perfisConta.v1'
 const progressoVazio = (): ProgressoCarreiraSolo => ({
     pontuacoesRecentes: [], partidasRegistradas: [], maiorPontuacaoPartida: 0, pontuacaoAcumulada: 0,
     maiorPredacaoPartida: 0, predacoesAcumuladas: 0, animaisRarosColocados: 0, especiesPredadorasAlimentadas: [],
     partidasConcluidas: 0, historicoPartidas: [], composicoes: { arvores: 0, arbustos: 0, rocha: 0, agua: 0, 'ecossistema-predadores': 0, 'ecossistema-raro': 0, 'ecossistema-multicultural': 0 }, avisosPendentes: [], avisosPendentesNivel: [],
 })
 
-export function lerProgressoCarreiraSolo(idPerfil: string): ProgressoCarreiraSolo {
+function normalizarProgressoCarreira(valor: unknown): ProgressoCarreiraSolo | null {
     try {
-        const valor: unknown = JSON.parse(localStorage.getItem(chaveCarreira(idPerfil)) ?? 'null')
-        if (!valor || typeof valor !== 'object') return progressoVazio()
+        if (!valor || typeof valor !== 'object') return null
         const dados = valor as Partial<ProgressoCarreiraSolo>
         const vazio = progressoVazio()
         return {
             ...vazio, ...dados,
+            atualizadoEm: typeof dados.atualizadoEm === 'number' && Number.isFinite(dados.atualizadoEm) ? dados.atualizadoEm : undefined,
             pontuacoesRecentes: Array.isArray(dados.pontuacoesRecentes) ? dados.pontuacoesRecentes.filter((p): p is number => typeof p === 'number' && Number.isFinite(p)).slice(-10) : [],
             recordeRanking: typeof dados.recordeRanking === 'number' && Number.isFinite(dados.recordeRanking) ? dados.recordeRanking : undefined,
             partidasRegistradas: Array.isArray(dados.partidasRegistradas) ? dados.partidasRegistradas.filter(Number.isInteger) : [],
@@ -88,7 +90,38 @@ export function lerProgressoCarreiraSolo(idPerfil: string): ProgressoCarreiraSol
                 return lista.map((aviso, indice) => ({ ...aviso, indice: Number.isInteger(aviso.indice) ? aviso.indice : indice + 1, total: Number.isInteger(aviso.total) ? aviso.total : lista.length }))
             })(),
         }
-    } catch { return progressoVazio() }
+    } catch { return null }
+}
+
+export function lerProgressoCarreiraSoloLocal(idPerfil: string): ProgressoCarreiraSolo | null {
+    return normalizarProgressoCarreira(lerCarreiraSoloLocal(idPerfil))
+}
+
+function lerCarreiraDoPerfilConta(idPerfil: string): ProgressoCarreiraSolo | null {
+    try {
+        const perfis: unknown = JSON.parse(localStorage.getItem(CHAVE_PERFIS_CONTA) ?? '[]')
+        if (!Array.isArray(perfis)) return null
+        const perfil = perfis.find(item => item && typeof item === 'object' && (item as { id?: unknown }).id === idPerfil)
+        return perfil && typeof perfil === 'object'
+            ? normalizarProgressoCarreira((perfil as { carreiraSolo?: unknown }).carreiraSolo) : null
+    } catch { return null }
+}
+
+export function lerProgressoCarreiraSolo(idPerfil: string): ProgressoCarreiraSolo {
+    const salvo = lerProgressoCarreiraSoloLocal(idPerfil) ?? lerCarreiraDoPerfilConta(idPerfil)
+    if (salvo) return salvo
+    return progressoVazio()
+}
+
+export function gravarProgressoCarreiraSolo(idPerfil: string, carreira: ProgressoCarreiraSolo): void {
+    gravarCarreiraSoloLocal(idPerfil, carreira)
+}
+
+function salvarProgressoCarreiraSoloLocal(idPerfil: string, carreira: ProgressoCarreiraSolo): ProgressoCarreiraSolo {
+    const atualizadoEm = Math.max(Date.now(), (Number(lerProgressoCarreiraSoloLocal(idPerfil)?.atualizadoEm) || 0) + 1)
+    const salvo = { ...carreira, atualizadoEm }
+    gravarProgressoCarreiraSolo(idPerfil, salvo)
+    return salvo
 }
 
 function composicoesConcluidas(estado: EstadoJogoSolo): string[] {
@@ -188,21 +221,21 @@ export function registrarPartidaSolo(idPerfil: string, estado: EstadoJogoSolo, x
     }))
     carreira.avisosPendentesNivel = [...anterior.avisosPendentesNivel, ...novosNiveis]
     carreira.avisosPendentes = [...anterior.avisosPendentes, ...novasConquistas]
-    localStorage.setItem(chaveCarreira(idPerfil), JSON.stringify(carreira))
-    return { carreira, xpGanho, moedasGanhas: moedasBaseDaPartidaSolo(pontuacao) + novosNiveis.length * 60, novasConquistas, novosNiveis }
+    const carreiraSalva = salvarProgressoCarreiraSoloLocal(idPerfil, carreira)
+    return { carreira: carreiraSalva, xpGanho, moedasGanhas: moedasBaseDaPartidaSolo(pontuacao) + novosNiveis.length * 60, novasConquistas, novosNiveis }
 }
 
 export function fecharProximoAvisoEmblemaSolo(idPerfil: string) {
     const carreira = lerProgressoCarreiraSolo(idPerfil)
     carreira.avisosPendentes = fecharAvisoDaFila(carreira.avisosPendentes)
-    localStorage.setItem(chaveCarreira(idPerfil), JSON.stringify(carreira))
+    salvarProgressoCarreiraSoloLocal(idPerfil, carreira)
     return carreira.avisosPendentes
 }
 
 export function fecharProximoAvisoNivelSolo(idPerfil: string) {
     const carreira = lerProgressoCarreiraSolo(idPerfil)
     carreira.avisosPendentesNivel = fecharAvisoDaFila(carreira.avisosPendentesNivel)
-    localStorage.setItem(chaveCarreira(idPerfil), JSON.stringify(carreira))
+    salvarProgressoCarreiraSoloLocal(idPerfil, carreira)
     return carreira.avisosPendentesNivel
 }
 

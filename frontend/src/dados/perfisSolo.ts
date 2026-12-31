@@ -37,6 +37,8 @@ export type PerfilSolo = {
     emblemasConservacao?: string[]
     /** Emblemas especiais de eventos que já foram liberados para este perfil. */
     emblemasEventos?: EmblemaEventoSolo[]
+    /** Progresso Solo sincronizado junto com o perfil da conta. */
+    carreiraSolo?: import('./emblemasSolo').ProgressoCarreiraSolo
     presets?: import('./baralhosSolo').PresetSolo[]
     presetAtivoId?: string
     partidaEmAndamentoId?: number

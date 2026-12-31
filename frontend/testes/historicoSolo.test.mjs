@@ -60,3 +60,31 @@ test('registros de carreira anteriores preservam as pontuações Solo que já es
         else globalThis.localStorage = anterior
     }
 })
+
+test('carreira Solo embutida no perfil da conta restaura histórico, emblemas e ranking em outro dispositivo', () => {
+    const anterior = globalThis.localStorage
+    const local = memoriaLocal()
+    globalThis.localStorage = local
+    try {
+        const carreiraSolo = {
+            pontuacoesRecentes:[69, 84], recordeRanking:84, partidasRegistradas:[41,42], maiorPontuacaoPartida:84,
+            pontuacaoAcumulada:153, maiorPredacaoPartida:2, predacoesAcumuladas:4, animaisRarosColocados:1,
+            especiesPredadorasAlimentadas:['onca-parda'], partidasConcluidas:2,
+            historicoPartidas:[
+                { id:'41', modo:'solo', criadoEm:'2026-12-29T12:00:00.000Z', pontuacaoFinal:69 },
+                { id:'42', modo:'solo', criadoEm:'2026-12-30T12:00:00.000Z', pontuacaoFinal:84 },
+            ], composicoes:{ arvores:1 }, avisosPendentes:[], avisosPendentesNivel:[], atualizadoEm:123,
+        }
+        local.setItem('biosdeck.perfisConta.v1', JSON.stringify([
+            { id:'perfil-remoto', nome:'Carcará', avatar:0, baralho:'Bosque', xp:220, moedas:40, carreiraSolo },
+        ]))
+        const carreira = solo.lerProgressoCarreiraSolo('perfil-remoto')
+        assert.deepEqual(carreira.historicoPartidas, carreiraSolo.historicoPartidas)
+        assert.equal(solo.obterValorEmblema('pontuacao-carreira', carreira), 153)
+        assert.equal(carreira.partidasConcluidas, 2)
+        assert.equal(carreira.recordeRanking, 84)
+    } finally {
+        if (anterior === undefined) delete globalThis.localStorage
+        else globalThis.localStorage = anterior
+    }
+})

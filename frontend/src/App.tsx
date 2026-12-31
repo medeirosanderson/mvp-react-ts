@@ -244,7 +244,8 @@ function App() {
                     const xp = Number(perfil.xp) || 0
                     const ganho = registrarPartidaSolo(perfil.id, estado, xp)
                     atualizarPerfilSolo({ ...perfil, partidaEmAndamentoId: undefined,
-                        xp: xp + ganho.xpGanho, moedas: (Number(perfil.moedas) || 0) + ganho.moedasGanhas })
+                        xp: xp + ganho.xpGanho, moedas: (Number(perfil.moedas) || 0) + ganho.moedasGanhas,
+                        carreiraSolo: ganho.carreira })
                 }}
                 aoPartidaSoloCriada={(id, presetId) => atualizarPerfilSolo({
                     ...perfil,

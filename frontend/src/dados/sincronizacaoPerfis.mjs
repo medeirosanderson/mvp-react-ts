@@ -14,12 +14,32 @@ export function mesclarPerfisConta(perfisLocais, perfisRemotos, limite = 5) {
             const remoto = resultado[indice]
             const dataLocal = Number(perfil.atualizadoEm) || 0
             const dataRemota = Number(remoto?.atualizadoEm) || 0
-            if (dataLocal > dataRemota) resultado[indice] = perfil
+            const escolhido = dataLocal > dataRemota ? perfil : remoto
+            const carreiraLocal = perfil?.carreiraSolo
+            const carreiraRemota = remoto?.carreiraSolo
+            const dataCarreiraLocal = Number(carreiraLocal?.atualizadoEm) || 0
+            const dataCarreiraRemota = Number(carreiraRemota?.atualizadoEm) || 0
+            const carreira = carreiraLocal && carreiraRemota
+                ? dataCarreiraLocal === dataCarreiraRemota ? escolhido?.carreiraSolo
+                    : dataCarreiraLocal > dataCarreiraRemota ? carreiraLocal : carreiraRemota
+                : carreiraLocal ?? carreiraRemota
+            resultado[indice] = carreira ? { ...escolhido, carreiraSolo: carreira } : escolhido
             continue
         }
         resultado.push(perfil)
     }
     return resultado
+}
+
+export function anexarCarreiraSoloLocal(perfil, carreiraLocal) {
+    if (!perfil || !carreiraLocal) return perfil
+    const carreiraConta = perfil.carreiraSolo
+    const dataLocal = Number(carreiraLocal.atualizadoEm) || Number(perfil.atualizadoEm) || 0
+    const dataConta = Number(carreiraConta?.atualizadoEm) || 0
+    if (carreiraConta && dataLocal <= dataConta) return perfil
+    const carreira = Number.isFinite(carreiraLocal.atualizadoEm)
+        ? carreiraLocal : { ...carreiraLocal, atualizadoEm: dataLocal || undefined }
+    return { ...perfil, carreiraSolo: carreira }
 }
 
 function normalizarNome(nome) {

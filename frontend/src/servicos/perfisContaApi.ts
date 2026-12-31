@@ -1,5 +1,6 @@
 import type { PerfilSolo } from '../dados/perfisSolo'
-import { mesclarPerfisConta } from '../dados/sincronizacaoPerfis.mjs'
+import { anexarCarreiraSoloLocal, mesclarPerfisConta } from '../dados/sincronizacaoPerfis.mjs'
+import { gravarCarreiraSoloLocal, lerCarreiraSoloLocal } from '../dados/armazenamentoCarreiraSolo.mjs'
 import { fetchApi } from './urlApi.ts'
 
 export const CHAVE_PERFIS_CONTA = 'biosdeck.perfisConta.v1'
@@ -49,6 +50,10 @@ async function requisitarPerfis(path: string, init?: RequestInit): Promise<Respo
 }
 
 export async function sincronizarPerfisContaApi(perfisLocais: PerfilSolo[]): Promise<PerfilSolo[]> {
+    const perfisComCarreiraLocal = perfisLocais.map(perfil => {
+        const carreiraLocal = lerCarreiraSoloLocal(perfil.id) as PerfilSolo['carreiraSolo'] | null | undefined
+        return anexarCarreiraSoloLocal(perfil, carreiraLocal)
+    })
     const resposta = await requisitarPerfis('/api/conta/perfis')
     const dados: unknown = await resposta.json()
     const snapshot = Array.isArray(dados) ? { perfis: dados, idsExcluidos: [] }
@@ -60,7 +65,7 @@ export async function sincronizarPerfisContaApi(perfisLocais: PerfilSolo[]): Pro
     ])]
     const idsExcluidosSet = new Set(idsExcluidos)
     const perfisRemotos = (snapshot.perfis as PerfilSolo[]).filter(perfil => !idsExcluidosSet.has(perfil.id))
-    const perfisLocaisAtivos = perfisLocais.filter(perfil => !idsExcluidosSet.has(perfil.id))
+    const perfisLocaisAtivos = perfisComCarreiraLocal.filter(perfil => !idsExcluidosSet.has(perfil.id))
     const migrados = perfisRemotos.length === 0
         ? perfisLocaisAtivos.map(perfil => ({ ...perfil, atualizadoEm: Number(perfil.atualizadoEm) || Date.now() }))
         : perfisLocaisAtivos
@@ -70,8 +75,12 @@ export async function sincronizarPerfisContaApi(perfisLocais: PerfilSolo[]): Pro
         body: JSON.stringify({ perfis: combinados, idsExcluidos }),
     })
     if (!gravacao.ok) throw new Error('Não foi possível salvar o progresso na conta.')
-    if (JSON.stringify(lerPerfisContaLocais()) === JSON.stringify(perfisLocais))
+    if (JSON.stringify(lerPerfisContaLocais()) === JSON.stringify(perfisLocais)) {
         localStorage.setItem(CHAVE_PERFIS_CONTA, JSON.stringify(combinados))
+        combinados.forEach(perfil => {
+            if (perfil.carreiraSolo) gravarCarreiraSoloLocal(perfil.id, perfil.carreiraSolo)
+        })
+    }
     return combinados
 }
 

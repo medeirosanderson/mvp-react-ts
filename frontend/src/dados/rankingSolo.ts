@@ -31,7 +31,7 @@ export function classificacaoSolo(perfis: readonly PerfilSolo[]) {
 }
 export function lerPerfisRankingSolo(ativo: PerfilSolo): PerfilSolo[] {
     try {
-        const salvos: unknown = JSON.parse(localStorage.getItem('biosdeck.perfisSolo') ?? '[]')
+        const salvos: unknown = JSON.parse(localStorage.getItem('biosdeck.perfisConta.v1') ?? '[]')
         if (!Array.isArray(salvos)) return [ativo]
         const perfis = new Map<string, PerfilSolo>()
         for (const item of salvos) if (item && typeof item.id === 'string' && typeof item.nome === 'string' && Number.isInteger(item.avatar)) perfis.set(item.id, item)

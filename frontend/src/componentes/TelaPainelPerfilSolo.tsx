@@ -310,6 +310,7 @@ export default function TelaPainelPerfilSolo({ perfil, idPartida, aoVoltar, aoAb
                         ...perfil,
                         xp: Math.max(0, Number(perfil.xp) || 0) + xpGanho,
                         moedas: Math.max(0, Number(perfil.moedas) || 0) + moedasGanhas,
+                        carreiraSolo: carreira,
                         partidaEmAndamentoId: undefined,
                     })
                     setAvisos(carreira.avisosPendentes)
